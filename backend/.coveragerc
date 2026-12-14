@@ -1,0 +1,9 @@
+[run]
+source = app
+# SQLAlchemy's async engine runs ORM code inside greenlets; without this,
+# coverage on Python < 3.14 misses every line executed after an await.
+concurrency = greenlet, thread
+omit = app/static/*
+
+[report]
+skip_empty = true
