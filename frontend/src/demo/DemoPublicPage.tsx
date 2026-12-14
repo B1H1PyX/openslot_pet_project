@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/auth'
+import { useI18n } from '../i18n'
 
 type Service = { id: number; name: string; description: string; price: number; duration_minutes: number }
 type PageData = { ok: boolean; business_name: string; services: Service[] }
@@ -30,11 +31,12 @@ function firstDay(): string {
   return isoDate(d)
 }
 
-function timeLabel(iso: string) {
-  return new Date(iso).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })
+function timeLabel(iso: string, locale: string) {
+  return new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
 }
 
 export default function DemoPublicPage() {
+  const { t, locale } = useI18n()
   const { slug = '' } = useParams()
   const [page, setPage] = useState<PageData | null>(null)
   const [error, setError] = useState('')
@@ -54,8 +56,8 @@ export default function DemoPublicPage() {
         setPage(data)
         setServiceId(data.services[0]?.id ?? null)
       })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Помилка'))
-  }, [slug])
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : t('common.error')))
+  }, [slug, t])
 
   // Slots belong to one (service, day) pair; a stale answer reads as "still loading".
   const slotsKey = `${serviceId}|${day}|${refresh}`
@@ -71,12 +73,12 @@ export default function DemoPublicPage() {
         if (!cancelled) setLoaded({ key, slots: data.slots })
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Помилка')
+        if (!cancelled) setError(err instanceof Error ? err.message : t('common.error'))
       })
     return () => {
       cancelled = true
     }
-  }, [slug, serviceId, day, refresh])
+  }, [slug, serviceId, day, refresh, t])
 
   async function onBook(e: FormEvent) {
     e.preventDefault()
@@ -97,7 +99,7 @@ export default function DemoPublicPage() {
       )
       setBooked(res)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не вдалося записатися')
+      setError(err instanceof Error ? err.message : t('public.failed'))
     } finally {
       setBusy(false)
     }
@@ -106,7 +108,7 @@ export default function DemoPublicPage() {
   if (!page) {
     return (
       <main className="auth-shell">
-        {error ? <div className="error">{error}</div> : <p className="muted">Завантаження…</p>}
+        {error ? <div className="error">{error}</div> : <p className="muted">{t('common.loading')}</p>}
       </main>
     )
   }
@@ -115,11 +117,11 @@ export default function DemoPublicPage() {
     return (
       <main className="auth-shell">
         <div className="card auth-card" data-booked>
-          <p className="chip">Запис підтверджено</p>
-          <h1>Дякуємо, {name}!</h1>
+          <p className="chip">{t('public.confirmed')}</p>
+          <h1>{t('public.thanks', { name })}</h1>
           <p className="muted">
             {booked.service_name} ·{' '}
-            {new Date(booked.starts_at).toLocaleString('uk-UA', {
+            {new Date(booked.starts_at).toLocaleString(locale, {
               weekday: 'long',
               day: 'numeric',
               month: 'long',
@@ -127,17 +129,17 @@ export default function DemoPublicPage() {
               minute: '2-digit',
             })}
           </p>
-          <p className="muted small">Запис уже видно в кабінеті майстра.</p>
+          <p className="muted small">{t('public.visibleInCabinet')}</p>
           <div className="btn-row">
             <Link className="btn" to="/app/appointments">
-              Відкрити кабінет
+              {t('public.openCabinet')}
             </Link>
             <button type="button" className="btn secondary" onClick={() => {
                 setBooked(null)
                 setSlot('')
                 setRefresh((n) => n + 1)
               }}>
-              Записатися ще
+              {t('public.again')}
             </button>
           </div>
         </div>
@@ -148,7 +150,7 @@ export default function DemoPublicPage() {
   return (
     <main className="auth-shell">
       <form className="card auth-card public-card" onSubmit={onBook}>
-        <p className="chip">Онлайн-запис 24/7</p>
+        <p className="chip">{t('public.chip')}</p>
         <h1>{page.business_name}</h1>
         {error ? (
           <div className="error" role="alert">
@@ -156,11 +158,11 @@ export default function DemoPublicPage() {
           </div>
         ) : null}
         {page.services.length === 0 ? (
-          <p className="muted">Майстер ще не додав послуг.</p>
+          <p className="muted">{t('public.noServices')}</p>
         ) : (
           <>
             <div className="field">
-              <label htmlFor="pub-service">Послуга</label>
+              <label htmlFor="pub-service">{t('public.service')}</label>
               <select
                 id="pub-service"
                 value={serviceId ?? ''}
@@ -171,29 +173,29 @@ export default function DemoPublicPage() {
               >
                 {page.services.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} — {s.price} ₴ · {s.duration_minutes} хв
+                    {s.name} — {s.price} ₴ · {s.duration_minutes} {t('common.minutes')}
                   </option>
                 ))}
               </select>
             </div>
             <div className="field">
-              <label htmlFor="pub-day">День</label>
+              <label htmlFor="pub-day">{t('public.day')}</label>
               <select id="pub-day" value={day} onChange={(e) => {
                   setDay(e.target.value)
                   setSlot('')
                 }}>
                 {nextDays().map((d) => (
                   <option key={isoDate(d)} value={isoDate(d)}>
-                    {d.toLocaleDateString('uk-UA', { weekday: 'short', day: 'numeric', month: 'long' })}
+                    {d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long' })}
                   </option>
                 ))}
               </select>
             </div>
             <div className="field">
-              <span className="field-label">Вільний час</span>
-              {slots == null ? <p className="muted small">Шукаємо вікна…</p> : null}
+              <span className="field-label">{t('public.freeTime')}</span>
+              {slots == null ? <p className="muted small">{t('public.searching')}</p> : null}
               {slots && slots.length === 0 ? (
-                <p className="muted small">На цей день вільних вікон немає — оберіть інший.</p>
+                <p className="muted small">{t('public.noSlots')}</p>
               ) : null}
               <div className="slot-grid">
                 {slots?.map((s) => (
@@ -204,17 +206,17 @@ export default function DemoPublicPage() {
                     aria-pressed={s === slot}
                     onClick={() => setSlot(s)}
                   >
-                    {timeLabel(s)}
+                    {timeLabel(s, locale)}
                   </button>
                 ))}
               </div>
             </div>
             <div className="field">
-              <label htmlFor="pub-name">Ваше імʼя</label>
+              <label htmlFor="pub-name">{t('public.name')}</label>
               <input id="pub-name" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div className="field">
-              <label htmlFor="pub-phone">Телефон</label>
+              <label htmlFor="pub-phone">{t('public.phone')}</label>
               <input
                 id="pub-phone"
                 inputMode="tel"
@@ -224,7 +226,11 @@ export default function DemoPublicPage() {
               />
             </div>
             <button className="btn" type="submit" disabled={busy || !slot}>
-              {busy ? 'Записуємо…' : slot ? `Записатися на ${timeLabel(slot)}` : 'Оберіть час'}
+              {busy
+                ? t('public.booking')
+                : slot
+                  ? t('public.book', { time: timeLabel(slot, locale) })
+                  : t('public.pickTime')}
             </button>
           </>
         )}

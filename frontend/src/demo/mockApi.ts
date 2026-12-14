@@ -18,6 +18,12 @@ import {
   seedState,
 } from './db'
 import type { DemoAppointment, DemoPayment, DemoService, DemoState } from './db'
+import { getLang } from '../i18n'
+
+/** Message in the visitor's current UI language (the real backend answers in Ukrainian). */
+function L(ukText: string, enText: string): string {
+  return getLang() === 'en' ? enText : ukText
+}
 
 type Json = Record<string, unknown>
 type Result = { status: number; body: Json }
@@ -35,24 +41,27 @@ const PLANS = [
 // Annual prepay: pay for 10 months, get 12 (settings.annual_months_free = 2).
 const ANNUAL_MONTHS_PAID = 10
 
-const SUB_STATUS_LABELS: Record<string, string> = {
-  trialing: 'Пробний період',
-  active: 'Активна',
+function subStatusLabel(status: string): string {
+  if (status === 'trialing') return L('Пробний період', 'Trial')
+  if (status === 'active') return L('Активна', 'Active')
+  return status
 }
 
 // Same numbers as backend/app/services/payments/sandbox.py.
-const DECLINE_CARDS: Record<string, string> = {
-  '4000000000000002': 'Банк відхилив платіж',
-  '4000000000009995': 'Недостатньо коштів на картці',
-  '4000000000000069': 'Картка прострочена',
+const DECLINE_CARDS: Record<string, [string, string]> = {
+  '4000000000000002': ['Банк відхилив платіж', 'The bank declined the payment'],
+  '4000000000009995': ['Недостатньо коштів на картці', 'Insufficient funds on the card'],
+  '4000000000000069': ['Картка прострочена', 'The card has expired'],
 }
 
-export const TEST_CARDS: Array<[string, string]> = [
-  ['4242 4242 4242 4242', 'успішна оплата'],
-  ['5555 5555 5555 4444', 'успішна оплата (Mastercard)'],
-  ['4000 0000 0000 0002', 'відмова банку'],
-  ['4000 0000 0000 9995', 'недостатньо коштів'],
-]
+function testCards(): Array<[string, string]> {
+  return [
+    ['4242 4242 4242 4242', L('успішна оплата', 'payment succeeds')],
+    ['5555 5555 5555 4444', L('успішна оплата (Mastercard)', 'payment succeeds (Mastercard)')],
+    ['4000 0000 0000 0002', L('відмова банку', 'declined by the bank')],
+    ['4000 0000 0000 9995', L('недостатньо коштів', 'insufficient funds')],
+  ]
+}
 
 const OPEN_HOUR = 10
 const CLOSE_HOUR = 19
@@ -113,8 +122,22 @@ function session(state: DemoState): Json {
   }
 }
 
+// English names for the seeded services, so the EN demo is not half Ukrainian.
+// Services a visitor creates keep the name they typed.
+const SEED_NAMES_EN: Record<string, [string, string]> = {
+  'Манікюр з покриттям': ['Gel manicure', 'Classic manicure, shaping, gel polish.'],
+  Педикюр: ['Pedicure', 'Hardware pedicure with polish.'],
+  'Корекція брів': ['Brow shaping', 'Shape, tint, care.'],
+  'Стрижка жіноча': ['Women’s haircut', 'Wash, cut, styling.'],
+}
+
+function serviceName(s: DemoService): string {
+  return getLang() === 'en' ? (SEED_NAMES_EN[s.name]?.[0] ?? s.name) : s.name
+}
+
 function serviceDto(s: DemoService): Json {
-  return { ...s }
+  const en = getLang() === 'en' ? SEED_NAMES_EN[s.name] : undefined
+  return { ...s, name: en?.[0] ?? s.name, description: en?.[1] ?? s.description }
 }
 
 function serviceById(state: DemoState, id: number): DemoService | undefined {
@@ -153,18 +176,18 @@ function luhnValid(number: string): boolean {
 
 /** Returns an error message in Ukrainian, or null when the card input is well-formed. */
 function validateCard(number: string, expiry: string, cvv: string): string | null {
-  if (!luhnValid(number)) return 'Невірний номер картки'
+  if (!luhnValid(number)) return L('Невірний номер картки', 'Invalid card number')
   const parts = expiry.trim().split(/[/\s.-]+/).filter(Boolean)
-  if (parts.length !== 2 || !parts.every((p) => /^\d+$/.test(p))) return 'Термін дії у форматі ММ/РР'
+  if (parts.length !== 2 || !parts.every((p) => /^\d+$/.test(p))) return L('Термін дії у форматі ММ/РР', 'Expiry must be MM/YY')
   const month = Number(parts[0])
   let year = Number(parts[1])
   if (year < 100) year += 2000
-  if (month < 1 || month > 12) return 'Невірний місяць у терміні дії'
+  if (month < 1 || month > 12) return L('Невірний місяць у терміні дії', 'Invalid expiry month')
   const today = new Date()
   if (year < today.getFullYear() || (year === today.getFullYear() && month < today.getMonth() + 1)) {
-    return 'Термін дії картки минув'
+    return L('Термін дії картки минув', 'The card has expired')
   }
-  if (!/^\d{3,4}$/.test(cvv.trim())) return 'CVV — 3 або 4 цифри'
+  if (!/^\d{3,4}$/.test(cvv.trim())) return L('CVV — 3 або 4 цифри', 'CVV must be 3 or 4 digits')
   return null
 }
 
@@ -178,7 +201,7 @@ function login(state: DemoState, body: Json): Result {
     // The visitor registered their own studio earlier: the demo login brings Lilia back.
     current = seedState()
   } else if (email !== current.account.email || password !== current.account.password) {
-    return { status: 401, body: { ok: false, authenticated: false, error: 'Невірний email або пароль' } }
+    return { status: 401, body: { ok: false, authenticated: false, error: L('Невірний email або пароль', 'Wrong email or password') } }
   }
   current.signed_in = true
   saveState(current)
@@ -189,9 +212,9 @@ function register(body: Json): Result {
   const email = String(body.email ?? '').trim().toLowerCase()
   const password = String(body.password ?? '')
   const businessName = String(body.business_name ?? '').trim()
-  if (!email.includes('@')) return fail(400, 'Вкажіть коректний email')
-  if (password.length < 8) return fail(400, 'Пароль — щонайменше 8 символів')
-  if (!businessName) return fail(400, 'Вкажіть назву бізнесу')
+  if (!email.includes('@')) return fail(400, L('Вкажіть коректний email', 'Enter a valid email'))
+  if (password.length < 8) return fail(400, L('Пароль — щонайменше 8 символів', 'Password must be at least 8 characters'))
+  if (!businessName) return fail(400, L('Вкажіть назву бізнесу', 'Enter the business name'))
   const state = emptyState(email, password, String(body.full_name ?? '').trim(), businessName)
   state.signed_in = true
   saveState(state)
@@ -208,27 +231,36 @@ function home(state: DemoState): Result {
     {
       key: 'service',
       done: hasService,
-      title: 'Додайте першу послугу',
-      hint: 'Назва, ціна й тривалість — і клієнти бачать вільні вікна.',
+      title: L('Додайте першу послугу', 'Add your first service'),
+      hint: L(
+        'Назва, ціна й тривалість — і клієнти бачать вільні вікна.',
+        'Name, price and duration — and customers see free slots.',
+      ),
       href: '/app/services',
-      cta: 'Додати послугу',
+      cta: L('Додати послугу', 'Add a service'),
     },
     {
       key: 'booking',
       done: hasBooking,
-      title: 'Зробіть тестовий запис',
-      hint: 'Відкрийте свою сторінку запису й запишіться як клієнт.',
+      title: L('Зробіть тестовий запис', 'Make a test booking'),
+      hint: L(
+        'Відкрийте свою сторінку запису й запишіться як клієнт.',
+        'Open your booking page and book as a customer.',
+      ),
       href: publicUrl(state),
-      cta: 'Відкрити сторінку запису',
+      cta: L('Відкрити сторінку запису', 'Open the booking page'),
       external: true,
     },
     {
       key: 'bot',
       done: botConnected,
-      title: 'Підключіть Telegram-бота',
-      hint: 'Клієнти записуються в Telegram, а ви отримуєте сповіщення.',
+      title: L('Підключіть Telegram-бота', 'Connect a Telegram bot'),
+      hint: L(
+        'Клієнти записуються в Telegram, а ви отримуєте сповіщення.',
+        'Customers book in Telegram and you get notified.',
+      ),
       href: '/app/bot',
-      cta: 'Підключити бота',
+      cta: L('Підключити бота', 'Connect the bot'),
     },
   ]
   const done = steps.filter((s) => s.done).length
@@ -268,14 +300,17 @@ function createService(state: DemoState, body: Json): Result {
   const name = String(body.name ?? '').trim()
   const price = Number.parseFloat(String(body.price ?? '').replace(',', '.'))
   const minutes = Number(body.duration_minutes)
-  if (!name) return fail(400, 'Вкажіть назву послуги')
-  if (!Number.isFinite(price) || price < 0) return fail(400, 'Невірна ціна')
+  if (!name) return fail(400, L('Вкажіть назву послуги', 'Enter the service name'))
+  if (!Number.isFinite(price) || price < 0) return fail(400, L('Невірна ціна', 'Invalid price'))
   if (!Number.isInteger(minutes) || minutes < 5 || minutes > 1440) {
-    return fail(400, 'Тривалість — від 5 до 1440 хвилин')
+    return fail(400, L('Тривалість — від 5 до 1440 хвилин', 'Duration must be 5 to 1440 minutes'))
   }
   const limit = planOf(state.subscription.plan_code).max_services
   if (state.services.length >= limit) {
-    return fail(403, `Ліміт тарифу: ${limit} послуг. Оберіть більший тариф у Підписці.`)
+    return fail(403, L(
+        `Ліміт тарифу: ${limit} послуг. Оберіть більший тариф у Підписці.`,
+        `Plan limit: ${limit} services. Pick a bigger plan under Subscription.`,
+      ))
   }
   const service: DemoService = {
     id: nextId(state),
@@ -301,8 +336,11 @@ function listAppointments(state: DemoState): Result {
       starts_at: appointmentStart(a).toISOString(),
       ends_at: appointmentEnd(state, a).toISOString(),
       status: a.status,
-      status_label: 'Підтверджено',
-      service_name: serviceById(state, a.service_id)?.name ?? 'Послуга',
+      status_label: L('Підтверджено', 'Confirmed'),
+      service_name: (() => {
+        const service = serviceById(state, a.service_id)
+        return service ? serviceName(service) : L('Послуга', 'Service')
+      })(),
       customer_name: a.customer_name,
       customer_phone: a.customer_phone,
       notes: a.notes,
@@ -334,13 +372,16 @@ function botSettings(state: DemoState, message?: string): Result {
 function saveBot(state: DemoState, body: Json): Result {
   const token = String(body.token ?? '').trim()
   if (token && !/^\d{5,}:[\w-]{20,}$/.test(token)) {
-    return fail(400, 'Схоже, це не токен від BotFather (формат 123456:ABC…)')
+    return fail(400, L(
+        'Схоже, це не токен від BotFather (формат 123456:ABC…)',
+        'This does not look like a BotFather token (format 123456:ABC…)',
+      ))
   }
   const ownerId = String(body.owner_telegram_id ?? '').trim()
-  if (ownerId && !/^\d{4,}$/.test(ownerId)) return fail(400, 'Telegram ID — лише цифри')
+  if (ownerId && !/^\d{4,}$/.test(ownerId)) return fail(400, L('Telegram ID — лише цифри', 'Telegram ID must be digits only'))
   const gate = Boolean(body.require_channel_sub)
   const channelId = String(body.required_channel_id ?? '').trim()
-  if (gate && !channelId) return fail(400, 'Вкажіть канал для обовʼязкової підписки')
+  if (gate && !channelId) return fail(400, L('Вкажіть канал для обовʼязкової підписки', 'Enter the channel to require'))
   state.bot = {
     // Only the last four characters are kept, like the real masked display.
     token_last4: token ? token.slice(-4) : state.bot.token_last4,
@@ -351,7 +392,10 @@ function saveBot(state: DemoState, body: Json): Result {
     required_channel_link: String(body.required_channel_link ?? '').trim(),
   }
   saveState(state)
-  return botSettings(state, 'Налаштування бота збережено. У демо бот не запускається.')
+  return botSettings(state, L(
+      'Налаштування бота збережено. У демо бот не запускається.',
+      'Bot settings saved. The demo does not start a real bot.',
+    ))
 }
 
 function billing(state: DemoState): Result {
@@ -363,9 +407,9 @@ function billing(state: DemoState): Result {
     plan_name: plan.name,
     period: sub.period,
     channel: 'text',
-    channel_label: 'Telegram-бот',
+    channel_label: L('Telegram-бот', 'Telegram bot'),
     status: sub.status,
-    status_label: SUB_STATUS_LABELS[sub.status] ?? sub.status,
+    status_label: subStatusLabel(sub.status),
     amount_uah: sub.period === 'annual' ? annual(plan.price) : plan.price,
     discount_percent: 0,
     trial_ends_at: sub.status === 'trialing' ? sub.trial_ends_at : null,
@@ -411,12 +455,12 @@ function checkout(state: DemoState, body: Json): Result {
   if (body.kind === 'topup') {
     const amount = Number(body.amount_uah)
     if (!Number.isInteger(amount) || amount < 1 || amount > 50000) {
-      return fail(400, 'Сума поповнення — від 1 до 50 000 ₴')
+      return fail(400, L('Сума поповнення — від 1 до 50 000 ₴', 'Top-up must be 1 to 50,000 ₴'))
     }
     payment = { ...base, kind: 'topup', plan_code: '', period: 'monthly', amount_uah: amount }
   } else {
     const plan = PLANS.find((p) => p.code === body.plan_code)
-    if (!plan || !plan.price) return fail(400, 'Цей тариф не оплачується карткою')
+    if (!plan || !plan.price) return fail(400, L('Цей тариф не оплачується карткою', 'This plan cannot be paid by card'))
     const period = body.period === 'annual' ? 'annual' : 'monthly'
     const amount = period === 'annual' ? (annual(plan.price) ?? 0) : plan.price
     payment = { ...base, kind: 'subscription', plan_code: plan.code, period, amount_uah: amount }
@@ -437,26 +481,29 @@ function orderDto(state: DemoState, p: DemoPayment): Json {
   return {
     order_id: p.order_id,
     kind: p.kind,
-    title: p.kind === 'topup' ? 'Поповнення балансу' : `Підписка ${plan.name}`,
+    title:
+      p.kind === 'topup'
+        ? L('Поповнення балансу', 'Balance top-up')
+        : L(`Підписка ${plan.name}`, `${plan.name} subscription`),
     period: p.period,
     amount_uah: p.amount_uah,
     status: p.status,
     card_last4: p.card_last4,
     reject_reason: p.reject_reason,
     business_name: state.business.name,
-    test_cards: TEST_CARDS,
+    test_cards: testCards(),
   }
 }
 
 function payOrder(state: DemoState, orderId: string, body: Json): Result {
   const payment = findOrder(state, orderId)
-  if (!payment) return fail(404, 'Замовлення не знайдено')
+  if (!payment) return fail(404, L('Замовлення не знайдено', 'Order not found'))
   if (payment.status !== 'pending') return ok({ order: orderDto(state, payment) })
   const number = String(body.card_number ?? '').replace(/\D/g, '')
   const error = validateCard(number, String(body.card_expiry ?? ''), String(body.card_cvv ?? ''))
   if (error) return { status: 400, body: { ok: false, error, order: orderDto(state, payment) } }
   payment.card_last4 = number.slice(-4)
-  const declined = DECLINE_CARDS[number]
+  const declined = DECLINE_CARDS[number] ? L(...DECLINE_CARDS[number]) : ''
   if (declined) {
     payment.status = 'rejected'
     payment.reject_reason = declined
@@ -505,7 +552,7 @@ function freeSlots(state: DemoState, service: DemoService, day: Date): string[] 
 }
 
 function publicPage(state: DemoState, slug: string): Result {
-  if (slug !== state.business.slug) return fail(404, 'Сторінку не знайдено')
+  if (slug !== state.business.slug) return fail(404, L('Сторінку не знайдено', 'Page not found'))
   return ok({
     business_name: state.business.name,
     services: state.services.filter((s) => s.is_active).map(serviceDto),
@@ -513,25 +560,25 @@ function publicPage(state: DemoState, slug: string): Result {
 }
 
 function publicSlots(state: DemoState, slug: string, params: URLSearchParams): Result {
-  if (slug !== state.business.slug) return fail(404, 'Сторінку не знайдено')
+  if (slug !== state.business.slug) return fail(404, L('Сторінку не знайдено', 'Page not found'))
   const service = serviceById(state, Number(params.get('service')))
-  if (!service) return fail(400, 'Оберіть послугу')
+  if (!service) return fail(400, L('Оберіть послугу', 'Pick a service'))
   const day = new Date(`${params.get('date') ?? ''}T00:00:00`)
-  if (Number.isNaN(day.getTime())) return fail(400, 'Оберіть дату')
+  if (Number.isNaN(day.getTime())) return fail(400, L('Оберіть дату', 'Pick a date'))
   return ok({ slots: freeSlots(state, service, day) })
 }
 
 function publicBook(state: DemoState, slug: string, body: Json): Result {
-  if (slug !== state.business.slug) return fail(404, 'Сторінку не знайдено')
+  if (slug !== state.business.slug) return fail(404, L('Сторінку не знайдено', 'Page not found'))
   const service = serviceById(state, Number(body.service_id))
-  if (!service) return fail(400, 'Оберіть послугу')
+  if (!service) return fail(400, L('Оберіть послугу', 'Pick a service'))
   const name = String(body.customer_name ?? '').trim()
   const phone = String(body.customer_phone ?? '').replace(/[^\d+]/g, '')
-  if (!name) return fail(400, 'Вкажіть імʼя')
-  if (!/^\+?\d{10,13}$/.test(phone)) return fail(400, 'Вкажіть телефон у форматі +380…')
+  if (!name) return fail(400, L('Вкажіть імʼя', 'Enter your name'))
+  if (!/^\+?\d{10,13}$/.test(phone)) return fail(400, L('Вкажіть телефон у форматі +380…', 'Enter the phone as +380…'))
   const startsAt = new Date(String(body.starts_at ?? ''))
   const free = freeSlots(state, service, startsAt)
-  if (!free.includes(startsAt.toISOString())) return fail(409, 'Цей час уже зайнятий, оберіть інший')
+  if (!free.includes(startsAt.toISOString())) return fail(409, L('Цей час уже зайнятий, оберіть інший', 'This time is taken, pick another one'))
   state.appointments.push({
     id: nextId(state),
     service_id: service.id,
@@ -542,7 +589,7 @@ function publicBook(state: DemoState, slug: string, body: Json): Result {
     starts_at: startsAt.toISOString(),
   })
   saveState(state)
-  return ok({ starts_at: startsAt.toISOString(), service_name: service.name })
+  return ok({ starts_at: startsAt.toISOString(), service_name: serviceName(service) })
 }
 
 // ---------------------------------------------------------------- router
@@ -564,7 +611,7 @@ function route(method: string, url: URL, body: Json): Result {
   if (pay) {
     const order = findOrder(state, pay[1])
     if (method === 'POST') return payOrder(state, pay[1], body)
-    return order ? ok({ order: orderDto(state, order) }) : fail(404, 'Замовлення не знайдено')
+    return order ? ok({ order: orderDto(state, order) }) : fail(404, L('Замовлення не знайдено', 'Order not found'))
   }
 
   const pub = path.match(/^\/api\/demo\/public\/([\w-]+)(\/slots|\/book)?$/)
@@ -575,7 +622,7 @@ function route(method: string, url: URL, body: Json): Result {
   }
 
   if (path.startsWith('/api/cabinet/') && !state.signed_in) {
-    return { status: 401, body: { ok: false, authenticated: false, error: 'Увійдіть у кабінет' } }
+    return { status: 401, body: { ok: false, authenticated: false, error: L('Увійдіть у кабінет', 'Please sign in') } }
   }
   switch (`${method} ${path}`) {
     case 'GET /api/cabinet/home':
@@ -595,7 +642,7 @@ function route(method: string, url: URL, body: Json): Result {
     case 'POST /api/cabinet/billing/checkout':
       return checkout(state, body)
     default:
-      return fail(404, `Демо не підтримує ${method} ${path}`)
+      return fail(404, L(`Демо не підтримує ${method} ${path}`, `The demo does not support ${method} ${path}`))
   }
 }
 

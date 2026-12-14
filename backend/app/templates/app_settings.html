@@ -1,17 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Налаштування — {{ business.name }}
-<div class="card app-settings-theme-card" style="margin-top:16px" data-app-settings-theme>
-  <div class="app-settings-theme">
-    <div class="app-settings-theme-copy">
-      <h3>Тема сайту</h3>
-      <p>Світла чи темна — ті самі токени OpenSlot. Перемикач також у меню профілю зліва.</p>
-    </div>
-    <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="Перемкнути тему сайту" title="Тема сайту" aria-pressed="false">
-      <span class="theme-toggle-icon" aria-hidden="true"></span>
-    </button>
-  </div>
-</div>
-{% endblock %}
+{% block title %}Налаштування — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
@@ -21,6 +9,18 @@
   </div>
   <div class="app-home-head-actions">
     <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Перевірити сторінку</a>
+  </div>
+</div>
+
+<div class="card app-settings-theme-card" style="margin-top:16px" data-app-settings-theme>
+  <div class="app-settings-theme">
+    <div class="app-settings-theme-copy">
+      <h3>Тема сайту</h3>
+      <p>Світла чи темна — ті самі токени OpenSlot. Перемикач також у меню профілю зліва.</p>
+    </div>
+    <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="Перемкнути тему сайту" title="Тема сайту" aria-pressed="false">
+      <span class="theme-toggle-icon" aria-hidden="true"></span>
+    </button>
   </div>
 </div>
 

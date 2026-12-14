@@ -2,8 +2,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../../api/auth'
+import { PrefsButtons } from '../../components/PrefsButtons'
+import { useI18n } from '../../i18n'
 
 export function RegisterPage() {
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,12 +27,12 @@ export function RegisterPage() {
         business_name: businessName,
       })
       if (!session.ok || !session.authenticated) {
-        setError(session.error || 'Не вдалося зареєструватись')
+        setError(session.error || t('register.failed'))
         return
       }
       navigate('/app', { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Помилка реєстрації')
+      setError(err instanceof Error ? err.message : t('register.error'))
     } finally {
       setBusy(false)
     }
@@ -37,25 +40,24 @@ export function RegisterPage() {
 
   return (
     <main className="auth-shell">
+      <PrefsButtons className="auth-prefs" />
       <form className="card auth-card" onSubmit={onSubmit}>
-        <p className="chip">Лише онлайн-запис</p>
-        <h1>Створити кабінет</h1>
-        <p className="muted">
-          Для майстрів і салонів краси. Додайте послуги й приймайте записи онлайн.
-        </p>
+        <p className="chip">{t('register.chip')}</p>
+        <h1>{t('register.title')}</h1>
+        <p className="muted">{t('register.lead')}</p>
         {error ? <div className="error">{error}</div> : null}
         <div className="field">
-          <label htmlFor="business">Назва бізнесу</label>
+          <label htmlFor="business">{t('register.business')}</label>
           <input
             id="business"
             required
             value={businessName}
             onChange={(e) => setBusinessName(e.target.value)}
-            placeholder="Наприклад, Студія Анни"
+            placeholder={t('register.businessPlaceholder')}
           />
         </div>
         <div className="field">
-          <label htmlFor="name">Ваше імʼя</label>
+          <label htmlFor="name">{t('register.name')}</label>
           <input
             id="name"
             value={fullName}
@@ -64,7 +66,7 @@ export function RegisterPage() {
           />
         </div>
         <div className="field">
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">{t('login.email')}</label>
           <input
             id="email"
             type="email"
@@ -75,7 +77,7 @@ export function RegisterPage() {
           />
         </div>
         <div className="field">
-          <label htmlFor="password">Пароль (мін. 6)</label>
+          <label htmlFor="password">{t('register.password')}</label>
           <input
             id="password"
             type="password"
@@ -87,10 +89,10 @@ export function RegisterPage() {
           />
         </div>
         <button className="btn" type="submit" disabled={busy}>
-          {busy ? 'Створюємо…' : 'Почати з записів'}
+          {busy ? t('register.busy') : t('register.submit')}
         </button>
         <p className="muted" style={{ marginTop: '1rem' }}>
-          Уже є акаунт? <Link to="/auth/login">Увійти</Link>
+          {t('register.haveAccount')} <Link to="/auth/login">{t('register.login')}</Link>
         </p>
       </form>
     </main>

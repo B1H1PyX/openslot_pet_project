@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createService, fetchServices } from '../../api/cabinet'
 import type { ServiceItem } from '../../api/cabinet'
+import { useI18n } from '../../i18n'
 
-function formatPrice(price: number) {
-  return `${Number(price).toLocaleString('uk-UA')} ₴`
+function formatPrice(price: number, locale: string) {
+  return `${Number(price).toLocaleString(locale)} ₴`
 }
 
 export function AppServices() {
+  const { t, locale } = useI18n()
   const [services, setServices] = useState<ServiceItem[]>([])
   const [maxServices, setMaxServices] = useState<number | null>(null)
   const [publicUrl, setPublicUrl] = useState('')
@@ -32,7 +34,7 @@ export function AppServices() {
       try {
         await reload()
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Помилка')
+        if (!cancelled) setError(err instanceof Error ? err.message : t('common.error'))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -40,7 +42,7 @@ export function AppServices() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [t])
 
   async function onCreate(e: FormEvent) {
     e.preventDefault()
@@ -57,7 +59,7 @@ export function AppServices() {
       setDescription('')
       await reload()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не вдалося створити')
+      setError(err instanceof Error ? err.message : t('services.createFailed'))
     } finally {
       setSaving(false)
     }
@@ -66,29 +68,29 @@ export function AppServices() {
   return (
     <div className="stack">
       <header>
-        <h1>Послуги</h1>
-        <p className="muted">Назва, тривалість і ціна — основа онлайн-запису для майстрів.</p>
+        <h1>{t('nav.services')}</h1>
+        <p className="muted">{t('services.lead')}</p>
       </header>
 
       {error ? <div className="error">{error}</div> : null}
 
       <div className="card">
-        <h2>Нова послуга</h2>
+        <h2>{t('services.new')}</h2>
         <form onSubmit={onCreate}>
           <div className="field">
-            <label htmlFor="svc-name">Назва</label>
+            <label htmlFor="svc-name">{t('services.name')}</label>
             <input
               id="svc-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
               maxLength={255}
-              placeholder="Наприклад, манікюр з покриттям"
+              placeholder={t('services.namePlaceholder')}
             />
           </div>
           <div className="field-row">
             <div className="field">
-              <label htmlFor="svc-price">Ціна, ₴</label>
+              <label htmlFor="svc-price">{t('services.price')}</label>
               <input
                 id="svc-price"
                 inputMode="decimal"
@@ -98,7 +100,7 @@ export function AppServices() {
               />
             </div>
             <div className="field">
-              <label htmlFor="svc-duration">Хвилин</label>
+              <label htmlFor="svc-duration">{t('services.minutes')}</label>
               <input
                 id="svc-duration"
                 type="number"
@@ -111,7 +113,7 @@ export function AppServices() {
             </div>
           </div>
           <div className="field">
-            <label htmlFor="svc-desc">Опис (необовʼязково)</label>
+            <label htmlFor="svc-desc">{t('services.description')}</label>
             <input
               id="svc-desc"
               value={description}
@@ -120,23 +122,25 @@ export function AppServices() {
             />
           </div>
           <button className="btn" type="submit" disabled={saving}>
-            {saving ? 'Збереження…' : 'Додати послугу'}
+            {saving ? t('services.saving') : t('services.add')}
           </button>
           {maxServices != null ? (
-            <p className="muted small">Ліміт тарифу: {services.length}/{maxServices}</p>
+            <p className="muted small">
+              {t('services.limit', { used: services.length, max: maxServices })}
+            </p>
           ) : null}
         </form>
       </div>
 
       <div className="card">
-        <h2>Список</h2>
-        {loading ? <p className="muted">Завантаження…</p> : null}
+        <h2>{t('services.list')}</h2>
+        {loading ? <p className="muted">{t('common.loading')}</p> : null}
         {!loading && services.length === 0 ? (
           <div className="empty-state" data-empty="services">
-            <p className="muted">Поки немає послуг. Додайте першу — потім зробіть тестовий запис.</p>
+            <p className="muted">{t('services.empty')}</p>
             {publicUrl ? (
               <a className="btn secondary" href={publicUrl} target="_blank" rel="noreferrer">
-                Сторінка запису
+                {t('common.bookingPage')}
               </a>
             ) : null}
           </div>
@@ -147,8 +151,8 @@ export function AppServices() {
               <div>
                 <strong>{s.name}</strong>
                 <p className="muted small">
-                  {formatPrice(s.price)} · {s.duration_minutes} хв
-                  {!s.is_active ? ' · вимкнено' : ''}
+                  {formatPrice(s.price, locale)} · {s.duration_minutes} {t('common.minutes')}
+                  {!s.is_active ? ` · ${t('services.disabled')}` : ''}
                 </p>
               </div>
             </li>

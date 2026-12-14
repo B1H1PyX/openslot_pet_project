@@ -3,8 +3,10 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchBot, saveBot } from '../../api/cabinet'
 import type { BotSettings } from '../../api/cabinet'
+import { useI18n } from '../../i18n'
 
 export function AppBot() {
+  const { t } = useI18n()
   const [data, setData] = useState<BotSettings | null>(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -33,13 +35,13 @@ export function AppBot() {
       try {
         await reload()
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Помилка')
+        if (!cancelled) setError(err instanceof Error ? err.message : t('common.error'))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [t])
 
   async function onSave(e: FormEvent) {
     e.preventDefault()
@@ -62,9 +64,9 @@ export function AppBot() {
       setChannelId(saved.required_channel_id || '')
       setChannelLink(saved.required_channel_link || '')
       setToken('')
-      setMessage(saved.message || 'Збережено')
+      setMessage(saved.message || t('bot.saved'))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не вдалося зберегти')
+      setError(err instanceof Error ? err.message : t('bot.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -73,10 +75,8 @@ export function AppBot() {
   return (
     <div className="stack">
       <header>
-        <h1>Telegram-бот</h1>
-        <p className="muted">
-          Підключіть бота від BotFather — клієнти зможуть записуватись у Telegram.
-        </p>
+        <h1>{t('nav.bot')}</h1>
+        <p className="muted">{t('bot.lead')}</p>
       </header>
 
       {error ? <div className="error">{error}</div> : null}
@@ -86,45 +86,43 @@ export function AppBot() {
         </div>
       ) : null}
 
-      {!data && !error ? <p className="muted">Завантаження…</p> : null}
+      {!data && !error ? <p className="muted">{t('common.loading')}</p> : null}
 
       {data ? (
         <>
           <div className="card">
-            <p className="chip">{data.has_bot_token ? 'Бот підключено' : 'Ще не підключено'}</p>
+            <p className="chip">{data.has_bot_token ? t('bot.connected') : t('bot.notConnected')}</p>
             {data.token_masked ? (
               <p className="muted" style={{ marginTop: '0.5rem' }}>
-                Токен у системі: <strong>{data.token_masked}</strong>
+                {t('bot.tokenStored')} <strong>{data.token_masked}</strong>
               </p>
             ) : (
               <p className="muted" style={{ marginTop: '0.5rem' }}>
-                Токен ще не збережено. Вставте його нижче — ми ніколи не показуємо повний токен у
-                кабінеті.
+                {t('bot.noToken')}
               </p>
             )}
             {!data.can_connect_bot ? (
               <p className="muted" style={{ marginTop: '0.75rem' }}>
-                Щоб підключити бота, додайте канал Telegram у{' '}
-                <Link to="/app/billing">Підписці</Link>.
+                {t('bot.needChannel')} <Link to="/app/billing">{t('bot.needChannelLink')}</Link>.
               </p>
             ) : null}
           </div>
 
           <form className="card" onSubmit={onSave}>
-            <h2>Налаштування</h2>
+            <h2>{t('bot.settings')}</h2>
             <div className="field">
-              <label htmlFor="bot-token">Токен від BotFather</label>
+              <label htmlFor="bot-token">{t('bot.token')}</label>
               <input
                 id="bot-token"
                 type="password"
                 autoComplete="off"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                placeholder={data.has_bot_token ? 'Залиште порожнім, щоб не змінювати' : '123456:ABC…'}
+                placeholder={data.has_bot_token ? t('bot.tokenKeep') : '123456:ABC…'}
               />
             </div>
             <div className="field">
-              <label htmlFor="bot-user">Username бота (без @)</label>
+              <label htmlFor="bot-user">{t('bot.username')}</label>
               <input
                 id="bot-user"
                 value={username}
@@ -136,17 +134,17 @@ export function AppBot() {
               {data.owner_link ? (
                 <p className="muted" style={{ margin: '0 0 0.5rem' }}>
                   <a href={data.owner_link} target="_blank" rel="noreferrer">
-                    Привʼязати мій Telegram
+                    {t('bot.ownerLink')}
                   </a>{' '}
-                  — відкрийте з телефона, ID підставиться сам. Посилання особисте, не пересилайте його.
+                  {t('bot.ownerLinkHint')}
                 </p>
               ) : null}
-              <label htmlFor="owner-tg">Ваш Telegram ID (для сповіщень)</label>
+              <label htmlFor="owner-tg">{t('bot.ownerId')}</label>
               <input
                 id="owner-tg"
                 value={ownerId}
                 onChange={(e) => setOwnerId(e.target.value)}
-                placeholder="Наприклад, 123456789"
+                placeholder={t('bot.ownerIdPlaceholder')}
                 inputMode="numeric"
               />
             </div>
@@ -159,7 +157,7 @@ export function AppBot() {
                     checked={requireGate}
                     onChange={(e) => setRequireGate(e.target.checked)}
                   />{' '}
-                  Вимагати підписку на канал перед записом
+                  {t('bot.gate')}
                 </label>
               </div>
             ) : null}
@@ -167,7 +165,7 @@ export function AppBot() {
             {data.can_channel_gate && requireGate ? (
               <>
                 <div className="field">
-                  <label htmlFor="ch-id">Канал (@username або ID)</label>
+                  <label htmlFor="ch-id">{t('bot.channel')}</label>
                   <input
                     id="ch-id"
                     value={channelId}
@@ -176,7 +174,7 @@ export function AppBot() {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="ch-link">Посилання на канал</label>
+                  <label htmlFor="ch-link">{t('bot.channelLink')}</label>
                   <input
                     id="ch-link"
                     value={channelLink}
@@ -188,7 +186,7 @@ export function AppBot() {
             ) : null}
 
             <button className="btn" type="submit" disabled={saving}>
-              {saving ? 'Зберігаємо…' : 'Зберегти'}
+              {saving ? t('bot.saving') : t('bot.save')}
             </button>
           </form>
         </>

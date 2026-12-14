@@ -42,7 +42,8 @@ already filled with the demo account. This is the real React cabinet built with 
 the HTTP API is replaced by an in-browser mock (`frontend/src/demo/`) that keeps its data in
 `localStorage`, follows the backend's plans, limits and sandbox test cards, and adds the client
 booking page `/b/studio-demo` and the hosted checkout page. Nothing leaves your browser;
-*Скинути демо* in the top bar starts over. The mock is never compiled into the production bundle
+*Reset demo* in the top bar starts over. The cabinet speaks Ukrainian and English and has a dark
+theme (switches in the sidebar; defaults follow your browser). The mock is never compiled into the production bundle
 (CI checks that).
 
 **Full stack in the browser, no install.** Press *Open in GitHub Codespaces*. The container installs the
@@ -240,7 +241,8 @@ History of changes: [CHANGELOG.md](CHANGELOG.md).
 вже заповнена демо-акаунтом. Це справжній React-кабінет, зібраний через `npm run build:demo`:
 HTTP API замінено моком у браузері (`frontend/src/demo/`), який зберігає дані в `localStorage`,
 повторює тарифи, ліміти й тестові картки бекенду та додає клієнтську сторінку запису `/b/studio-demo`
-і сторінку оплати. Нічого не йде за межі вашого браузера; *Скинути демо* у верхній смузі починає
+і сторінку оплати. Кабінет українською та англійською, є темна тема (перемикачі в боковому меню;
+за замовчуванням як у браузері). Нічого не йде за межі вашого браузера; *Скинути демо* у верхній смузі починає
 з нуля. У продакшн-збірку мок не потрапляє (це перевіряє CI).
 
 **Повний стек у браузері, без встановлення.** Натисніть *Open in GitHub Codespaces*. Контейнер встановить

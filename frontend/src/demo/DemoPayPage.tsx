@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../api/auth'
+import { useI18n } from '../i18n'
 
 type Order = {
   order_id: string
@@ -21,6 +22,7 @@ type Order = {
 type OrderResponse = { ok: boolean; order: Order; error?: string }
 
 export default function DemoPayPage() {
+  const { t, lang } = useI18n()
   const { orderId = '' } = useParams()
   const [order, setOrder] = useState<Order | null>(null)
   const [error, setError] = useState('')
@@ -36,12 +38,12 @@ export default function DemoPayPage() {
         if (!cancelled) setOrder(res.order)
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Помилка')
+        if (!cancelled) setError(err instanceof Error ? err.message : t('common.error'))
       })
     return () => {
       cancelled = true
     }
-  }, [orderId])
+  }, [orderId, lang, t])
 
   async function onPay(e: FormEvent) {
     e.preventDefault()
@@ -54,7 +56,7 @@ export default function DemoPayPage() {
       })
       setOrder(res.order)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не вдалося провести оплату')
+      setError(err instanceof Error ? err.message : t('pay.failed'))
     } finally {
       setBusy(false)
     }
@@ -71,28 +73,29 @@ export default function DemoPayPage() {
   if (!order) {
     return (
       <main className="auth-shell">
-        {error ? <div className="error">{error}</div> : <p className="muted">Завантаження оплати…</p>}
+        {error ? <div className="error">{error}</div> : <p className="muted">{t('pay.loading')}</p>}
       </main>
     )
   }
 
-  const subtitle = order.kind === 'topup' ? '' : ` · ${order.period === 'annual' ? 'рік' : 'місяць'}`
+  const subtitle =
+    order.kind === 'topup' ? '' : ` · ${order.period === 'annual' ? t('pay.year') : t('pay.month')}`
 
   if (order.status !== 'pending') {
     const paid = order.status === 'confirmed'
     return (
       <main className="auth-shell">
         <div className="card auth-card" data-pay-result={order.status}>
-          <p className="chip">{paid ? 'Оплачено' : 'Відхилено'}</p>
-          <h1>{paid ? 'Оплата пройшла' : 'Платіж не пройшов'}</h1>
+          <p className="chip">{paid ? t('pay.paidChip') : t('pay.rejectedChip')}</p>
+          <h1>{paid ? t('pay.paidTitle') : t('pay.rejectedTitle')}</h1>
           <p className="muted">
             {order.title}
-            {subtitle} · {order.amount_uah} грн
-            {order.card_last4 ? ` · картка •••• ${order.card_last4}` : ''}
+            {subtitle} · {order.amount_uah} {t('pay.currency')}
+            {order.card_last4 ? ` · ${t('billing.card', { last4: order.card_last4 })}` : ''}
           </p>
           {!paid && order.reject_reason ? <div className="error">{order.reject_reason}</div> : null}
           <Link className="btn" to="/app/billing">
-            Повернутися до підписки
+            {t('pay.back')}
           </Link>
         </div>
       </main>
@@ -103,14 +106,17 @@ export default function DemoPayPage() {
     <main className="auth-shell">
       <div className="pay-grid">
         <form className="card auth-card" onSubmit={onPay} autoComplete="off" noValidate>
-          <p className="chip">Безпечна оплата · тестовий режим</p>
+          <p className="chip">{t('pay.chip')}</p>
           <h1>{order.title}</h1>
           <p className="muted">
-            Замовлення <code>{order.order_id}</code>
+            {t('pay.order')} <code>{order.order_id}</code>
             {subtitle}
           </p>
           <p>
-            До сплати: <strong>{order.amount_uah} грн</strong>
+            {t('pay.due')}{' '}
+            <strong>
+              {order.amount_uah} {t('pay.currency')}
+            </strong>
           </p>
           {error ? (
             <div className="error" role="alert">
@@ -118,7 +124,7 @@ export default function DemoPayPage() {
             </div>
           ) : null}
           <div className="field">
-            <label htmlFor="card_number">Номер картки</label>
+            <label htmlFor="card_number">{t('pay.cardNumber')}</label>
             <input
               id="card_number"
               inputMode="numeric"
@@ -131,11 +137,11 @@ export default function DemoPayPage() {
           </div>
           <div className="field-row">
             <div className="field">
-              <label htmlFor="card_expiry">Термін дії</label>
+              <label htmlFor="card_expiry">{t('pay.expiry')}</label>
               <input
                 id="card_expiry"
                 inputMode="numeric"
-                placeholder="ММ/РР"
+                placeholder={t('pay.expiryPlaceholder')}
                 maxLength={7}
                 value={expiry}
                 onChange={(e) => setExpiry(e.target.value)}
@@ -158,23 +164,18 @@ export default function DemoPayPage() {
           </div>
           <div className="btn-row">
             <button className="btn" type="submit" disabled={busy}>
-              {busy ? 'Обробляємо…' : `Сплатити ${order.amount_uah} грн`}
+              {busy ? t('pay.busy') : t('pay.submit', { amount: order.amount_uah })}
             </button>
             <Link className="btn secondary" to="/app/billing">
-              Скасувати
+              {t('pay.cancel')}
             </Link>
           </div>
-          <p className="muted small">
-            Дані картки не зберігаються: у системі лишаються тільки останні 4 цифри.
-          </p>
+          <p className="muted small">{t('pay.storageNote')}</p>
         </form>
 
         <div className="card auth-card">
-          <h2>Тестові картки</h2>
-          <p className="muted">
-            Це демо-шлюз без реальних списань. Будь-який майбутній термін дії й будь-який CVV.
-            Натисніть номер, щоб підставити його.
-          </p>
+          <h2>{t('pay.testCards')}</h2>
+          <p className="muted">{t('pay.testCardsLead')}</p>
           <ul className="list">
             {order.test_cards.map(([card, outcome]) => (
               <li key={card} className="list-item">

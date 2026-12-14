@@ -10,7 +10,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.45rem var(--gutter, 1rem);
-  background: var(--accent-deep, #08443a);
+  /* Fixed colours: --accent-deep turns light teal in dark mode, white text would vanish. */
+  background: #08443a;
   color: #fff;
   font-size: 0.85rem;
 }
@@ -25,6 +26,17 @@
   cursor: pointer;
 }
 .demo-banner-links { display: inline-flex; gap: 1rem; }
+
+/* Desktop: one-line sticky banner; the cabinet sidebar sticks right under it. */
+@media (min-width: 801px) {
+  :root { --app-top: 2.25rem; }
+  .demo-banner { height: 2.25rem; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+  .demo-banner > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+}
+/* Phones: the banner scrolls away so the cabinet header bar owns the top. */
+@media (max-width: 800px) {
+  .demo-banner { position: static; }
+}
 .demo-banner ~ .app-layout,
 .demo-banner ~ .auth-shell { min-height: calc(100vh - 2.2rem); }
 

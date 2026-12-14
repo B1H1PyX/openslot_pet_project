@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchAppointments } from '../../api/cabinet'
 import type { AppointmentItem } from '../../api/cabinet'
+import { useI18n } from '../../i18n'
+import type { MessageKey } from '../../i18n/messages'
 
-function formatWhen(iso: string | null) {
+function formatWhen(iso: string | null, locale: string) {
   if (!iso) return '—'
   try {
-    const d = new Date(iso)
-    return d.toLocaleString('uk-UA', {
+    return new Date(iso).toLocaleString(locale, {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
@@ -19,9 +20,10 @@ function formatWhen(iso: string | null) {
   }
 }
 
-type Props = { title?: string }
+type Props = { title?: MessageKey }
 
-export function AppAppointments({ title = 'Записи' }: Props) {
+export function AppAppointments({ title = 'nav.appointments' }: Props) {
+  const { t, tm, locale } = useI18n()
   const [items, setItems] = useState<AppointmentItem[]>([])
   const [publicUrl, setPublicUrl] = useState('')
   const [loading, setLoading] = useState(true)
@@ -36,7 +38,7 @@ export function AppAppointments({ title = 'Записи' }: Props) {
         setItems(data.appointments)
         setPublicUrl(data.public_url)
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Помилка')
+        if (!cancelled) setError(err instanceof Error ? err.message : t('common.error'))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -44,29 +46,29 @@ export function AppAppointments({ title = 'Записи' }: Props) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [t])
 
   return (
     <div className="stack">
       <header>
-        <h1>{title}</h1>
-        <p className="muted">Найближчі записи клієнтів. Публічна сторінка запису для клієнтів.</p>
+        <h1>{t(title)}</h1>
+        <p className="muted">{t('appointments.lead')}</p>
       </header>
 
       {error ? <div className="error">{error}</div> : null}
 
       <div className="card">
-        {loading ? <p className="muted">Завантаження…</p> : null}
+        {loading ? <p className="muted">{t('common.loading')}</p> : null}
         {!loading && items.length === 0 ? (
           <div className="empty-state" data-empty="appointments">
-            <p className="muted">Поки немає записів. Додайте послугу й зробіть тестовий запис самі.</p>
+            <p className="muted">{t('appointments.empty')}</p>
             <div className="btn-row">
               <Link className="btn" to="/app/services">
-                До послуг
+                {t('common.toServices')}
               </Link>
               {publicUrl ? (
                 <a className="btn secondary" href={publicUrl} target="_blank" rel="noreferrer">
-                  Сторінка запису
+                  {t('common.bookingPage')}
                 </a>
               ) : null}
             </div>
@@ -77,13 +79,13 @@ export function AppAppointments({ title = 'Записи' }: Props) {
             <li key={a.id} className="list-item">
               <div>
                 <strong>{a.service_name}</strong>
-                <p className="muted small">{formatWhen(a.starts_at)}</p>
+                <p className="muted small">{formatWhen(a.starts_at, locale)}</p>
                 <p className="muted small">
-                  {a.customer_name || 'Клієнт'}
+                  {a.customer_name || t('common.client')}
                   {a.customer_phone ? ` · ${a.customer_phone}` : ''}
                 </p>
               </div>
-              <span className="chip">{a.status_label}</span>
+              <span className="chip">{tm(`status.${a.status}`) ?? a.status_label}</span>
             </li>
           ))}
         </ul>
