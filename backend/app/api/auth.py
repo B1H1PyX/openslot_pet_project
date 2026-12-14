@@ -5,6 +5,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import select
 
 from app.core.deps import DbSession, get_current_user
+from app.core.i18n import tr
 from app.core.ratelimit import login_ip_limiter, login_limiter, register_limiter
 from app.core.security import MIN_PASSWORD_LENGTH, hash_password_async, verify_password_async
 from app.core.templates_ctx import brand_ctx, pop_flash, set_flash, set_flash_error
@@ -115,21 +116,23 @@ async def register(
 
     client_ip = request.client.host if request.client else "unknown"
     if not register_limiter.hit(client_ip):
-        return await error_page("Забагато реєстрацій. Спробуйте пізніше.", status=429)
+        return await error_page(tr("Забагато реєстрацій. Спробуйте пізніше."), status=429)
 
     invite = await get_invite_by_token(db, token) if token else None
     if token and not invite:
-        return await error_page("Запрошення недійсне або вже використане")
+        return await error_page(tr("Запрошення недійсне або вже використане"))
     if invite and invite.email != email:
-        return await error_page("Це запрошення надіслане на іншу пошту", invite=invite)
+        return await error_page(tr("Це запрошення надіслане на іншу пошту"), invite=invite)
     if not invite and not business_name:
-        return await error_page("Вкажіть назву бізнесу")
+        return await error_page(tr("Вкажіть назву бізнесу"))
 
     existing = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     if existing:
-        return await error_page("Email уже зареєстрований", invite=invite)
+        return await error_page(tr("Email уже зареєстрований"), invite=invite)
     if len(password) < MIN_PASSWORD_LENGTH:
-        return await error_page(f"Пароль мінімум {MIN_PASSWORD_LENGTH} символів", invite=invite)
+        return await error_page(
+            tr("Пароль мінімум {n} символів", n=MIN_PASSWORD_LENGTH), invite=invite
+        )
 
     user = User(
         email=email,
@@ -161,7 +164,7 @@ async def register(
         request.session["active_business_id"] = joined.id
         request.session.pop("referral_code", None)
         request.session.pop("invite_token", None)
-        request.session["flash"] = f"Ви в проєкті «{joined.name}». Ласкаво просимо!"
+        request.session["flash"] = tr("Ви в проєкті «{name}». Ласкаво просимо!", name=joined.name)
         return RedirectResponse("/app", status_code=302)
 
     created = await create_business_for_user(
@@ -178,7 +181,9 @@ async def register(
     request.session["user_id"] = user.id
     request.session["active_business_id"] = created.id
     request.session.pop("referral_code", None)
-    request.session["flash"] = "Акаунт створено. Далі — один крок на головній: до тестового запису."
+    request.session["flash"] = tr(
+        "Акаунт створено. Далі — один крок на головній: до тестового запису."
+    )
     return RedirectResponse("/app", status_code=302)
 
 
@@ -219,14 +224,14 @@ async def login(
     client_ip = request.client.host if request.client else "unknown"
     throttle_key = f"{client_ip}:{email}"
     if not login_ip_limiter.hit(client_ip) or not login_limiter.hit(throttle_key):
-        return login_error("Забагато спроб входу. Спробуйте ще раз за кілька хвилин.", 429)
+        return login_error(tr("Забагато спроб входу. Спробуйте ще раз за кілька хвилин."), 429)
 
     user = (await db.execute(select(User).where(User.email == email))).scalar_one_or_none()
     password_ok = await verify_password_async(password, user.password_hash if user else None)
     if not user or not password_ok:
-        return login_error("Невірний email або пароль", 400)
+        return login_error(tr("Невірний email або пароль"), 400)
     if not user.is_active:
-        return login_error("Акаунт деактивовано. Зверніться до підтримки.", 403)
+        return login_error(tr("Акаунт деактивовано. Зверніться до підтримки."), 403)
 
     login_limiter.reset(throttle_key)
     token = (request.session.get("invite_token") or "").strip()
@@ -239,11 +244,11 @@ async def login(
             await db.commit()
             request.session["active_business_id"] = joined.id
             request.session.pop("invite_token", None)
-            request.session["flash"] = f"Ви в проєкті «{joined.name}»"
+            request.session["flash"] = tr("Ви в проєкті «{name}»", name=joined.name)
             return RedirectResponse("/app", status_code=302)
         except WorkspaceError:
             pass
-    request.session["flash"] = "Ви увійшли в кабінет"
+    request.session["flash"] = tr("Ви увійшли в кабінет")
     return RedirectResponse("/app", status_code=302)
 
 
@@ -256,7 +261,7 @@ async def invite_landing(
 ):
     invite = await get_invite_by_token(db, token)
     if not invite:
-        set_flash_error(request, "Запрошення недійсне або вже використане")
+        set_flash_error(request, tr("Запрошення недійсне або вже використане"))
         return RedirectResponse("/auth/login", status_code=302)
     request.session["invite_token"] = invite.token
     if user:
@@ -268,7 +273,7 @@ async def invite_landing(
             return RedirectResponse("/app", status_code=302)
         request.session["active_business_id"] = joined.id
         request.session.pop("invite_token", None)
-        set_flash(request, f"Ви в проєкті «{joined.name}»")
+        set_flash(request, tr("Ви в проєкті «{name}»", name=joined.name))
         return RedirectResponse("/app", status_code=302)
     return _templates(request).TemplateResponse(
         request,

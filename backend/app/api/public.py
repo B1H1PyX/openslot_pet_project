@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.core.deps import DbSession, get_current_user
+from app.core.i18n import tr
 from app.core.ratelimit import public_form_limiter
 from app.core.templates_ctx import brand_ctx, pop_flash, set_flash, set_flash_error
 from app.db.models import Business, Customer, PortfolioImage, Product, Service, User, WaitlistEntry
@@ -53,10 +54,11 @@ def _channel_note(business: Business, sub) -> str | None:
         return None
     link = channel_invite_hint(business.required_channel_link, business.required_channel_id)
     if link:
-        return f"Для запису через Telegram потрібна підписка на канал: {link}"
+        return tr("Для запису через Telegram потрібна підписка на канал: {link}", link=link)
     if business.required_channel_id:
-        return (
-            f"Для запису через Telegram потрібна підписка на канал {business.required_channel_id}."
+        return tr(
+            "Для запису через Telegram потрібна підписка на канал {channel}.",
+            channel=business.required_channel_id,
         )
     return None
 
@@ -67,7 +69,7 @@ def _not_found(request: Request, user, message: str):
         "error.html",
         {
             "status_code": 404,
-            "title": "Бізнес не знайдено",
+            "title": tr("Бізнес не знайдено"),
             "message": message,
             "user": user,
             **brand_ctx(),
@@ -87,8 +89,8 @@ def _too_many(request: Request, user: Optional[User]) -> HTMLResponse:
         "error.html",
         {
             "status_code": 429,
-            "title": "Забагато запитів",
-            "message": "Спробуйте ще раз за кілька хвилин.",
+            "title": tr("Забагато запитів"),
+            "message": tr("Спробуйте ще раз за кілька хвилин."),
             "user": user,
             **brand_ctx(),
             **pop_flash(request),
@@ -158,7 +160,7 @@ async def public_booking(
 ):
     business = await _load_business(db, slug)
     if not business:
-        return _not_found(request, user, "Посилання для запису недійсне або бізнес вимкнено.")
+        return _not_found(request, user, tr("Посилання для запису недійсне або бізнес вимкнено."))
 
     can_book = await business_can_accept_bookings(db, business.id)
     services = [s for s in business.services if s.is_active]
@@ -173,7 +175,7 @@ async def public_booking(
             selected_day = date.fromisoformat(day)
             slots = await get_available_slots(db, business, selected, selected_day)
         except ValueError:
-            day_error = "Некоректна дата"
+            day_error = tr("Некоректна дата")
 
     similar_services = []
     if selected:
@@ -222,7 +224,7 @@ async def public_booking_submit(
         return _too_many(request, user)
     business = await _load_business(db, slug)
     if not business:
-        return _not_found(request, user, "Посилання для запису недійсне або бізнес вимкнено.")
+        return _not_found(request, user, tr("Посилання для запису недійсне або бізнес вимкнено."))
 
     service = await db.get(Service, service_id)
     if not service or service.business_id != business.id or not service.is_active:
@@ -231,8 +233,8 @@ async def public_booking_submit(
             "error.html",
             {
                 "status_code": 400,
-                "title": "Послугу не знайдено",
-                "message": "Оберіть послугу зі списку ще раз.",
+                "title": tr("Послугу не знайдено"),
+                "message": tr("Оберіть послугу зі списку ще раз."),
                 "user": user,
                 **brand_ctx(),
                 **pop_flash(request),
@@ -246,7 +248,7 @@ async def public_booking_submit(
         try:
             starts = datetime.fromisoformat(slot)
         except ValueError as exc:
-            raise BookingError("Оберіть час зі списку") from exc
+            raise BookingError(tr("Оберіть час зі списку")) from exc
         phone = normalize_phone(phone)
         known_customer = (
             await db.execute(
@@ -281,7 +283,9 @@ async def public_booking_submit(
         # raises MissingGreenlet, so reload what the template needs.
         business = await _load_business(db, slug)
         if business is None:
-            return _not_found(request, user, "Посилання для запису недійсне або бізнес вимкнено.")
+            return _not_found(
+                request, user, tr("Посилання для запису недійсне або бізнес вимкнено.")
+            )
         service = await db.get(Service, service_id)
         services = (
             (
@@ -356,10 +360,10 @@ async def public_product_page(
 ):
     business = await _load_business(db, slug)
     if not business:
-        return _not_found(request, user, "Посилання недійсне.")
+        return _not_found(request, user, tr("Посилання недійсне."))
     product = await db.get(Product, product_id)
     if not product or product.business_id != business.id or not product.is_active:
-        return _not_found(request, user, "Товар не знайдено.")
+        return _not_found(request, user, tr("Товар не знайдено."))
 
     catalog = await list_products(db, business.id, active_only=True)
     siblings = []
@@ -453,13 +457,13 @@ async def public_cart_add(
 ):
     business = await _load_business(db, slug)
     if not business:
-        return _not_found(request, user, "Посилання недійсне.")
+        return _not_found(request, user, tr("Посилання недійсне."))
     product = await db.get(Product, product_id)
     if not product or product.business_id != business.id or not product.is_active:
-        set_flash_error(request, "Товар недоступний")
+        set_flash_error(request, tr("Товар недоступний"))
         return RedirectResponse(f"/b/{slug}", status_code=302)
     add_to_cart(request, business.id, product.id, max(1, qty))
-    set_flash(request, f"«{product.name}» у кошику")
+    set_flash(request, tr("«{name}» у кошику", name=product.name))
     return RedirectResponse(_safe_storefront_next(slug, next), status_code=302)
 
 
@@ -479,7 +483,7 @@ async def public_order_submit(
         return _too_many(request, user)
     business = await _load_business(db, slug)
     if not business:
-        return _not_found(request, user, "Посилання недійсне.")
+        return _not_found(request, user, tr("Посилання недійсне."))
 
     form = await request.form()
     products = await list_products(db, business.id, active_only=True)
@@ -519,7 +523,9 @@ async def public_order_submit(
         set_flash_error(request, str(exc))
         return RedirectResponse(f"/b/{slug}", status_code=302)
 
-    set_flash(request, f"Замовлення №{order.id} прийнято · {order.total} грн")
+    set_flash(
+        request, tr("Замовлення №{id} прийнято · {total} грн", id=order.id, total=order.total)
+    )
     return RedirectResponse(f"/b/{slug}", status_code=302)
 
 
@@ -537,10 +543,10 @@ async def public_submit_review(
         return _too_many(request, user)
     business = await _load_business(db, slug)
     if not business:
-        return _not_found(request, user, "Посилання недійсне.")
+        return _not_found(request, user, tr("Посилання недійсне."))
 
     if not has_feature(business.subscription, "reviews"):
-        set_flash_error(request, "Заклад не приймає відгуки через OpenSlot")
+        set_flash_error(request, tr("Заклад не приймає відгуки через OpenSlot"))
         return RedirectResponse(f"/b/{slug}", status_code=302)
 
     try:
@@ -559,7 +565,7 @@ async def public_submit_review(
 
     set_flash(
         request,
-        "Дякуємо! Відгук надіслано — він зʼявиться після перевірки закладом.",
+        tr("Дякуємо! Відгук надіслано — він зʼявиться після перевірки закладом."),
     )
     return RedirectResponse(f"/b/{slug}#reviews", status_code=302)
 
@@ -580,16 +586,16 @@ async def public_join_waitlist(
         return _too_many(request, user)
     business = await _load_business(db, slug)
     if not business:
-        return _not_found(request, user, "Посилання недійсне.")
+        return _not_found(request, user, tr("Посилання недійсне."))
 
     if not has_feature(business.subscription, "waitlist"):
-        set_flash_error(request, "Лист очікування недоступний для цього закладу")
+        set_flash_error(request, tr("Лист очікування недоступний для цього закладу"))
         return RedirectResponse(f"/b/{slug}", status_code=302)
 
     clean_name = name.strip()
     clean_phone = phone.strip()
     if not clean_name or not clean_phone:
-        set_flash_error(request, "Вкажіть імʼя та телефон")
+        set_flash_error(request, tr("Вкажіть імʼя та телефон"))
         return RedirectResponse(f"/b/{slug}", status_code=302)
 
     wanted_date: date | None = None
@@ -618,7 +624,7 @@ async def public_join_waitlist(
     await db.commit()
     set_flash(
         request,
-        "Ви в листі очікування. Ми напишемо, щойно звільниться місце.",
+        tr("Ви в листі очікування. Ми напишемо, щойно звільниться місце."),
     )
     redirect = f"/b/{slug}"
     if service_pk:

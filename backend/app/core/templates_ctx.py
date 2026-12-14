@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import Request
 
 from app.core.config import get_settings
+from app.core.i18n import TranslatedLabels, tr
 
 
 def brand_ctx() -> dict[str, Any]:
@@ -24,13 +25,13 @@ def brand_ctx() -> dict[str, Any]:
     support_user = resolve_support_telegram_username()
     return {
         "app_name": settings.app_name,
-        "app_tagline": settings.app_tagline,
+        "app_tagline": tr(settings.app_tagline),
         "contact_email": plat.get("contact_email") or settings.contact_email,
         # Unified public support link from admin config username.
         "contact_telegram": support_url,
         "support_telegram_url": support_url,
         "support_telegram_username": support_user,
-        "support_telegram_label": "Написати в підтримку",
+        "support_telegram_label": tr("Написати в підтримку"),
         "trial_days": plat.get("trial_days") or settings.trial_days,
         "referral_trial_days": plat.get("referral_trial_days") or settings.referral_trial_days,
         "price_uah": settings.plan_pro_price_uah,
@@ -69,24 +70,26 @@ def set_flash_error(request: Request, message: str) -> None:
     request.session["flash_error"] = message
 
 
-STATUS_LABELS_UK = {
-    "trialing": "Пробний період",
-    "active": "Активна",
-    "past_due": "Очікує оплату",
-    "expired": "Закінчилась",
-    "pending": "Очікує",
-    "confirmed": "Підтверджено",
-    "completed": "Завершено",
-    "cancelled": "Скасовано",
-    "no_show": "Не зʼявився",
-    "rejected": "Відхилено",
-    "custom": "Збірка",
-    "start": "Start",
-    "basic": "Basic",
-    "pro": "Pro",
-    "plus": "Plus",
-    "business": "Business",
-}
+STATUS_LABELS_UK = TranslatedLabels(
+    {
+        "trialing": "Пробний період",
+        "active": "Активна",
+        "past_due": "Очікує оплату",
+        "expired": "Закінчилась",
+        "pending": "Очікує",
+        "confirmed": "Підтверджено",
+        "completed": "Завершено",
+        "cancelled": "Скасовано",
+        "no_show": "Не зʼявився",
+        "rejected": "Відхилено",
+        "custom": "Збірка",
+        "start": "Start",
+        "basic": "Basic",
+        "pro": "Pro",
+        "plus": "Plus",
+        "business": "Business",
+    }
+)
 
 APPOINTMENT_STATUS_CHOICES = (
     ("confirmed", "Підтверджено"),
@@ -95,16 +98,18 @@ APPOINTMENT_STATUS_CHOICES = (
     ("no_show", "Не зʼявився"),
 )
 
-STEP_LABELS_UK = {
-    "welcome": "Вітання",
-    "services": "Послуги",
-    "catalog": "Каталог",
-    "cart": "Кошик",
-    "order_confirm": "Замовлення",
-    "order_success": "Прийнято",
-    "date": "Дата",
-    "time": "Час",
-    "contacts": "Контакти",
-    "confirm": "Підтвердження",
-    "success": "Успіх",
-}
+STEP_LABELS_UK = TranslatedLabels(
+    {
+        "welcome": "Вітання",
+        "services": "Послуги",
+        "catalog": "Каталог",
+        "cart": "Кошик",
+        "order_confirm": "Замовлення",
+        "order_success": "Прийнято",
+        "date": "Дата",
+        "time": "Час",
+        "contacts": "Контакти",
+        "confirm": "Підтвердження",
+        "success": "Успіх",
+    }
+)

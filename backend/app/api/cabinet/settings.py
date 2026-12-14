@@ -11,6 +11,7 @@ from app.api.cabinet_ctx import base_ctx
 from app.core.access import forbid_unless
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import MemberRole, User
 from app.services.vertical import (
@@ -66,7 +67,7 @@ async def save_settings(
         return blocked
     clean_name = name.strip()
     if not clean_name:
-        set_flash_error(request, "Назва бізнесу не може бути порожньою")
+        set_flash_error(request, tr("Назва бізнесу не може бути порожньою"))
         return RedirectResponse("/app/settings", status_code=302)
 
     business.name = clean_name[:255]
@@ -75,7 +76,7 @@ async def save_settings(
     instagram = instagram_url.strip()[:255]
     if instagram and urlparse(instagram).scheme not in ("http", "https"):
         # Rendered as a link on the public page: never allow javascript: and friends.
-        set_flash_error(request, "Посилання Instagram має починатися з https://")
+        set_flash_error(request, tr("Посилання Instagram має починатися з https://"))
         return RedirectResponse("/app/settings", status_code=302)
     business.instagram_url = instagram
     business.about = about.strip()[:2000]
@@ -94,5 +95,5 @@ async def save_settings(
     if mode_blocked:
         set_flash_error(request, COMING_SOON_MODE_MESSAGE)
         return RedirectResponse("/app/settings", status_code=303)
-    set_flash(request, "Налаштування збережено")
+    set_flash(request, tr("Налаштування збережено"))
     return RedirectResponse("/app/settings", status_code=302)

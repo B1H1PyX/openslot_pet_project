@@ -9,6 +9,7 @@ from app.api.cabinet_ctx import base_ctx as _base_ctx
 from app.core.access import forbid_unless
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for as _t
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import MemberRole, User
 from app.services.plans import entitlements_for
@@ -51,7 +52,7 @@ async def projects_page(
             "name": item.name,
             "role_label": ROLE_LABELS.get(
                 member.role.value if hasattr(member.role, "value") else str(member.role),
-                "Учасник",
+                tr("Учасник"),
             ),
             "is_current": item.id == business.id,
         }
@@ -95,10 +96,14 @@ async def projects_create(
     if soon_note:
         set_flash(
             request,
-            f"Проєкт «{created.name}» створено як онлайн-запис. {COMING_SOON_MODE_MESSAGE}",
+            tr(
+                "Проєкт «{name}» створено як онлайн-запис. {note}",
+                name=created.name,
+                note=tr(COMING_SOON_MODE_MESSAGE),
+            ),
         )
     else:
-        set_flash(request, f"Проєкт «{created.name}» створено — ви зараз у ньому")
+        set_flash(request, tr("Проєкт «{name}» створено — ви зараз у ньому", name=created.name))
     return RedirectResponse("/app", status_code=302)
 
 
@@ -112,11 +117,11 @@ async def projects_switch(
     memberships = await list_memberships(db, user.id)
     allowed = {item.id for _member, item in memberships}
     if business_id not in allowed:
-        set_flash_error(request, "Немає доступу до цього проєкту")
+        set_flash_error(request, tr("Немає доступу до цього проєкту"))
         return RedirectResponse("/app/projects", status_code=302)
     request.session["active_business_id"] = business_id
     name = next(item.name for _member, item in memberships if item.id == business_id)
-    set_flash(request, f"Відкрито проєкт «{name}»")
+    set_flash(request, tr("Відкрито проєкт «{name}»", name=name))
     return RedirectResponse("/app", status_code=302)
 
 
@@ -171,11 +176,11 @@ async def team_invite(
         set_flash_error(request, str(exc))
         return RedirectResponse("/app/team", status_code=302)
     if result == "added":
-        set_flash(request, "Людину додано в проєкт — нехай увійде зі своєю поштою")
+        set_flash(request, tr("Людину додано в проєкт — нехай увійде зі своєю поштою"))
     else:
         set_flash(
             request,
-            "Запрошення створено. Надішліть колезі посилання зі сторінки «Команда».",
+            tr("Запрошення створено. Надішліть колезі посилання зі сторінки «Команда»."),
         )
     return RedirectResponse("/app/team", status_code=302)
 
@@ -197,5 +202,5 @@ async def team_remove(
     except WorkspaceError as exc:
         set_flash_error(request, str(exc))
         return RedirectResponse("/app/team", status_code=302)
-    set_flash(request, "Учасника прибрано з проєкту")
+    set_flash(request, tr("Учасника прибрано з проєкту"))
     return RedirectResponse("/app/team", status_code=302)

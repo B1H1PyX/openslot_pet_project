@@ -1,21 +1,21 @@
 {% extends "marketing_base.html" %}
-{% block title %}Вхід — {{ app_name|default('OpenSlot') }}{% endblock %}
+{% block title %}{{ _("Вхід") }} — {{ app_name|default('OpenSlot') }}{% endblock %}
 {% block main_class %}wrap auth-shell{% endblock %}
 {% block content %}
 <div class="card auth-card">
-  <p class="auth-eyebrow">Кабінет</p>
-  <h2>Увійти</h2>
-  <p class="muted">Відкрийте розклад, записи й вітрину {{ app_name|default('OpenSlot') }}.</p>
+  <p class="auth-eyebrow">{{ _("Кабінет") }}</p>
+  <h2>{{ _("Увійти") }}</h2>
+  <p class="muted">{{ _("Відкрийте розклад, записи й вітрину {app}.", app=app_name|default('OpenSlot')) }}</p>
   {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
   <form method="post" action="/auth/login">
     <label for="email">Email</label>
     <input id="email" type="email" name="email" value="{{ email or '' }}" required autocomplete="email" />
-    <label for="password">Пароль</label>
+    <label for="password">{{ _("Пароль") }}</label>
     <input id="password" type="password" name="password" required autocomplete="current-password" />
     <div class="form-actions">
-      <button type="submit" class="btn" style="width:100%">Увійти</button>
+      <button type="submit" class="btn" style="width:100%">{{ _("Увійти") }}</button>
     </div>
   </form>
-  <p class="auth-switch muted">Немає акаунта? <a href="/auth/register">Спробувати безкоштовно</a></p>
+  <p class="auth-switch muted">{{ _("Немає акаунта?") }} <a href="/auth/register">{{ _("Спробувати безкоштовно") }}</a></p>
 </div>
 {% endblock %}

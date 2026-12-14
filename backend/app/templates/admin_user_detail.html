@@ -1,64 +1,64 @@
 {% extends "admin_base.html" %}
-{% block title %}{{ target.full_name or target.email }} — Адмін — {{ app_name }}{% endblock %}
+{% block title %}{{ target.full_name or target.email }} — {{ _('Адмін') }} — {{ app_name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <p class="admin-page-eyebrow"><a href="/admin/users">← Користувачі</a></p>
+  <p class="admin-page-eyebrow"><a href="/admin/users">{{ _("← Користувачі") }}</a></p>
   <h2>{{ target.full_name|utf8 or target.email }}</h2>
   <p>{{ target.email }} · id {{ target.id }}</p>
 </div>
 
 <div class="admin-stats-grid admin-stats-grid-sm">
   <div class="admin-stat {% if target.is_active %}accent-teal{% else %}accent-red{% endif %}">
-    <div class="stat-label">Акаунт</div>
-    <div class="stat-value">{% if target.is_active %}Активний{% else %}Вимкнений{% endif %}</div>
-    <div class="stat-sub">вхід {% if target.is_active %}дозволений{% else %}заблокований{% endif %}</div>
+    <div class="stat-label">{{ _("Акаунт") }}</div>
+    <div class="stat-value">{% if target.is_active %}{{ _("Активний") }}{% else %}{{ _("Вимкнений") }}{% endif %}</div>
+    <div class="stat-sub">{% if target.is_active %}{{ _("вхід дозволений") }}{% else %}{{ _("вхід заблокований") }}{% endif %}</div>
   </div>
   <div class="admin-stat {% if target.is_platform_admin %}accent-teal{% else %}accent-blue{% endif %}">
     <div class="stat-label">Platform admin</div>
-    <div class="stat-value">{% if target.is_platform_admin %}Так{% else %}Ні{% endif %}</div>
+    <div class="stat-value">{% if target.is_platform_admin %}{{ _("Так") }}{% else %}{{ _("Ні") }}{% endif %}</div>
     <div class="stat-sub">
       {% if target.flag_platform_admin %}DB flag{% endif %}
       {% if target.flag_platform_admin and target.env_admin %} · {% endif %}
       {% if target.env_admin %}ADMIN_EMAILS{% endif %}
-      {% if not target.flag_platform_admin and not target.env_admin %}лише звичайний доступ{% endif %}
+      {% if not target.flag_platform_admin and not target.env_admin %}{{ _("лише звичайний доступ") }}{% endif %}
     </div>
   </div>
 </div>
 
 <div class="card">
-  <h3>Керування акаунтом</h3>
+  <h3>{{ _("Керування акаунтом") }}</h3>
   <div class="btn-row admin-actions-inline">
     <form method="post" action="/admin/users/{{ target.id }}/toggle"
-          onsubmit="return confirm('Змінити статус активності цього користувача?');">
+          onsubmit="return confirm({{ _('Змінити статус активності цього користувача?')|tojson|forceescape }});">
       <button class="btn {% if target.is_active %}danger{% else %}{% endif %} sm" type="submit">
-        {% if target.is_active %}Деактивувати{% else %}Активувати{% endif %}
+        {% if target.is_active %}{{ _("Деактивувати") }}{% else %}{{ _("Активувати") }}{% endif %}
       </button>
     </form>
     {% if target.flag_platform_admin %}
     <form method="post" action="/admin/users/{{ target.id }}/platform-admin">
       <input type="hidden" name="grant" value="0" />
-      <button class="btn secondary sm" type="submit">Зняти DB-адміна</button>
+      <button class="btn secondary sm" type="submit">{{ _("Зняти DB-адміна") }}</button>
     </form>
     {% else %}
     <form method="post" action="/admin/users/{{ target.id }}/platform-admin">
       <input type="hidden" name="grant" value="1" />
-      <button class="btn sm" type="submit">Надати DB-адміна</button>
+      <button class="btn sm" type="submit">{{ _("Надати DB-адміна") }}</button>
     </form>
     {% endif %}
   </div>
   <p class="muted" style="margin-top:10px">
-    ADMIN_EMAILS у .env завжди дає доступ до /admin. Прапорець у БД дозволяє видавати доступ без зміни env.
-    Власний акаунт деактивувати або зняти адміна з нього не можна.
+    {{ _("ADMIN_EMAILS у .env завжди дає доступ до /admin. Прапорець у БД дозволяє видавати доступ без зміни env.") }}
+    {{ _("Власний акаунт деактивувати або зняти адміна з нього не можна.") }}
   </p>
 </div>
 
 <div class="card">
-  <h3>Бізнеси / участь</h3>
+  <h3>{{ _("Бізнеси / участь") }}</h3>
   {% if memberships %}
   <div class="table-wrap">
     <table class="table">
       <thead>
-        <tr><th>Бізнес</th><th>Роль</th><th>Статус</th><th></th></tr>
+        <tr><th>{{ _("Бізнес") }}</th><th>{{ _("Роль") }}</th><th>{{ _("Статус") }}</th><th></th></tr>
       </thead>
       <tbody>
       {% for m in memberships %}
@@ -69,13 +69,13 @@
           </td>
           <td><span class="badge off">{{ m.role }}</span></td>
           <td>
-            {% if m.business_active %}<span class="badge active">активний</span>
-            {% else %}<span class="badge expired">вимкнений</span>{% endif %}
+            {% if m.business_active %}<span class="badge active">{{ _("активний") }}</span>
+            {% else %}<span class="badge expired">{{ _("вимкнений") }}</span>{% endif %}
           </td>
           <td>
             <form method="post" action="/admin/users/{{ target.id }}/memberships/{{ m.id }}/revoke"
-                  onsubmit="return confirm('Прибрати участь у цьому бізнесі?');">
-              <button class="btn sm secondary" type="submit">Відкликати</button>
+                  onsubmit="return confirm({{ _('Прибрати участь у цьому бізнесі?')|tojson|forceescape }});">
+              <button class="btn sm secondary" type="submit">{{ _("Відкликати") }}</button>
             </form>
           </td>
         </tr>
@@ -84,23 +84,23 @@
     </table>
   </div>
   {% else %}
-  <p class="muted">Цей користувач ще не в жодному бізнесі.</p>
+  <p class="muted">{{ _("Цей користувач ще не в жодному бізнесі.") }}</p>
   {% endif %}
 
-  <h3 style="margin-top:1.25rem">Надати / оновити участь</h3>
+  <h3 style="margin-top:1.25rem">{{ _("Надати / оновити участь") }}</h3>
   <form method="post" action="/admin/users/{{ target.id }}/memberships" class="admin-search-row">
-    <select name="business_id" required aria-label="Бізнес">
-      <option value="">Оберіть бізнес…</option>
+    <select name="business_id" required aria-label="{{ _('Бізнес') }}">
+      <option value="">{{ _("Оберіть бізнес…") }}</option>
       {% for b in all_businesses %}
         <option value="{{ b.id }}">{{ b.name|utf8 }} ({{ b.slug }})</option>
       {% endfor %}
     </select>
-    <select name="role" aria-label="Роль">
+    <select name="role" aria-label="{{ _('Роль') }}">
       {% for r in member_roles %}
         <option value="{{ r }}" {% if r == 'staff' %}selected{% endif %}>{{ r }}</option>
       {% endfor %}
     </select>
-    <button class="btn sm" type="submit">Зберегти участь</button>
+    <button class="btn sm" type="submit">{{ _("Зберегти участь") }}</button>
   </form>
 </div>
 {% endblock %}

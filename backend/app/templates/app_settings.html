@@ -1,24 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Налаштування — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Налаштування") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="app-home-eyebrow">Профіль бізнесу</p>
-    <h2>Налаштування</h2>
-    <p>Те, що клієнт бачить на сторінці запису: контакти, опис, правила скасування та умови передоплати.</p>
+    <p class="app-home-eyebrow">{{ _("Профіль бізнесу") }}</p>
+    <h2>{{ _("Налаштування") }}</h2>
+    <p>{{ _("Те, що клієнт бачить на сторінці запису: контакти, опис, правила скасування та умови передоплати.") }}</p>
   </div>
   <div class="app-home-head-actions">
-    <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Перевірити сторінку</a>
+    <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{{ _("Перевірити сторінку") }}</a>
   </div>
 </div>
 
 <div class="card app-settings-theme-card" style="margin-top:16px" data-app-settings-theme>
   <div class="app-settings-theme">
     <div class="app-settings-theme-copy">
-      <h3>Тема сайту</h3>
-      <p>Світла чи темна — ті самі токени OpenSlot. Перемикач також у меню профілю зліва.</p>
+      <h3>{{ _("Тема сайту") }}</h3>
+      <p>{{ _("Світла чи темна — ті самі токени OpenSlot. Перемикач також у меню профілю зліва.") }}</p>
     </div>
-    <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="Перемкнути тему сайту" title="Тема сайту" aria-pressed="false">
+    <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="{{ _('Перемкнути тему сайту') }}" title="{{ _('Тема сайту') }}" aria-pressed="false">
       <span class="theme-toggle-icon" aria-hidden="true"></span>
     </button>
   </div>
@@ -27,34 +27,34 @@
 <form method="post" action="/app/settings">
   <div class="grid-2">
     <div class="card">
-      <h3>Про заклад</h3>
-      <p class="muted">Назва й контакти показуються у шапці сторінки запису.</p>
+      <h3>{{ _("Про заклад") }}</h3>
+      <p class="muted">{{ _("Назва й контакти показуються у шапці сторінки запису.") }}</p>
 
-      <label for="name">Назва бізнесу</label>
+      <label for="name">{{ _("Назва бізнесу") }}</label>
       <input id="name" name="name" value="{{ business.name }}" required maxlength="255" />
 
-      <label for="phone">Телефон</label>
+      <label for="phone">{{ _("Телефон") }}</label>
       <input id="phone" name="phone" value="{{ business.phone }}" placeholder="+380..." maxlength="64" />
 
-      <label for="address">Адреса</label>
-      <input id="address" name="address" value="{{ business.address }}" placeholder="м. Київ, вул. Хрещатик, 1" maxlength="255" />
+      <label for="address">{{ _("Адреса") }}</label>
+      <input id="address" name="address" value="{{ business.address }}" placeholder="{{ _('м. Київ, вул. Хрещатик, 1') }}" maxlength="255" />
 
       <label for="instagram_url">Instagram</label>
       <input id="instagram_url" name="instagram_url" value="{{ business.instagram_url }}" placeholder="https://instagram.com/..." maxlength="255" />
 
-      <label for="about">Короткий опис</label>
-      <textarea id="about" name="about" rows="4" maxlength="2000" placeholder="Хто ви, у чому спеціалізуєтесь, чого чекати клієнту">{{ business.about }}</textarea>
-      <p class="form-hint">2–3 речення. Показується під назвою на сторінці запису.</p>
+      <label for="about">{{ _("Короткий опис") }}</label>
+      <textarea id="about" name="about" rows="4" maxlength="2000" placeholder="{{ _('Хто ви, у чому спеціалізуєтесь, чого чекати клієнту') }}">{{ business.about }}</textarea>
+      <p class="form-hint">{{ _("2–3 речення. Показується під назвою на сторінці запису.") }}</p>
 
-      <label for="mode">Тип бізнесу</label>
+      <label for="mode">{{ _("Тип бізнесу") }}</label>
       <select id="mode" name="mode" data-mode-switch>
         {% for code, label in mode_choices %}
-          <option value="{{ code }}" {% if mode == code %}selected{% endif %}>{{ label }}</option>
+          <option value="{{ code }}" {% if mode == code %}selected{% endif %}>{{ _(label) }}</option>
         {% endfor %}
       </select>
-      <p class="form-hint">Магазин і кафе / ресторан — <strong>скоро</strong>. Перемикання на них зараз недоступне.</p>
+      <p class="form-hint">{{ _("Магазин і кафе / ресторан —") }} <strong>{{ _("скоро") }}</strong>. {{ _("Перемикання на них зараз недоступне.") }}</p>
       {% if is_hospitality %}
-      <label for="table_count">Кількість столиків (для кафе, QR на стіл)</label>
+      <label for="table_count">{{ _("Кількість столиків (для кафе, QR на стіл)") }}</label>
       <input id="table_count" name="table_count" type="number" min="0" max="80" value="{{ business.table_count or 0 }}" />
       {% else %}
       <input type="hidden" name="table_count" value="{{ business.table_count or 0 }}" />
@@ -62,20 +62,20 @@
     </div>
 
     <div class="card">
-      <h3>Правила й передоплата</h3>
-      <p class="muted">Клієнт бачить ці тексти перед підтвердженням запису — це головний спосіб зменшити неявки.</p>
+      <h3>{{ _("Правила й передоплата") }}</h3>
+      <p class="muted">{{ _("Клієнт бачить ці тексти перед підтвердженням запису — це головний спосіб зменшити неявки.") }}</p>
 
-      <label for="cancellation_policy">Правила скасування та неявки</label>
-      <textarea id="cancellation_policy" name="cancellation_policy" rows="5" maxlength="2000" placeholder="Наприклад: скасування безкоштовне за 4 години до візиту. Пізніше або неявка — візит вважається використаним.">{{ business.cancellation_policy }}</textarea>
-      <p class="form-hint">Порада: вкажіть конкретний час («за 4 години») — розмиті формулювання не працюють.</p>
+      <label for="cancellation_policy">{{ _("Правила скасування та неявки") }}</label>
+      <textarea id="cancellation_policy" name="cancellation_policy" rows="5" maxlength="2000" placeholder="{{ _('Наприклад: скасування безкоштовне за 4 години до візиту. Пізніше або неявка — візит вважається використаним.') }}">{{ business.cancellation_policy }}</textarea>
+      <p class="form-hint">{{ _("Порада: вкажіть конкретний час («за 4 години») — розмиті формулювання не працюють.") }}</p>
 
-      <label for="prepay_note">Передоплата / бронювання</label>
-      <textarea id="prepay_note" name="prepay_note" rows="5" maxlength="2000" placeholder="Наприклад: для складних робіт беремо передоплату 300 грн на картку 0000 0000 0000 0000 — реквізити надішлемо у відповідь.">{{ business.prepay_note }}</textarea>
-      <p class="form-hint">OpenSlot не приймає гроші за вас — це інструкція для клієнта, як внести передоплату вам напряму.</p>
+      <label for="prepay_note">{{ _("Передоплата / бронювання") }}</label>
+      <textarea id="prepay_note" name="prepay_note" rows="5" maxlength="2000" placeholder="{{ _('Наприклад: для складних робіт беремо передоплату 300 грн на картку 0000 0000 0000 0000 — реквізити надішлемо у відповідь.') }}">{{ business.prepay_note }}</textarea>
+      <p class="form-hint">{{ _("OpenSlot не приймає гроші за вас — це інструкція для клієнта, як внести передоплату вам напряму.") }}</p>
 
       <div class="form-actions btn-row">
-        <button type="submit">Зберегти налаштування</button>
-        <a class="btn secondary" href="/app">До кабінету</a>
+        <button type="submit">{{ _("Зберегти налаштування") }}</button>
+        <a class="btn secondary" href="/app">{{ _("До кабінету") }}</a>
       </div>
     </div>
   </div>

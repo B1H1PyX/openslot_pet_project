@@ -6,7 +6,7 @@
 {% block site_nav %}
 <header class="pb-header pd-topbar">
   <div class="pb-header-inner pd-topbar-inner">
-    <a class="pd-back" href="/b/{{ business.slug }}">← Каталог</a>
+    <a class="pd-back" href="/b/{{ business.slug }}">← {{ _("Каталог") }}</a>
     <p class="pd-shop-name">{{ business.name }}</p>
   </div>
 </header>
@@ -15,7 +15,7 @@
 <div class="public-shell pd-shell pb-product-page">
 
   {# 1) Photo gallery #}
-  <section class="pd-gallery" aria-label="Фото">
+  <section class="pd-gallery" aria-label="{{ _('Фото') }}">
     {% if product_gallery %}
     <div class="pd-gallery-viewport" data-pd-gallery>
       <div class="pd-gallery-track">
@@ -26,11 +26,11 @@
         {% endfor %}
       </div>
       {% if product_gallery|length > 1 %}
-      <button type="button" class="pd-gallery-nav pd-gallery-prev" data-pd-prev aria-label="Попереднє фото">‹</button>
-      <button type="button" class="pd-gallery-nav pd-gallery-next" data-pd-next aria-label="Наступне фото">›</button>
+      <button type="button" class="pd-gallery-nav pd-gallery-prev" data-pd-prev aria-label="{{ _('Попереднє фото') }}">‹</button>
+      <button type="button" class="pd-gallery-nav pd-gallery-next" data-pd-next aria-label="{{ _('Наступне фото') }}">›</button>
       <div class="pd-gallery-dots" data-pd-dots>
         {% for img in product_gallery %}
-        <button type="button" class="pd-dot{% if img.product_id == product.id %} is-on{% endif %}" data-pd-dot="{{ loop.index0 }}" aria-label="Фото {{ loop.index }}"></button>
+        <button type="button" class="pd-dot{% if img.product_id == product.id %} is-on{% endif %}" data-pd-dot="{{ loop.index0 }}" aria-label="{{ _('Фото {n}', n=loop.index) }}"></button>
         {% endfor %}
       </div>
       {% endif %}
@@ -38,7 +38,7 @@
     {% if product_gallery|length > 1 %}
     <div class="pd-thumbs" role="list">
       {% for img in product_gallery %}
-      <button type="button" class="pd-thumb{% if img.product_id == product.id %} is-on{% endif %}" data-pd-thumb="{{ loop.index0 }}" role="listitem" aria-label="Мініатюра {{ loop.index }}">
+      <button type="button" class="pd-thumb{% if img.product_id == product.id %} is-on{% endif %}" data-pd-thumb="{{ loop.index0 }}" role="listitem" aria-label="{{ _('Мініатюра {n}', n=loop.index) }}">
         <img src="{{ public_image_url(img.path) }}" alt="" loading="lazy" />
       </button>
       {% endfor %}
@@ -54,10 +54,10 @@
   {# 2) Title + description #}
   <section class="card pb-card pd-card pd-info">
     <h1 class="pd-title">{{ product.name }}</h1>
-    <p class="pd-price">{{ product.price|uah }} грн</p>
+    <p class="pd-price">{{ product.price|uah }} {{ _("грн") }}</p>
     {% if product.description %}
     <div class="pd-desc">
-      <h2 class="pd-h2">Опис</h2>
+      <h2 class="pd-h2">{{ _("Опис") }}</h2>
       <p>{{ product.description }}</p>
     </div>
     {% endif %}
@@ -65,29 +65,29 @@
 
   {# 3) Specs + order #}
   <section class="card pb-card pd-card pd-buy" id="pd-order">
-    <h2 class="pd-h2">Характеристики</h2>
+    <h2 class="pd-h2">{{ _("Характеристики") }}</h2>
     <dl class="pd-specs">
       {% if product.category %}
-      <div class="pd-spec"><dt>Категорія</dt><dd>{{ product.category }}</dd></div>
+      <div class="pd-spec"><dt>{{ _("Категорія") }}</dt><dd>{{ product.category }}</dd></div>
       {% endif %}
       {% if product.color %}
-      <div class="pd-spec"><dt>Колір</dt><dd>{{ product.color }}</dd></div>
+      <div class="pd-spec"><dt>{{ _("Колір") }}</dt><dd>{{ product.color }}</dd></div>
       {% endif %}
       {% if product.modification %}
-      <div class="pd-spec"><dt>Варіант</dt><dd>{{ product.modification }}</dd></div>
+      <div class="pd-spec"><dt>{{ _("Варіант") }}</dt><dd>{{ product.modification }}</dd></div>
       {% endif %}
       {% if product.sku %}
-      <div class="pd-spec"><dt>Артикул</dt><dd>{{ product.sku }}</dd></div>
+      <div class="pd-spec"><dt>{{ _("Артикул") }}</dt><dd>{{ product.sku }}</dd></div>
       {% endif %}
       {% if product.track_stock %}
-      <div class="pd-spec"><dt>Залишок</dt><dd>{{ product.stock }} шт</dd></div>
+      <div class="pd-spec"><dt>{{ _("Залишок") }}</dt><dd>{{ product.stock }} {{ _('шт') }}</dd></div>
       {% endif %}
-      <div class="pd-spec"><dt>Ціна</dt><dd>{{ product.price|uah }} грн</dd></div>
+      <div class="pd-spec"><dt>{{ _("Ціна") }}</dt><dd>{{ product.price|uah }} {{ _("грн") }}</dd></div>
     </dl>
 
     {% if siblings and siblings|length > 1 %}
     <div class="pd-variants">
-      <p class="pd-variants-label">Різновиди</p>
+      <p class="pd-variants-label">{{ _("Різновиди") }}</p>
       <div class="pb-variant-picks">
         {% for p in siblings %}
         <a class="pb-chip pb-variant-chip{% if p.id == product.id %} is-on{% endif %}" href="/b/{{ business.slug }}/p/{{ p.id }}">
@@ -103,30 +103,30 @@
       <input type="hidden" name="product_id" value="{{ product.id }}" />
       <input type="hidden" name="next" value="/b/{{ business.slug }}" />
       <div class="pd-qty-row">
-        <label for="qty">Кількість</label>
+        <label for="qty">{{ _("Кількість") }}</label>
         <div class="pb-qty pd-qty" data-qty>
-          <button type="button" class="pb-qty-btn" data-qty-delta="-1" aria-label="Менше">−</button>
+          <button type="button" class="pb-qty-btn" data-qty-delta="-1" aria-label="{{ _('Менше') }}">−</button>
           <input id="qty" name="qty" type="number" min="1" value="1" inputmode="numeric" />
-          <button type="button" class="pb-qty-btn" data-qty-delta="1" aria-label="Більше">+</button>
+          <button type="button" class="pb-qty-btn" data-qty-delta="1" aria-label="{{ _('Більше') }}">+</button>
         </div>
       </div>
-      {% if cart_qty %}<p class="muted pd-cart-note">У кошику вже {{ cart_qty }} шт</p>{% endif %}
+      {% if cart_qty %}<p class="muted pd-cart-note">{{ _("У кошику вже {qty} шт", qty=cart_qty) }}</p>{% endif %}
       <div class="pd-order-actions form-actions">
-        <button type="submit" class="pb-submit pd-submit">Замовити</button>
-        <a class="btn secondary" href="/b/{{ business.slug }}">До каталогу</a>
+        <button type="submit" class="pb-submit pd-submit">{{ _("Замовити") }}</button>
+        <a class="btn secondary" href="/b/{{ business.slug }}">{{ _("До каталогу") }}</a>
       </div>
     </form>
     {% else %}
     <div class="empty pb-empty pd-unavailable">
-      <strong>Замовлення тимчасово недоступні</strong>
-      <p>Спробуйте пізніше або звʼяжіться з закладом.</p>
+      <strong>{{ _("Замовлення тимчасово недоступні") }}</strong>
+      <p>{{ _("Спробуйте пізніше або звʼяжіться з закладом.") }}</p>
       {% if business.phone %}
       <div class="pb-empty-action">
-        <a class="btn pb-submit" href="tel:{{ business.phone }}">Подзвонити {{ business.phone }}</a>
+        <a class="btn pb-submit" href="tel:{{ business.phone }}">{{ _("Подзвонити {phone}", phone=business.phone) }}</a>
       </div>
       {% else %}
       <div class="pb-empty-action">
-        <a class="btn secondary" href="/b/{{ business.slug }}">До каталогу</a>
+        <a class="btn secondary" href="/b/{{ business.slug }}">{{ _("До каталогу") }}</a>
       </div>
       {% endif %}
     </div>
@@ -135,10 +135,10 @@
 
   {# 4) Similar products #}
   {% if similar %}
-  <section class="pd-similar" aria-label="Схожі товари">
+  <section class="pd-similar" aria-label="{{ _('Схожі товари') }}">
     <div class="pb-section-head">
-      <h2>Схожі товари</h2>
-      <p class="muted">Ще з каталогу {{ business.name }}</p>
+      <h2>{{ _("Схожі товари") }}</h2>
+      <p class="muted">{{ _("Ще з каталогу {name}", name=business.name) }}</p>
     </div>
     <div class="pd-similar-grid">
       {% for p in similar %}
@@ -150,7 +150,7 @@
         {% endif %}
         <span class="pd-similar-body">
           <strong>{{ p.name }}</strong>
-          <span class="pd-similar-price">{{ p.price|uah }} грн</span>
+          <span class="pd-similar-price">{{ p.price|uah }} {{ _("грн") }}</span>
         </span>
       </a>
       {% endfor %}
@@ -161,10 +161,10 @@
   {% if can_book %}
   <div class="pd-sticky" aria-hidden="false">
     <div class="pd-sticky-meta">
-      <strong class="pd-sticky-price">{{ product.price|uah }} грн</strong>
+      <strong class="pd-sticky-price">{{ product.price|uah }} {{ _("грн") }}</strong>
       <span class="pd-sticky-name">{{ product.name }}</span>
     </div>
-    <button type="submit" class="pb-submit pd-sticky-btn" form="pd-order-form">Замовити</button>
+    <button type="submit" class="pb-submit pd-sticky-btn" form="pd-order-form">{{ _("Замовити") }}</button>
   </div>
   {% endif %}
 

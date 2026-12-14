@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.core.config import get_settings
+from app.core.i18n import tr
 from app.db.models import PlanCode, Subscription, SubscriptionStatus
 from app.services.platform import (
     platform_business_from,
@@ -135,8 +136,8 @@ def _plans() -> dict[str, PlanDef]:
             code=PlanCode.start.value,
             name="Start",
             price_uah=start_price,
-            tagline="Безкоштовний мінімум після trial — з брендингом OpenSlot",
-            description=(
+            tagline=tr("Безкоштовний мінімум після trial — з брендингом OpenSlot"),
+            description=tr(
                 "Мінімум після trial: одна послуга або невеликий каталог, сторінка й QR. "
                 "Без нагадувань і фото. Основна пропозиція — конструктор / Basic+."
             ),
@@ -160,30 +161,37 @@ def _plans() -> dict[str, PlanDef]:
             max_products=start_products,
             max_projects=start_projects,
             max_members=start_members,
-            cta_label="Залишитись на Start",
+            cta_label=tr("Залишитись на Start"),
             cta_href="/app/billing/builder",
-            value_note="Після trial · з брендингом OpenSlot",
+            value_note=tr("Після trial · з брендингом OpenSlot"),
             features_yes=(
-                f"До {start_services} послуги або {start_products} товарів/страв",
-                f"{start_projects} проєкт · лише власник у команді",
-                "Сторінка запису, вітрини чи меню + QR-коди",
-                "Кабінет власника й реферальна програма",
-                "Бронювання столика або замовлення з меню (кафе)",
+                tr(
+                    "До {services} послуги або {products} товарів/страв",
+                    services=start_services,
+                    products=start_products,
+                ),
+                tr(
+                    "{projects} проєкт · лише власник у команді",
+                    projects=start_projects,
+                ),
+                tr("Сторінка запису, вітрини чи меню + QR-коди"),
+                tr("Кабінет власника й реферальна програма"),
+                tr("Бронювання столика або замовлення з меню (кафе)"),
             ),
             features_no=(
-                "Фото послуг і товарів",
-                "Шаблони ніш і дизайну",
-                "Нагадування клієнтам",
-                "Відгуки, портфоліо, база клієнтів",
-                "Зняття брендингу",
+                tr("Фото послуг і товарів"),
+                tr("Шаблони ніш і дизайну"),
+                tr("Нагадування клієнтам"),
+                tr("Відгуки, портфоліо, база клієнтів"),
+                tr("Зняття брендингу"),
             ),
         ),
         PlanCode.basic.value: PlanDef(
             code=PlanCode.basic.value,
             name="Basic",
             price_uah=basic_price,
-            tagline="Один майстер, бутик чи кавʼярня: фото, нагадування, відгуки",
-            description=(
+            tagline=tr("Один майстер, бутик чи кавʼярня: фото, нагадування, відгуки"),
+            description=tr(
                 "Для тих, хто вже приймає записи чи замовлення: фото, "
                 "готові тексти, нагадування й відгуки."
             ),
@@ -207,30 +215,37 @@ def _plans() -> dict[str, PlanDef]:
             max_products=basic_products,
             max_projects=basic_projects,
             max_members=basic_members,
-            cta_label="Взяти набір Basic",
+            cta_label=tr("Взяти набір Basic"),
             cta_href="/app/billing?plan=basic",
-            value_note="≈ вартість однієї послуги або кількох замовлень на місяць",
+            value_note=tr("≈ вартість однієї послуги або кількох замовлень на місяць"),
             features_yes=(
-                f"До {basic_services} послуг і {basic_products} товарів/страв",
-                f"{basic_projects} проєкт · лише власник у команді",
-                f"Фото каталогу й портфоліо ({basic_pf} робіт)",
-                "Шаблони ніш: краса, магазин, кафе, ресторан…",
-                "Нагадування за 24 год — менше неявок",
-                "Відгуки клієнтів з модерацією",
+                tr(
+                    "До {services} послуг і {products} товарів/страв",
+                    services=basic_services,
+                    products=basic_products,
+                ),
+                tr(
+                    "{projects} проєкт · лише власник у команді",
+                    projects=basic_projects,
+                ),
+                tr("Фото каталогу й портфоліо ({works} робіт)", works=basic_pf),
+                tr("Шаблони ніш: краса, магазин, кафе, ресторан…"),
+                tr("Нагадування за 24 год — менше неявок"),
+                tr("Відгуки клієнтів з модерацією"),
             ),
             features_no=(
-                "Лист очікування на зайняті слоти",
-                "Перевірка підписки на Telegram-канал",
-                "Підключення зовнішньої бази клієнтів",
-                "Зняття брендингу OpenSlot",
+                tr("Лист очікування на зайняті слоти"),
+                tr("Перевірка підписки на Telegram-канал"),
+                tr("Підключення зовнішньої бази клієнтів"),
+                tr("Зняття брендингу OpenSlot"),
             ),
         ),
         PlanCode.pro.value: PlanDef(
             code=PlanCode.pro.value,
             name="Pro",
             price_uah=pro_price,
-            tagline="Салон, магазин чи кафе: база клієнтів і лист очікування",
-            description=(
+            tagline=tr("Салон, магазин чи кафе: база клієнтів і лист очікування"),
+            description=tr(
                 "Повний набір: запис і замовлення, база клієнтів, "
                 "лист очікування, перевірка Telegram-каналу."
             ),
@@ -254,28 +269,36 @@ def _plans() -> dict[str, PlanDef]:
             max_products=pro_products,
             max_projects=pro_projects,
             max_members=pro_members,
-            cta_label="Взяти набір Pro",
+            cta_label=tr("Взяти набір Pro"),
             cta_href="/app/billing?plan=pro",
-            value_note="Окупається з 1–2 повернених клієнтів на місяць",
+            value_note=tr("Окупається з 1–2 повернених клієнтів на місяць"),
             features_yes=(
-                f"До {pro_services} послуг і {pro_products} товарів/страв",
-                f"До {pro_projects} проєктів і {pro_members} людей у команді",
-                "Усе з набору Basic",
-                "Лист очікування на зайняті слоти",
-                "База клієнтів і підключення KeyCRM / Bitrix",
-                "Перевірка підписки на Telegram-канал",
+                tr(
+                    "До {services} послуг і {products} товарів/страв",
+                    services=pro_services,
+                    products=pro_products,
+                ),
+                tr(
+                    "До {projects} проєктів і {members} людей у команді",
+                    projects=pro_projects,
+                    members=pro_members,
+                ),
+                tr("Усе з набору Basic"),
+                tr("Лист очікування на зайняті слоти"),
+                tr("База клієнтів і підключення KeyCRM / Bitrix"),
+                tr("Перевірка підписки на Telegram-канал"),
             ),
             features_no=(
-                "Зняття брендингу OpenSlot",
-                "Пріоритетна підтримка",
+                tr("Зняття брендингу OpenSlot"),
+                tr("Пріоритетна підтримка"),
             ),
         ),
         PlanCode.plus.value: PlanDef(
             code=PlanCode.plus.value,
             name="Plus",
             price_uah=plus_price,
-            tagline="Студія, магазин або кафе з командою: свій бренд",
-            description=(
+            tagline=tr("Студія, магазин або кафе з командою: свій бренд"),
+            description=tr(
                 "Більше лімітів, сторінка без напису OpenSlot і пріоритетна підтримка "
                 "для активніших команд."
             ),
@@ -299,16 +322,24 @@ def _plans() -> dict[str, PlanDef]:
             max_products=plus_products,
             max_projects=plus_projects,
             max_members=plus_members,
-            cta_label="Взяти набір Plus",
+            cta_label=tr("Взяти набір Plus"),
             cta_href="/app/billing?plan=plus",
-            value_note="Дешевше за один пропущений візит або замовлення на тиждень",
+            value_note=tr("Дешевше за один пропущений візит або замовлення на тиждень"),
             features_yes=(
-                f"До {plus_services} послуг і {plus_products} товарів/страв",
-                f"До {plus_projects} проєктів і {plus_members} людей у команді",
-                "Усе з набору Pro",
-                f"До {plus_blocks} блоків часу",
-                "Сторінка без брендингу OpenSlot",
-                "Пріоритетна підтримка",
+                tr(
+                    "До {services} послуг і {products} товарів/страв",
+                    services=plus_services,
+                    products=plus_products,
+                ),
+                tr(
+                    "До {projects} проєктів і {members} людей у команді",
+                    projects=plus_projects,
+                    members=plus_members,
+                ),
+                tr("Усе з набору Pro"),
+                tr("До {blocks} блоків часу", blocks=plus_blocks),
+                tr("Сторінка без брендингу OpenSlot"),
+                tr("Пріоритетна підтримка"),
             ),
             features_no=(),
         ),
@@ -316,8 +347,8 @@ def _plans() -> dict[str, PlanDef]:
             code=PlanCode.business.value,
             name="Business",
             price_uah=None,
-            tagline="Мережі салонів, магазинів і закладів — індивідуально",
-            description=(
+            tagline=tr("Мережі салонів, магазинів і закладів — індивідуально"),
+            description=tr(
                 "Максимум лімітів для мереж філій, кількох закладів чи великого "
                 "каталогу. Ціна обговорюється індивідуально."
             ),
@@ -342,16 +373,24 @@ def _plans() -> dict[str, PlanDef]:
             max_projects=biz_projects,
             max_members=biz_members,
             is_custom_price=True,
-            cta_label="Зв'язатися з нами",
+            cta_label=tr("Зв'язатися з нами"),
             cta_href="/contacts",
-            value_note=f"від {business_from} грн/міс",
+            value_note=tr("від {business_from} грн/міс", business_from=business_from),
             features_yes=(
-                f"До {biz_services} послуг і {biz_products} товарів/страв",
-                f"До {biz_projects} проєктів і {biz_members} користувачів у команді",
-                "Усе з тарифу Plus",
-                "Виділений менеджер і онбординг команди",
-                "Перенесення бази клієнтів, каталогу й навчання",
-                "Індивідуальні умови оплати та рахунок для ФОП/ТОВ",
+                tr(
+                    "До {services} послуг і {products} товарів/страв",
+                    services=biz_services,
+                    products=biz_products,
+                ),
+                tr(
+                    "До {projects} проєктів і {members} користувачів у команді",
+                    projects=biz_projects,
+                    members=biz_members,
+                ),
+                tr("Усе з тарифу Plus"),
+                tr("Виділений менеджер і онбординг команди"),
+                tr("Перенесення бази клієнтів, каталогу й навчання"),
+                tr("Індивідуальні умови оплати та рахунок для ФОП/ТОВ"),
             ),
             features_no=(),
         ),
@@ -477,19 +516,19 @@ def has_feature(sub: Subscription | None, feature: str) -> bool:
 
 def _price_label(plan: PlanDef) -> str:
     if plan.is_custom_price or plan.price_uah is None:
-        return "Індивідуально"
+        return tr("Індивідуально")
     if plan.price_uah == 0:
-        return "Безкоштовно"
-    return f"{plan.price_uah} грн"
+        return tr("Безкоштовно")
+    return tr("{n} грн", n=plan.price_uah)
 
 
 def _annual_label(plan: PlanDef) -> str:
     annual = plan.price_annual_uah
     if plan.is_custom_price or plan.price_uah is None:
-        return "Індивідуально"
+        return tr("Індивідуально")
     if annual is None:
-        return "Безкоштовно"
-    return f"{annual} грн (−{plan.annual_savings_uah})"
+        return tr("Безкоштовно")
+    return tr("{n} грн (−{saved})", n=annual, saved=plan.annual_savings_uah)
 
 
 def plan_comparison_rows(*, include_start: bool = False) -> list[dict[str, Any]]:
@@ -497,93 +536,93 @@ def plan_comparison_rows(*, include_start: bool = False) -> list[dict[str, Any]]
     plans = list_plans() if include_start else list_pricing_plans()
     rows = [
         {
-            "label": "Ціна / міс",
+            "label": tr("Ціна / міс"),
             "by_plan": {p.code: _price_label(p) for p in plans},
         },
         {
-            "label": "Ціна / рік (2 місяці в подарунок)",
+            "label": tr("Ціна / рік (2 місяці в подарунок)"),
             "by_plan": {p.code: _annual_label(p) for p in plans},
         },
         {
-            "label": "Макс. послуг",
+            "label": tr("Макс. послуг"),
             "by_plan": {p.code: str(p.max_services) for p in plans},
         },
         {
-            "label": "Макс. товарів / страв у меню",
+            "label": tr("Макс. товарів / страв у меню"),
             "by_plan": {p.code: str(p.max_products) for p in plans},
         },
         {
-            "label": "Проєкти",
+            "label": tr("Проєкти"),
             "by_plan": {p.code: str(p.max_projects) for p in plans},
         },
         {
-            "label": "Користувачі в проєкті",
+            "label": tr("Користувачі в проєкті"),
             "by_plan": {p.code: str(p.max_members) for p in plans},
         },
         {
-            "label": "Макс. блоків часу",
+            "label": tr("Макс. блоків часу"),
             "by_plan": {p.code: str(p.max_blocks) for p in plans},
         },
         {
-            "label": "Фото послуг",
+            "label": tr("Фото послуг"),
             "by_plan": {p.code: p.service_photos for p in plans},
         },
         {
-            "label": "Портфоліо робіт",
+            "label": tr("Портфоліо робіт"),
             "by_plan": {
                 p.code: (str(p.portfolio_limit) if p.portfolio_limit else False) for p in plans
             },
         },
         {
-            "label": "Відгуки клієнтів",
+            "label": tr("Відгуки клієнтів"),
             "by_plan": {p.code: p.reviews for p in plans},
         },
         {
-            "label": "Лист очікування",
+            "label": tr("Лист очікування"),
             "by_plan": {p.code: p.waitlist for p in plans},
         },
         {
-            "label": "Шаблони ніш",
+            "label": tr("Шаблони ніш"),
             "by_plan": {p.code: p.templates for p in plans},
         },
         {
-            "label": "Перевірка каналу Telegram",
+            "label": tr("Перевірка каналу Telegram"),
             "by_plan": {p.code: p.channel_gate for p in plans},
         },
         {
-            "label": "Нагадування клієнтам",
+            "label": tr("Нагадування клієнтам"),
             "by_plan": {p.code: p.reminders for p in plans},
         },
         {
-            "label": "Правила скасування й передоплати",
+            "label": tr("Правила скасування й передоплати"),
             "by_plan": {p.code: True for p in plans},
         },
         {
-            "label": "QR-коди (сторінка, стіл, бот)",
+            "label": tr("QR-коди (сторінка, стіл, бот)"),
             "by_plan": {p.code: p.qr_kit for p in plans},
         },
         {
-            "label": "Каталог товарів / меню кафе",
+            "label": tr("Каталог товарів / меню кафе"),
             "by_plan": {p.code: p.catalog for p in plans},
         },
         {
-            "label": "Замовлення (магазин і кафе)",
+            "label": tr("Замовлення (магазин і кафе)"),
             "by_plan": {p.code: p.orders for p in plans},
         },
         {
-            "label": "База клієнтів / інтеграції",
+            "label": tr("База клієнтів / інтеграції"),
             "by_plan": {p.code: p.crm for p in plans},
         },
         {
-            "label": "Реферали (−20%)",
+            "label": tr("Реферали (−20%)"),
             "by_plan": {p.code: p.referrals for p in plans},
         },
         {
-            "label": "Зняття брендингу OpenSlot",
+            "label": tr("Зняття брендингу OpenSlot"),
             "by_plan": {p.code: p.remove_branding for p in plans},
         },
         {
-            "label": "Пріоритетна підтримка",
+            "label": tr("Пріоритетна підтримка"),
             "by_plan": {p.code: p.priority_support for p in plans},
         },
     ]

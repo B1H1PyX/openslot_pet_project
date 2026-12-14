@@ -8,6 +8,7 @@ from app.api.cabinet_ctx import base_ctx as _base_ctx
 from app.core.config import get_settings
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for as _t
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import OrderItem, Product, User
 from app.services.catalog import (
@@ -54,7 +55,7 @@ async def products_page(
     if not has_catalog(business):
         set_flash_error(
             request,
-            "Товари й меню — скоро. Зараз у кабінеті доступний онлайн-запис для майстрів.",
+            tr("Товари й меню — скоро. Зараз у кабінеті доступний онлайн-запис для майстрів."),
         )
         return RedirectResponse("/app", status_code=302)
     products = await list_products(db, business.id)
@@ -104,7 +105,7 @@ async def create_product(
     if not has_catalog(business):
         set_flash_error(
             request,
-            "Товари й меню — скоро. Зараз доступний онлайн-запис для майстрів.",
+            tr("Товари й меню — скоро. Зараз доступний онлайн-запис для майстрів."),
         )
         return RedirectResponse("/app/products", status_code=302)
     try:
@@ -133,7 +134,7 @@ async def create_product(
         if not ent.service_photos:
             set_flash_error(
                 request,
-                "Фото каталогу доступні з тарифу Basic. Позицію створено без фото.",
+                tr("Фото каталогу доступні з тарифу Basic. Позицію створено без фото."),
             )
         else:
             try:
@@ -143,7 +144,7 @@ async def create_product(
                 await db.commit()
                 return RedirectResponse("/app/products", status_code=302)
     await db.commit()
-    set_flash(request, f"Додано {catalog_item_noun(business)}")
+    set_flash(request, tr("Додано {noun}", noun=tr(catalog_item_noun(business))))
     return RedirectResponse("/app/products", status_code=302)
 
 
@@ -243,7 +244,7 @@ async def _run_import(request: Request, db, business, raw: bytes, filename: str,
     if not has_catalog(business):
         set_flash_error(
             request,
-            "Імпорт доступний для магазину або кафе. Змініть тип бізнесу в налаштуваннях.",
+            tr("Імпорт доступний для магазину або кафе. Змініть тип бізнесу в налаштуваннях."),
         )
         return RedirectResponse("/app/products", status_code=302)
     try:
@@ -255,10 +256,13 @@ async def _run_import(request: Request, db, business, raw: bytes, filename: str,
         return RedirectResponse("/app/products", status_code=302)
     bits = []
     if created:
-        bits.append(f"додано {created}")
+        bits.append(tr("додано {n}", n=created))
     if updated:
-        bits.append(f"оновлено {updated}")
-    set_flash(request, "Каталог імпортовано: " + (", ".join(bits) or "без змін"))
+        bits.append(tr("оновлено {n}", n=updated))
+    set_flash(
+        request,
+        tr("Каталог імпортовано: {summary}", summary=", ".join(bits) or tr("без змін")),
+    )
     return RedirectResponse("/app/products", status_code=302)
 
 
@@ -275,11 +279,11 @@ async def import_products_file(
     _ = user
     upload = catalog_file if catalog_file and catalog_file.filename else xml_file
     if upload is None or not upload.filename:
-        set_flash_error(request, "Оберіть файл каталогу")
+        set_flash_error(request, tr("Оберіть файл каталогу"))
         return RedirectResponse("/app/products", status_code=302)
     raw = await upload.read(MAX_IMPORT_BYTES + 1)
     if len(raw) > MAX_IMPORT_BYTES:
-        set_flash_error(request, "Файл завеликий (ліміт 2 МБ)")
+        set_flash_error(request, tr("Файл завеликий (ліміт 2 МБ)"))
         return RedirectResponse("/app/products", status_code=302)
     return await _run_import(request, db, business, raw, upload.filename, update_by_sku == "on")
 
@@ -346,7 +350,7 @@ async def edit_product(
 ):
     product = await db.get(Product, product_id)
     if not product or product.business_id != business.id:
-        set_flash_error(request, "Позицію не знайдено")
+        set_flash_error(request, tr("Позицію не знайдено"))
         return RedirectResponse("/app/products", status_code=302)
     try:
         product.name = name.strip()[:255]
@@ -369,7 +373,7 @@ async def edit_product(
         product.image_path = ""
     if image and image.filename:
         if not ent.service_photos:
-            set_flash_error(request, "Фото каталогу доступні з тарифу Basic")
+            set_flash_error(request, tr("Фото каталогу доступні з тарифу Basic"))
         else:
             try:
                 if product.image_path:
@@ -380,7 +384,7 @@ async def edit_product(
                 await db.commit()
                 return RedirectResponse(f"/app/products?edit={product.id}", status_code=302)
     await db.commit()
-    set_flash(request, "Позицію оновлено")
+    set_flash(request, tr("Позицію оновлено"))
     return RedirectResponse("/app/products", status_code=302)
 
 
@@ -398,7 +402,7 @@ async def toggle_product(
         await db.commit()
         set_flash(
             request,
-            "Позицію увімкнено" if product.is_active else "Позицію вимкнено",
+            tr("Позицію увімкнено") if product.is_active else "Позицію вимкнено",
         )
     return RedirectResponse("/app/products", status_code=302)
 
@@ -414,7 +418,7 @@ async def delete_product(
     _ = user
     product = await db.get(Product, product_id)
     if not product or product.business_id != business.id:
-        set_flash_error(request, "Позицію не знайдено")
+        set_flash_error(request, tr("Позицію не знайдено"))
         return RedirectResponse("/app/products", status_code=302)
     if product.image_path:
         delete_service_image_file(product.image_path)
@@ -423,5 +427,5 @@ async def delete_product(
     )
     await db.delete(product)
     await db.commit()
-    set_flash(request, "Позицію видалено")
+    set_flash(request, tr("Позицію видалено"))
     return RedirectResponse("/app/products", status_code=302)

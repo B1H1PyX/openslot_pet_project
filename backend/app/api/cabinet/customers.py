@@ -9,6 +9,7 @@ from app.api.cabinet_ctx import base_ctx
 from app.core.access import crm_addon_or_redirect
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import CrmTask, Customer, User
 from app.services.crm_board import (
@@ -62,7 +63,7 @@ async def customer_card(
         return blocked
     customer = await db.get(Customer, customer_id)
     if not customer or customer.business_id != business.id:
-        set_flash_error(request, "Клієнта не знайдено")
+        set_flash_error(request, tr("Клієнта не знайдено"))
         return RedirectResponse("/app/customers", status_code=302)
     history = await customer_history(db, customer)
     return templates_for(request).TemplateResponse(
@@ -96,13 +97,13 @@ async def customer_stage(
     allowed = {code for code, _label in CRM_STAGES}
     customer = await db.get(Customer, customer_id)
     if not customer or customer.business_id != business.id:
-        set_flash_error(request, "Клієнта не знайдено")
+        set_flash_error(request, tr("Клієнта не знайдено"))
     elif stage not in allowed:
-        set_flash_error(request, "Невідомий етап")
+        set_flash_error(request, tr("Невідомий етап"))
     else:
         customer.stage = stage
         await db.commit()
-        set_flash(request, "Етап оновлено")
+        set_flash(request, tr("Етап оновлено"))
     nxt = request.headers.get("referer") or "/app/customers"
     if "/app/customers/" in (nxt or ""):
         return RedirectResponse(f"/app/customers/{customer_id}", status_code=302)
@@ -124,11 +125,11 @@ async def customer_add_task(
         return blocked
     customer = await db.get(Customer, customer_id)
     if not customer or customer.business_id != business.id:
-        set_flash_error(request, "Клієнта не знайдено")
+        set_flash_error(request, tr("Клієнта не знайдено"))
         return RedirectResponse("/app/customers", status_code=302)
     text = title.strip()[:255]
     if not text:
-        set_flash_error(request, "Вкажіть назву задачі")
+        set_flash_error(request, tr("Вкажіть назву задачі"))
         return RedirectResponse(f"/app/customers/{customer_id}", status_code=302)
     due = parse_task_due(due_at)
     db.add(
@@ -140,7 +141,7 @@ async def customer_add_task(
         )
     )
     await db.commit()
-    set_flash(request, "Задачу додано")
+    set_flash(request, tr("Задачу додано"))
     return RedirectResponse(f"/app/customers/{customer_id}", status_code=302)
 
 
@@ -158,11 +159,11 @@ async def customer_task_done(
         return blocked
     task = await db.get(CrmTask, task_id)
     if not task or task.business_id != business.id or task.customer_id != customer_id:
-        set_flash_error(request, "Задачу не знайдено")
+        set_flash_error(request, tr("Задачу не знайдено"))
         return RedirectResponse(f"/app/customers/{customer_id}", status_code=302)
     task.is_done = True
     await db.commit()
-    set_flash(request, "Задачу виконано")
+    set_flash(request, tr("Задачу виконано"))
     return RedirectResponse(f"/app/customers/{customer_id}", status_code=302)
 
 
@@ -179,11 +180,11 @@ async def save_customer_notes(
 ):
     customer = await db.get(Customer, customer_id)
     if not customer or customer.business_id != business.id:
-        set_flash_error(request, "Клієнта не знайдено")
+        set_flash_error(request, tr("Клієнта не знайдено"))
     else:
         customer.notes = notes.strip()[:2000]
         customer.tags = tags.strip()[:255]
         customer.email = email.strip()[:255]
         await db.commit()
-        set_flash(request, "Картку клієнта оновлено")
+        set_flash(request, tr("Картку клієнта оновлено"))
     return RedirectResponse(f"/app/customers/{customer_id}", status_code=302)

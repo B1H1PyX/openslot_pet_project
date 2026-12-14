@@ -11,6 +11,7 @@ from app.core.access import forbid_unless
 from app.core.config import get_settings
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.security import utcnow
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import MemberRole, PaymentRecord, PaymentStatus, PlanCode, User
@@ -214,7 +215,7 @@ async def billing_pay(
                     period=billing_period,
                 )
                 await db.commit()
-                set_flash(request, "Збірку оплачено з балансу")
+                set_flash(request, tr("Збірку оплачено з балансу"))
             elif monthly <= 0:
                 await apply_addon_assembly(
                     db,
@@ -224,11 +225,11 @@ async def billing_pay(
                     user_id=user.id,
                 )
                 await db.commit()
-                set_flash(request, "Безкоштовну збірку активовано")
+                set_flash(request, tr("Безкоштовну збірку активовано"))
             else:
                 await request_assembly_payment(db, business.id, user.id, qty, billing_period)
                 await db.commit()
-                set_flash(request, "Заявку на оплату збірки надіслано")
+                set_flash(request, tr("Заявку на оплату збірки надіслано"))
         except PermissionError as e:
             set_flash_error(request, str(e))
             return RedirectResponse("/app/billing/builder", status_code=302)
@@ -242,7 +243,7 @@ async def billing_pay(
     plan = get_plan(code)
     try:
         if plan.price_uah is None:
-            raise ValueError("Тариф Business має індивідуальну ціну — зв'яжіться з нами")
+            raise ValueError(tr("Тариф Business має індивідуальну ціну — зв'яжіться з нами"))
         if (
             (plan.price_uah or 0) <= 0
             and addon_price_uah(channel) <= 0
@@ -250,7 +251,7 @@ async def billing_pay(
         ):
             await activate_free_plan(db, business.id, code, bot_channel=channel, addon_codes=addons)
             await db.commit()
-            set_flash(request, f"Тариф {plan.name} активовано безкоштовно")
+            set_flash(request, tr("Тариф {plan} активовано безкоштовно", plan=plan.name))
         else:
             await request_manual_payment(
                 db,
@@ -264,8 +265,11 @@ async def billing_pay(
             await db.commit()
             set_flash(
                 request,
-                f"Заявку на оплату тарифу {plan.name} "
-                f"({'рік' if billing_period == 'annual' else 'місяць'}) надіслано",
+                tr(
+                    "Заявку на оплату тарифу {plan} ({period}) надіслано",
+                    plan=plan.name,
+                    period=tr("рік" if billing_period == "annual" else "місяць"),
+                ),
             )
     except ValueError as e:
         set_flash_error(request, str(e))
@@ -290,7 +294,7 @@ async def billing_topup(
     try:
         await request_balance_topup(db, business.id, user.id, int(amount_uah or 0))
         await db.commit()
-        set_flash(request, "Заявку на поповнення балансу надіслано")
+        set_flash(request, tr("Заявку на поповнення балансу надіслано"))
     except ValueError as e:
         set_flash_error(request, str(e))
     return RedirectResponse("/app/billing", status_code=302)

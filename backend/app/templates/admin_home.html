@@ -1,62 +1,62 @@
 {% extends "admin_base.html" %}
-{% block title %}Огляд — Адмін — {{ app_name }}{% endblock %}
+{% block title %}{{ _('Огляд') }} — {{ _('Адмін') }} — {{ app_name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>Огляд</h2>
-  <p>Стан системи {{ app_name }} станом на {{ now.strftime('%d.%m.%Y, %H:%M') }}</p>
+  <h2>{{ _("Огляд") }}</h2>
+  <p>{{ _('Стан системи {app} станом на {time}', app=app_name, time=now.strftime('%d.%m.%Y, %H:%M')) }}</p>
 </div>
 
 <div class="admin-stats-grid">
   <div class="admin-stat accent-teal">
-    <div class="stat-label">Бізнеси в системі</div>
+    <div class="stat-label">{{ _("Бізнеси в системі") }}</div>
     <div class="stat-value">{{ business_count }}</div>
     <div class="stat-sub">
-      {% if new_business_count %}+{{ new_business_count }} за останні 7 днів{% else %}Без нових за 7 днів{% endif %}
+      {% if new_business_count %}{{ _('+{count} за останні 7 днів', count=new_business_count) }}{% else %}{{ _("Без нових за 7 днів") }}{% endif %}
     </div>
   </div>
   <div class="admin-stat accent-blue">
-    <div class="stat-label">Активні боти</div>
+    <div class="stat-label">{{ _("Активні боти") }}</div>
     <div class="stat-value">{{ active_bots_count }}</div>
-    <div class="stat-sub">з токеном і is_active</div>
+    <div class="stat-sub">{{ _("з токеном і is_active") }}</div>
   </div>
   <div class="admin-stat accent-blue">
-    <div class="stat-label">Користувачі</div>
+    <div class="stat-label">{{ _("Користувачі") }}</div>
     <div class="stat-value">{{ user_count }}</div>
-    <div class="stat-sub"><a href="/admin/users">усі акаунти →</a></div>
+    <div class="stat-sub"><a href="/admin/users">{{ _("усі акаунти →") }}</a></div>
   </div>
   <div class="admin-stat accent-teal">
-    <div class="stat-label">Активні підписки</div>
+    <div class="stat-label">{{ _("Активні підписки") }}</div>
     <div class="stat-value">{{ status_counts.active }}</div>
-    <div class="stat-sub">{{ status_counts.trialing }} на пробному періоді</div>
+    <div class="stat-sub">{{ _('{count} на пробному періоді', count=status_counts.trialing) }}</div>
   </div>
   <div class="admin-stat {% if attention_count %}accent-red{% else %}accent-teal{% endif %}">
-    <div class="stat-label">Потребують уваги</div>
+    <div class="stat-label">{{ _("Потребують уваги") }}</div>
     <div class="stat-value">{{ attention_count }}</div>
-    <div class="stat-sub">Прострочені або з завершеною підпискою</div>
+    <div class="stat-sub">{{ _("Прострочені або з завершеною підпискою") }}</div>
   </div>
   <div class="admin-stat accent-amber">
-    <div class="stat-label">Очікують підтвердження</div>
+    <div class="stat-label">{{ _("Очікують підтвердження") }}</div>
     <div class="stat-value">{{ pending_count }}</div>
     <div class="stat-sub">
-      {% if pending_sum %}на {{ pending_sum }} грн{% else %}Немає заявок{% endif %}
-      · <a href="/admin/payments">до платежів →</a>
+      {% if pending_sum %}{{ _('на {sum} грн', sum=pending_sum) }}{% else %}{{ _("Немає заявок") }}{% endif %}
+      · <a href="/admin/payments">{{ _("до платежів →") }}</a>
     </div>
   </div>
   <div class="admin-stat accent-teal">
-    <div class="stat-label">Дохід цього місяця</div>
+    <div class="stat-label">{{ _("Дохід цього місяця") }}</div>
     <div class="stat-value">{{ revenue_month }} ₴</div>
-    <div class="stat-sub">{{ confirmed_count_month }} підтверджених платежів</div>
+    <div class="stat-sub">{{ _('{count} підтверджених платежів', count=confirmed_count_month) }}</div>
   </div>
   <div class="admin-stat accent-blue">
-    <div class="stat-label">Всього зароблено</div>
+    <div class="stat-label">{{ _("Всього зароблено") }}</div>
     <div class="stat-value">{{ total_revenue }} ₴</div>
-    <div class="stat-sub">За весь час, підтверджені оплати</div>
+    <div class="stat-sub">{{ _("За весь час, підтверджені оплати") }}</div>
   </div>
 </div>
 
 <div class="admin-panels">
   <div class="card">
-    <h3>Пробні періоди, що завершуються</h3>
+    <h3>{{ _("Пробні періоди, що завершуються") }}</h3>
     {% if trials_ending %}
     <ul class="admin-mini-list">
       {% for item in trials_ending %}
@@ -67,28 +67,28 @@
         </div>
         <div class="mini-right">
           {% if item.days_left <= 0 %}
-            <span class="badge expired">Сьогодні</span>
+            <span class="badge expired">{{ _("Сьогодні") }}</span>
           {% else %}
-            <span class="badge past_due">{{ item.days_left }} дн.</span>
+            <span class="badge past_due">{{ _('{days} дн.', days=item.days_left) }}</span>
           {% endif %}
         </div>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <div class="empty"><strong>Все спокійно</strong>Найближчим часом пробні періоди не завершуються.</div>
+    <div class="empty"><strong>{{ _("Все спокійно") }}</strong>{{ _("Найближчим часом пробні періоди не завершуються.") }}</div>
     {% endif %}
   </div>
 
   <div class="card">
-    <h3>Останні платежі</h3>
+    <h3>{{ _("Останні платежі") }}</h3>
     {% if recent_payments %}
     <ul class="admin-mini-list">
       {% for p in recent_payments %}
       <li>
         <div>
           <div class="mini-name">{{ p.business.name if p.business else '#' + p.business_id|string }}</div>
-          <div class="mini-sub">{{ status_labels.get(p.plan_code, p.plan_code) }} · {{ p.amount_uah }} грн</div>
+          <div class="mini-sub">{{ status_labels.get(p.plan_code, p.plan_code) }} · {{ _('{amount} грн', amount=p.amount_uah) }}</div>
         </div>
         <div class="mini-right">
           <span class="badge {{ p.status.value }}">
@@ -99,21 +99,21 @@
       {% endfor %}
     </ul>
     <div class="btn-row" style="margin-top:14px">
-      <a class="btn secondary sm" href="/admin/payments">Усі платежі →</a>
+      <a class="btn secondary sm" href="/admin/payments">{{ _("Усі платежі →") }}</a>
     </div>
     {% else %}
-    <div class="empty"><strong>Немає платежів</strong>Заявки зʼявляться, коли власники натиснуть «Я оплатив».</div>
+    <div class="empty"><strong>{{ _("Немає платежів") }}</strong>{{ _("Заявки зʼявляться, коли власники натиснуть «Я оплатив».") }}</div>
     {% endif %}
   </div>
 </div>
 
 <div class="card">
-  <h3>Останні бізнеси</h3>
+  <h3>{{ _("Останні бізнеси") }}</h3>
   {% if recent_businesses %}
   <div class="table-wrap">
     <table class="table">
       <thead>
-        <tr><th>Бізнес</th><th>Створено</th><th>Підписка</th><th></th></tr>
+        <tr><th>{{ _("Бізнес") }}</th><th>{{ _("Створено") }}</th><th>{{ _("Підписка") }}</th><th></th></tr>
       </thead>
       <tbody>
       {% for b in recent_businesses %}
@@ -135,24 +135,24 @@
             <span class="badge off">—</span>
           {% endif %}
         </td>
-        <td><a href="/admin/businesses/{{ b.id }}">Деталі →</a></td>
+        <td><a href="/admin/businesses/{{ b.id }}">{{ _("Деталі →") }}</a></td>
       </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
   {% else %}
-  <div class="empty"><strong>Поки порожньо</strong>Бізнеси зʼявляться після реєстрації власників.</div>
+  <div class="empty"><strong>{{ _("Поки порожньо") }}</strong>{{ _("Бізнеси зʼявляться після реєстрації власників.") }}</div>
   {% endif %}
 </div>
 
 
 <div class="card">
-  <h3>Бот підтримки</h3>
+  <h3>{{ _("Бот підтримки") }}</h3>
   {% set sb = support_bot %}
   <div class="admin-stats-grid" style="margin-bottom:12px">
     <div class="admin-stat {% if sb.state == 'online' %}accent-teal{% elif sb.state == 'error' %}accent-red{% else %}accent-amber{% endif %}">
-      <div class="stat-label">Статус</div>
+      <div class="stat-label">{{ _("Статус") }}</div>
       <div class="stat-value" style="font-size:1.4rem">
         {% if sb.state == 'online' %}online
         {% elif sb.state == 'error' %}error
@@ -173,21 +173,21 @@
     <div class="admin-stat accent-blue">
       <div class="stat-label">Inbox</div>
       <div class="stat-value">{{ support_unread }}</div>
-      <div class="stat-sub"><a href="/admin/support">непрочитані →</a></div>
+      <div class="stat-sub"><a href="/admin/support">{{ _("непрочитані →") }}</a></div>
     </div>
   </div>
   {% if not sb.has_token %}
-  <p class="muted">Додайте <code>SUPPORT_BOT_TOKEN</code> у <code>.env</code>, щоб бот підтримки запрацював. Посилання на сайті вже береться з username у налаштуваннях.</p>
+  <p class="muted">{{ _("Щоб бот підтримки запрацював, додайте") }} <code>SUPPORT_BOT_TOKEN</code> {{ _("у") }} <code>.env</code>. {{ _("Посилання на сайті вже береться з username у налаштуваннях.") }}</p>
   {% endif %}
 </div>
 
 <div class="card">
-  <h3>Швидкі дії</h3>
-  <p class="muted">Підтверджуйте платежі після переказу власника. Автооплата не підключена.</p>
+  <h3>{{ _("Швидкі дії") }}</h3>
+  <p class="muted">{{ _("Підтверджуйте платежі після переказу власника. Автооплата не підключена.") }}</p>
   <div class="btn-row">
-    <a class="btn" href="/admin/payments">Платежі</a>
-    <a class="btn secondary" href="/admin/businesses">Бізнеси</a>
-    <a class="btn secondary" href="/app">Кабінет власника</a>
+    <a class="btn" href="/admin/payments">{{ _("Платежі") }}</a>
+    <a class="btn secondary" href="/admin/businesses">{{ _("Бізнеси") }}</a>
+    <a class="btn secondary" href="/app">{{ _("Кабінет власника") }}</a>
   </div>
 </div>
 {% endblock %}

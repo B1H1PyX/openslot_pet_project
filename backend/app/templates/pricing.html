@@ -1,26 +1,25 @@
 {% extends "marketing_base.html" %}
-{% block title %}Ціни {{ app_name }} — збірка опцій і конструктор{% endblock %}
-{% block meta_description %}Ціни {{ app_name }}: конструктор від {{ min_price_uah|default(199) }} грн/міс (готові набори від {{ price_basic_uah }}). Trial {{ trial_days }} днів — повний пробний період вашої збірки, без картки. Без комісії з візитів.{% endblock %}
+{% block title %}{{ _("Ціни {app_name} — збірка опцій і конструктор", app_name=app_name) }}{% endblock %}
+{% block meta_description %}{{ _("Ціни {app_name}: конструктор від {v2} грн/міс (готові набори від {price_basic_uah}). Trial {trial_days} днів — повний пробний період вашої збірки, без картки. Без комісії з візитів.", app_name=app_name, v2=min_price_uah|default(199), price_basic_uah=price_basic_uah, trial_days=trial_days) }}{% endblock %}
 {% block main_class %}mkt-v2{% endblock %}
 {% block content %}
 {% set business_plan = pricing_plans | selectattr('is_custom_price') | first %}
 {% set presets = pricing_plans | rejectattr('is_custom_price') | selectattr('price_uah') | list %}
 <section class="mkt-v2-section mkt-v2-pricing-hero">
   <div class="mkt-v2-head mkt-v2-head-wide">
-    <p class="mkt-v2-eyebrow">Збірка</p>
-    <h1>Збери свій OpenSlot</h1>
+    <p class="mkt-v2-eyebrow">{{ _("Збірка") }}</p>
+    <h1>{{ _("Збери свій OpenSlot") }}</h1>
     <p>
-      {{ trial_days }} днів безкоштовно — повний trial вашої збірки в конструкторі, без картки.
-      Далі — від {{ min_price_uah|default(199) }} грн/міс за увімкнені опції (готові набори від {{ price_basic_uah }} грн).
-      <strong>0% з запису</strong> — комісії з візиту немає.
+      {{ _("{trial_days} днів безкоштовно — повний trial вашої збірки в конструкторі, без картки. Далі — від {v2} грн/міс за увімкнені опції (готові набори від {price_basic_uah} грн).", trial_days=trial_days, v2=min_price_uah|default(199), price_basic_uah=price_basic_uah) }}
+      <strong>{{ _("0% з запису") }}</strong> {{ _("— комісії з візиту немає.") }}
     </p>
     <div class="mkt-v2-actions">
       {% if user %}
-        <a class="btn" href="/app/billing/builder">Відкрити конструктор</a>
-        <a class="btn secondary" href="#builder">Ціни опцій</a>
+        <a class="btn" href="/app/billing/builder">{{ _("Відкрити конструктор") }}</a>
+        <a class="btn secondary" href="#builder">{{ _("Ціни опцій") }}</a>
       {% else %}
-        <a class="btn" href="/auth/register">Зібрати після реєстрації</a>
-        <a class="btn secondary" href="#builder">Ціни опцій</a>
+        <a class="btn" href="/auth/register">{{ _("Зібрати після реєстрації") }}</a>
+        <a class="btn secondary" href="#builder">{{ _("Ціни опцій") }}</a>
       {% endif %}
     </div>
   </div>
@@ -28,21 +27,20 @@
 
 <section class="mkt-v2-section" id="builder">
   <div class="mkt-v2-head">
-    <h2>Ціни опцій</h2>
+    <h2>{{ _("Ціни опцій") }}</h2>
     <p>
-      Нижче — прайс опцій (таблиця SKU), не інтерактивний конструктор.
-      Зібрати й увімкнути модулі можна в кабінеті після входу.
+      {{ _("Нижче — прайс опцій (таблиця SKU), не інтерактивний конструктор. Зібрати й увімкнути модулі можна в кабінеті після входу.") }}
     </p>
   </div>
   <div class="card mkt-v2-builder-card mkt-v2-sku-price-card">
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>Опція</th><th>Що дає</th><th>грн / міс</th></tr></thead>
+        <thead><tr><th>{{ _("Опція") }}</th><th>{{ _("Що дає") }}</th><th>{{ _("грн / міс") }}</th></tr></thead>
         <tbody>
         {% for sku in catalog_skus %}
           <tr>
-            <td>{{ sku.title }}</td>
-            <td>{{ sku.hint }}</td>
+            <td>{{ _(sku.title) }}</td>
+            <td>{{ _(sku.hint) }}</td>
             <td>+{{ sku.price_uah }}</td>
           </tr>
         {% endfor %}
@@ -51,35 +49,35 @@
     </div>
     <div class="mkt-v2-actions" style="margin-top:16px">
       {% if user %}
-        <a class="btn" href="/app/billing/builder">Зібрати в кабінеті</a>
+        <a class="btn" href="/app/billing/builder">{{ _("Зібрати в кабінеті") }}</a>
       {% else %}
-        <a class="btn" href="/auth/register">Зібрати після реєстрації</a>
+        <a class="btn" href="/auth/register">{{ _("Зібрати після реєстрації") }}</a>
       {% endif %}
     </div>
     <p class="muted" style="margin-top:12px">
-      Після реєстрації на баланс падає {{ signup_bonus_uah }} грн бонусу.
+      {{ _("Після реєстрації на баланс падає {signup_bonus_uah} грн бонусу.", signup_bonus_uah=signup_bonus_uah) }}
     </p>
   </div>
 
   <div class="mkt-v2-head" style="margin-top:var(--mkt-block-gap, 28px)">
-    <h2>Готові набори (за бажанням)</h2>
-    <p>Швидкий старт, якщо не хочете крутити опції зараз. Усе потім змінюється в конструкторі — це не головна пропозиція.</p>
+    <h2>{{ _("Готові набори (за бажанням)") }}</h2>
+    <p>{{ _("Швидкий старт, якщо не хочете крутити опції зараз. Усе потім змінюється в конструкторі — це не головна пропозиція.") }}</p>
   </div>
   <div class="mkt-v2-presets">
     {% for p in presets %}
       {% if p.price_uah and p.price_uah > 0 %}
       <article class="mkt-v2-preset">
         <h3>{{ p.name }}</h3>
-        <p class="mkt-v2-preset-price">{{ p.price_uah }} <span>грн / міс</span></p>
+        <p class="mkt-v2-preset-price">{{ p.price_uah }} <span>{{ _("грн / міс") }}</span></p>
         {% if p.price_annual_uah %}
-        <p class="muted mkt-v2-preset-annual">або {{ p.price_annual_uah }} грн/рік</p>
+        <p class="muted mkt-v2-preset-annual">{{ _("або {p_price_annual_uah} грн/рік", p_price_annual_uah=p.price_annual_uah) }}</p>
         {% endif %}
         <p class="muted">{{ p.tagline }}</p>
         <div class="mkt-v2-actions">
           {% if user %}
-            <a class="btn secondary sm" href="/app/billing/builder?preset={{ p.code }}">Взяти цей набір</a>
+            <a class="btn secondary sm" href="/app/billing/builder?preset={{ p.code }}">{{ _("Взяти цей набір") }}</a>
           {% else %}
-            <a class="btn secondary sm" href="/auth/register">Зібрати після реєстрації</a>
+            <a class="btn secondary sm" href="/auth/register">{{ _("Зібрати після реєстрації") }}</a>
           {% endif %}
         </div>
       </article>
@@ -87,14 +85,11 @@
     {% endfor %}
   </div>
   <p class="price-anchor" style="margin-top:22px">
-    <strong>Річна оплата — два місяці в подарунок.</strong>
-    Наприклад, готовий набір за рік коштує
-    {{ (plans | selectattr('code', 'equalto', 'pro') | first).price_annual_uah }} грн замість
-    {{ price_pro_uah * 12 }} грн.
+    <strong>{{ _("Річна оплата — два місяці в подарунок.") }}</strong>
+    {{ _("Наприклад, готовий набір за рік коштує {v1} грн замість {v2} грн.", v1=(plans | selectattr('code', 'equalto', 'pro') | first).price_annual_uah, v2=price_pro_uah * 12) }}
   </p>
   <p class="muted" style="margin-top:18px">
-    Основна пропозиція — зібрати свій план у конструкторі після реєстрації.
-    Готові набори Basic / Pro / Plus лише допомагають стартувати швидше.
+    {{ _("Основна пропозиція — зібрати свій план у конструкторі після реєстрації. Готові набори Basic / Pro / Plus лише допомагають стартувати швидше.") }}
   </p>
 </section>
 
@@ -110,9 +105,9 @@
       </ul>
     </div>
     <div class="plan-enterprise-side">
-      <div class="price-tag"><span class="price-custom">Індивідуально</span></div>
+      <div class="price-tag"><span class="price-custom">{{ _("Індивідуально") }}</span></div>
       <p class="plan-enterprise-from">{{ business_plan.value_note }}</p>
-      <p class="muted">Ціну й умови узгоджуємо під обсяги, філії та рахунок для ФОП/ТОВ.</p>
+      <p class="muted">{{ _("Ціну й умови узгоджуємо під обсяги, філії та рахунок для ФОП/ТОВ.") }}</p>
       <a class="btn" href="{{ business_plan.cta_href }}">{{ business_plan.cta_label }}</a>
     </div>
   </div>
@@ -122,15 +117,15 @@
 <section class="mkt-v2-section" style="padding-top:0">
   <details class="card pricing-compare-card">
     <summary>
-      <strong>Порівняти готові збірки</strong>
-      <span class="muted">за бажанням — основне в конструкторі після входу</span>
+      <strong>{{ _("Порівняти готові збірки") }}</strong>
+      <span class="muted">{{ _("за бажанням — основне в конструкторі після входу") }}</span>
     </summary>
-    <p class="muted" style="margin-top:12px">Швидкий огляд. Детальний вибір опцій — у конструкторі в кабінеті.</p>
+    <p class="muted" style="margin-top:12px">{{ _("Швидкий огляд. Детальний вибір опцій — у конструкторі в кабінеті.") }}</p>
     <div class="pricing-compare-scroll">
       <table class="table compare-table">
         <thead>
           <tr>
-            <th class="compare-sticky-col">Можливість</th>
+            <th class="compare-sticky-col">{{ _("Можливість") }}</th>
             {% for p in pricing_plans %}<th>{{ p.name }}</th>{% endfor %}
           </tr>
         </thead>
@@ -151,67 +146,65 @@
         </tbody>
       </table>
     </div>
-    <p class="form-hint compare-hint">Гортайте таблицю по горизонталі на мобільному.</p>
+    <p class="form-hint compare-hint">{{ _("Гортайте таблицю по горизонталі на мобільному.") }}</p>
   </details>
 </section>
 
 <section class="mkt-v2-section" style="padding-top:0">
   
   <div class="card" id="includes">
-    <h3>Що входить</h3>
+    <h3>{{ _("Що входить") }}</h3>
     <ul class="feature-list">
-      <li><span class="dot"></span><span>Публічна сторінка запису: послуга → час → підтвердження, без акаунта клієнта</span></li>
-      <li><span class="dot"></span><span>Сповіщення про записи в Telegram (існуючий шлях бота)</span></li>
-      <li><span class="dot"></span><span>Конструктор підписки: ціну рахує сервер від {{ min_price_uah|default(199) }} грн/міс</span></li>
-      <li><span class="dot"></span><span><strong>0% з запису</strong> — фіксована підписка в грн, без комісії з візиту</span></li>
+      <li><span class="dot"></span><span>{{ _("Публічна сторінка запису: послуга → час → підтвердження, без акаунта клієнта") }}</span></li>
+      <li><span class="dot"></span><span>{{ _("Сповіщення про записи в Telegram (існуючий шлях бота)") }}</span></li>
+      <li><span class="dot"></span><span>{{ _("Конструктор підписки: ціну рахує сервер від {v1} грн/міс", v1=min_price_uah|default(199)) }}</span></li>
+      <li><span class="dot"></span><span><strong>{{ _("0% з запису") }}</strong> {{ _("— фіксована підписка в грн, без комісії з візиту") }}</span></li>
     </ul>
   </div>
 
   <div class="card" style="margin-top:var(--gap)">
-    <h3>Що ви НЕ платите</h3>
+    <h3>{{ _("Що ви НЕ платите") }}</h3>
     <ul class="feature-list">
-      <li><span class="dot"></span><span>Жодної комісії з вартості послуги чи з нових клієнтів</span></li>
-      <li><span class="dot"></span><span>Жодної плати «за користувача» — ціна від вашого плану, не від кількості людей</span></li>
-      <li><span class="dot"></span><span>Жодних прихованих платежів: наступний період — лише коли ви самі його оформлюєте</span></li>
-      <li><span class="dot"></span><span>Жодних доплат за склад і касу, які соло-майстру не потрібні</span></li>
+      <li><span class="dot"></span><span>{{ _("Жодної комісії з вартості послуги чи з нових клієнтів") }}</span></li>
+      <li><span class="dot"></span><span>{{ _("Жодної плати «за користувача» — ціна від вашого плану, не від кількості людей") }}</span></li>
+      <li><span class="dot"></span><span>{{ _("Жодних прихованих платежів: наступний період — лише коли ви самі його оформлюєте") }}</span></li>
+      <li><span class="dot"></span><span>{{ _("Жодних доплат за склад і касу, які соло-майстру не потрібні") }}</span></li>
     </ul>
   </div>
 
   <div class="card" style="margin-top:var(--gap)">
-    <h3>Як оплатити</h3>
+    <h3>{{ _("Як оплатити") }}</h3>
     <p class="muted">
-      Після trial відкрийте <strong>Підписка</strong> в кабінеті, зберіть план і оплатіть з балансу або рахунком.
-      Для мережі чи кількох точок напишіть нам — узгодимо умови.
-      Реферальна знижка −{{ discount_percent }}% на платну збірку.
+      {{ _("Після trial відкрийте") }} <strong>{{ _("Підписка") }}</strong> {{ _("в кабінеті, зберіть план і оплатіть з балансу або рахунком. Для мережі чи кількох точок напишіть нам — узгодимо умови. Реферальна знижка −{discount_percent}% на платну збірку.", discount_percent=discount_percent) }}
     </p>
     <div class="btn-row">
       {% if user %}
-        <a class="btn" href="/app/billing/builder">Відкрити конструктор</a>
+        <a class="btn" href="/app/billing/builder">{{ _("Відкрити конструктор") }}</a>
       {% else %}
-        <a class="btn" href="/auth/register">Зібрати після реєстрації</a>
+        <a class="btn" href="/auth/register">{{ _("Зібрати після реєстрації") }}</a>
       {% endif %}
-      <a class="btn secondary" href="/contacts">Питання щодо оплати</a>
+      <a class="btn secondary" href="/contacts">{{ _("Питання щодо оплати") }}</a>
     </div>
   </div>
 
   <div class="card" style="margin-top:var(--gap)">
-    <h3>Питання про оплату</h3>
+    <h3>{{ _("Питання про оплату") }}</h3>
     <div class="faq-list">
       <details class="faq-item">
-        <summary>Чи можна змінити збірку пізніше?</summary>
-        <p>Так. У «Підписка» вмикаєте чи вимикаєте опції — після оплати все оновлюється.</p>
+        <summary>{{ _("Чи можна змінити збірку пізніше?") }}</summary>
+        <p>{{ _("Так. У «Підписка» вмикаєте чи вимикаєте опції — після оплати все оновлюється.") }}</p>
       </details>
       <details class="faq-item">
-        <summary>Що входить у trial?</summary>
-        <p>Повний пробний період вашої збірки на {{ trial_days }} днів: ті опції й канали, які ви увімкнете в конструкторі. Картка не потрібна. Після trial збираєте й оплачуєте свій план у кабінеті.</p>
+        <summary>{{ _("Що входить у trial?") }}</summary>
+        <p>{{ _("Повний пробний період вашої збірки на {trial_days} днів: ті опції й канали, які ви увімкнете в конструкторі. Картка не потрібна. Після trial збираєте й оплачуєте свій план у кабінеті.", trial_days=trial_days) }}</p>
       </details>
       <details class="faq-item">
-        <summary>Чим готові набори відрізняються від конструктора?</summary>
-        <p>Basic, Pro і Plus — готові стартові набори з фіксованою ціною. У конструкторі збираєте опції поштучно від {{ min_price_uah|default(199) }} грн/міс — це основний шлях.</p>
+        <summary>{{ _("Чим готові набори відрізняються від конструктора?") }}</summary>
+        <p>{{ _("Basic, Pro і Plus — готові стартові набори з фіксованою ціною. У конструкторі збираєте опції поштучно від {v1} грн/міс — це основний шлях.", v1=min_price_uah|default(199)) }}</p>
       </details>
       <details class="faq-item">
-        <summary>Чи є знижка за рік?</summary>
-        <p>Так: оплата за рік — це 10 місяців замість 12. Для готового набору економія складає {{ (plans | selectattr('code', 'equalto', 'pro') | first).annual_savings_uah }} грн.</p>
+        <summary>{{ _("Чи є знижка за рік?") }}</summary>
+        <p>{{ _("Так: оплата за рік — це 10 місяців замість 12. Для готового набору економія складає {v1} грн.", v1=(plans | selectattr('code', 'equalto', 'pro') | first).annual_savings_uah) }}</p>
       </details>
     </div>
   </div>

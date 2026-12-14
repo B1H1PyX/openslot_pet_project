@@ -1,38 +1,37 @@
 {% extends "marketing_base.html" %}
-{% block title %}{{ app_name }} — запис з Instagram і Telegram без хаосу в Direct{% endblock %}
-{% block meta_description %}Онлайн-запис замість Direct: клієнти з Instagram і Telegram бачать вільні слоти й записуються самі. 0% комісії з візитів, база клієнтів ваша. Trial {{ trial_days }} днів.{% endblock %}
+{% block title %}{{ _("{app_name} — запис з Instagram і Telegram без хаосу в Direct", app_name=app_name) }}{% endblock %}
+{% block meta_description %}{{ _("Онлайн-запис замість Direct: клієнти з Instagram і Telegram бачать вільні слоти й записуються самі. 0% комісії з візитів, база клієнтів ваша. Trial {trial_days} днів.", trial_days=trial_days) }}{% endblock %}
 {% block main_class %}mkt-v2{% endblock %}
 {% block content %}
 <section class="mkt-v2-hero" id="top">
   <div class="mkt-v2-hero-grid">
     <div class="mkt-v2-hero-copy">
-      <p class="mkt-v2-eyebrow">Майстри й сервіс · {{ app_name }}</p>
-      <h1>Запис з Instagram і Telegram — без хаосу в Direct</h1>
+      <p class="mkt-v2-eyebrow">{{ _("Майстри й сервіс · {app_name}", app_name=app_name) }}</p>
+      <h1>{{ _("Запис з Instagram і Telegram — без хаосу в Direct") }}</h1>
       <p class="mkt-v2-lead">
-        Direct губить час і клієнтів: хтось пише вночі, хтось дублює слот, хтось не доходить.
-        У {{ app_name }} клієнт сам бачить вільні години й записується — без переписки.
+        {{ _("Direct губить час і клієнтів: хтось пише вночі, хтось дублює слот, хтось не доходить. У {app_name} клієнт сам бачить вільні години й записується — без переписки.", app_name=app_name) }}
       </p>
-      <p class="mkt-v2-note" style="margin-top:0;margin-bottom:14px"><strong>0% з запису</strong> · чіткі ціни в грн · база клієнтів ваша</p>
+      <p class="mkt-v2-note" style="margin-top:0;margin-bottom:14px"><strong>{{ _("0% з запису") }}</strong> {{ _("· чіткі ціни в грн · база клієнтів ваша") }}</p>
       <div class="mkt-v2-actions">
         {% if user %}
-          <a class="btn" href="/app">Відкрити кабінет запису</a>
-          <a class="btn secondary" href="/migrate">Переїзд за вечір</a>
+          <a class="btn" href="/app">{{ _("Відкрити кабінет запису") }}</a>
+          <a class="btn secondary" href="/migrate">{{ _("Переїзд за вечір") }}</a>
         {% else %}
-          <a class="btn" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">Зробити тестовий запис</a>
-          <a class="btn secondary" href="/migrate">Переїзд за вечір</a>
+          <a class="btn" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">{{ _("Зробити тестовий запис") }}</a>
+          <a class="btn secondary" href="/migrate">{{ _("Переїзд за вечір") }}</a>
         {% endif %}
       </div>
       {% if ref %}
-        <p class="mkt-v2-note">Реферальний код <strong>{{ ref }}</strong> — trial {{ referral_trial_days }} днів замість {{ trial_days }}.</p>
+        <p class="mkt-v2-note">{{ _("Реферальний код") }} <strong>{{ ref }}</strong> {{ _("— trial {referral_trial_days} днів замість {trial_days}.", referral_trial_days=referral_trial_days, trial_days=trial_days) }}</p>
       {% else %}
-        <p class="mkt-v2-note">{{ trial_days }} днів trial вашої збірки · без картки · скасувати будь-коли</p>
+        <p class="mkt-v2-note">{{ _("{trial_days} днів trial вашої збірки · без картки · скасувати будь-коли", trial_days=trial_days) }}</p>
       {% endif %}
     </div>
     <aside class="mkt-v2-hero-panel" aria-hidden="true">
       <div class="mkt-v2-slot-mock">
         <div class="mkt-v2-slot-mock-head">
           <span class="mkt-v2-slot-mock-dot"></span>
-          <span>Вільні слоти · сьогодні</span>
+          <span>{{ _("Вільні слоти · сьогодні") }}</span>
         </div>
         <div class="mkt-v2-slot-grid">
           <span class="is-busy">10:00</span>
@@ -43,8 +42,8 @@
           <span class="is-open">17:30</span>
         </div>
         <div class="mkt-v2-slot-mock-foot">
-          <span>Клієнт обирає час</span>
-          <span class="mkt-v2-slot-mock-cta">Записатись</span>
+          <span>{{ _("Клієнт обирає час") }}</span>
+          <span class="mkt-v2-slot-mock-cta">{{ _("Записатись") }}</span>
         </div>
       </div>
     </aside>
@@ -53,8 +52,8 @@
 
 <section class="mkt-v2-section" id="doors">
   <div class="mkt-v2-head">
-    <h2>Онлайн-запис для майстрів</h2>
-    <p>OpenSlot зараз — лише запис: салони, барбери, манікюр, масаж, репетитори. Без дверей «кавʼярні / ресторани / магазини».</p>
+    <h2>{{ _("Онлайн-запис для майстрів") }}</h2>
+    <p>{{ _("OpenSlot зараз — лише запис: салони, барбери, манікюр, масаж, репетитори. Без дверей «кавʼярні / ресторани / магазини».") }}</p>
   </div>
   <div class="mkt-v2-doors">
     <a class="mkt-v2-door" href="/use-cases/masters" data-vertical="masters">
@@ -64,9 +63,9 @@
           <path d="M5 12h22M12 6v6M20 6v6M11 17h4M11 21h10"/>
         </svg>
       </span>
-      <h3>Майстри й сервіс</h3>
-      <p>Салони, барбери, манікюр — графік і слоти замість Direct.</p>
-      <span class="mkt-v2-door-link">Запис →</span>
+      <h3>{{ _("Майстри й сервіс") }}</h3>
+      <p>{{ _("Салони, барбери, манікюр — графік і слоти замість Direct.") }}</p>
+      <span class="mkt-v2-door-link">{{ _("Запис →") }}</span>
     </a>
   </div>
 </section>
@@ -74,33 +73,31 @@
 <section class="mkt-v2-section mkt-v2-builder" id="builder-teaser">
   <div class="mkt-v2-builder-layout">
     <div class="mkt-v2-head">
-      <h2>Збери свій OpenSlot</h2>
+      <h2>{{ _("Збери свій OpenSlot") }}</h2>
       <p>
-        Оберіть потрібне: бот у Telegram, нагадування, відгуки, база клієнтів.
-        Від {{ min_price_uah|default(199) }} грн/міс — платите лише за увімкнені опції.
-        Готові набори — від {{ price_basic_uah }} грн/міс.
+        {{ _("Оберіть потрібне: бот у Telegram, нагадування, відгуки, база клієнтів. Від {v1} грн/міс — платите лише за увімкнені опції. Готові набори — від {price_basic_uah} грн/міс.", v1=min_price_uah|default(199), price_basic_uah=price_basic_uah) }}
       </p>
       <div class="mkt-v2-actions">
         {% if user %}
-          <a class="btn" href="/app/billing/builder">Зібрати в кабінеті</a>
-          <a class="btn secondary" href="/pricing#builder">Ціни опцій</a>
+          <a class="btn" href="/app/billing/builder">{{ _("Зібрати в кабінеті") }}</a>
+          <a class="btn secondary" href="/pricing#builder">{{ _("Ціни опцій") }}</a>
         {% else %}
-          <a class="btn" href="/pricing#builder">Ціни опцій</a>
-          <a class="btn secondary" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">Зібрати після реєстрації</a>
+          <a class="btn" href="/pricing#builder">{{ _("Ціни опцій") }}</a>
+          <a class="btn secondary" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">{{ _("Зібрати після реєстрації") }}</a>
         {% endif %}
       </div>
     </div>
     <div class="mkt-v2-builder-mock" aria-hidden="true">
-      <div class="mkt-v2-builder-mock-title">Ваша збірка</div>
+      <div class="mkt-v2-builder-mock-title">{{ _("Ваша збірка") }}</div>
       <ul class="mkt-v2-builder-rows">
-        <li><span>Бот у Telegram</span><span class="mkt-v2-switch is-on"></span></li>
-        <li><span>Вітрина в Telegram</span><span class="mkt-v2-switch"></span></li>
-        <li><span>Нагадування</span><span class="mkt-v2-switch is-on"></span></li>
-        <li><span>База клієнтів</span><span class="mkt-v2-switch"></span></li>
+        <li><span>{{ _("Бот у Telegram") }}</span><span class="mkt-v2-switch is-on"></span></li>
+        <li><span>{{ _("Вітрина в Telegram") }}</span><span class="mkt-v2-switch"></span></li>
+        <li><span>{{ _("Нагадування") }}</span><span class="mkt-v2-switch is-on"></span></li>
+        <li><span>{{ _("База клієнтів") }}</span><span class="mkt-v2-switch"></span></li>
       </ul>
       <div class="mkt-v2-builder-sum">
-        <span>Зараз</span>
-        <strong>від {{ min_price_uah|default(199) }} грн/міс</strong>
+        <span>{{ _("Зараз") }}</span>
+        <strong>{{ _("від {v1} грн/міс", v1=min_price_uah|default(199)) }}</strong>
       </div>
     </div>
   </div>
@@ -108,49 +105,49 @@
 
 <section class="mkt-v2-section" id="how">
   <div class="mkt-v2-head">
-    <h2>Як це працює</h2>
-    <p>Три кроки — і клієнти вже бронюють без переписки.</p>
+    <h2>{{ _("Як це працює") }}</h2>
+    <p>{{ _("Три кроки — і клієнти вже бронюють без переписки.") }}</p>
   </div>
   <ol class="mkt-v2-steps">
     <li class="mkt-v2-step">
       <span class="mkt-v2-step-num">1</span>
-      <h3>Створіть акаунт</h3>
-      <p>Бізнес, послуги й графік. Шаблон ніші підкаже тексти.</p>
+      <h3>{{ _("Створіть акаунт") }}</h3>
+      <p>{{ _("Бізнес, послуги й графік. Шаблон ніші підкаже тексти.") }}</p>
     </li>
     <li class="mkt-v2-step">
       <span class="mkt-v2-step-num">2</span>
-      <h3>Зберіть канали</h3>
-      <p>Бот у Telegram або сторінка запису — увімкніть потрібне в конструкторі.</p>
+      <h3>{{ _("Зберіть канали") }}</h3>
+      <p>{{ _("Бот у Telegram або сторінка запису — увімкніть потрібне в конструкторі.") }}</p>
     </li>
     <li class="mkt-v2-step">
       <span class="mkt-v2-step-num">3</span>
-      <h3>Приймайте записи</h3>
-      <p>Посилання або QR — клієнт бачить слоти й оформлює сам.</p>
+      <h3>{{ _("Приймайте записи") }}</h3>
+      <p>{{ _("Посилання або QR — клієнт бачить слоти й оформлює сам.") }}</p>
     </li>
   </ol>
 </section>
 
 <section class="mkt-v2-section" id="trust">
   <div class="mkt-v2-head">
-    <h2>Чесно, без зайвих обіцянок</h2>
-    <p>Ми не продаємо «зростання в 10 разів». Ось що реально отримуєте.</p>
+    <h2>{{ _("Чесно, без зайвих обіцянок") }}</h2>
+    <p>{{ _("Ми не продаємо «зростання в 10 разів». Ось що реально отримуєте.") }}</p>
   </div>
   <ul class="mkt-v2-trust">
     <li>
-      <strong>{{ trial_days }} днів trial вашої збірки</strong>
-      <span>Не підійшло — просто не оплачуєте. Дані лишаються вашими.</span>
+      <strong>{{ _("{trial_days} днів trial вашої збірки", trial_days=trial_days) }}</strong>
+      <span>{{ _("Не підійшло — просто не оплачуєте. Дані лишаються вашими.") }}</span>
     </li>
     <li>
-      <strong>0% з запису і замовлень</strong>
-      <span>Фіксований тариф у гривні. Вартість послуги повністю ваша.</span>
+      <strong>{{ _("0% з запису і замовлень") }}</strong>
+      <span>{{ _("Фіксований тариф у гривні. Вартість послуги повністю ваша.") }}</span>
     </li>
     <li>
-      <strong>Не обіцяємо «магічний маркетинг»</strong>
-      <span>OpenSlot приймає запис і замовлення. Клієнтів ви приводите самі.</span>
+      <strong>{{ _("Не обіцяємо «магічний маркетинг»") }}</strong>
+      <span>{{ _("OpenSlot приймає запис і замовлення. Клієнтів ви приводите самі.") }}</span>
     </li>
     <li>
-      <strong>Без прихованих списань</strong>
-      <span>Наступний період — лише коли ви самі його оформлюєте.</span>
+      <strong>{{ _("Без прихованих списань") }}</strong>
+      <span>{{ _("Наступний період — лише коли ви самі його оформлюєте.") }}</span>
     </li>
   </ul>
 </section>
@@ -158,74 +155,74 @@
 
 <section class="mkt-v2-section" id="includes">
   <div class="mkt-v2-head">
-    <h2>Що входить</h2>
-    <p>Прозорий мінімум без прихованих комісій і без «Pro» як єдиного якоря.</p>
+    <h2>{{ _("Що входить") }}</h2>
+    <p>{{ _("Прозорий мінімум без прихованих комісій і без «Pro» як єдиного якоря.") }}</p>
   </div>
   <ul class="mkt-v2-trust mkt-v2-includes">
     <li>
-      <strong>Сторінка запису /b/…</strong>
-      <span>Послуга → час → підтвердження. Клієнт без акаунта.</span>
+      <strong>{{ _("Сторінка запису /b/…") }}</strong>
+      <span>{{ _("Послуга → час → підтвердження. Клієнт без акаунта.") }}</span>
     </li>
     <li>
-      <strong>Сповіщення в Telegram</strong>
-      <span>Власник бачить новий запис у звичному боті — без нового стеку.</span>
+      <strong>{{ _("Сповіщення в Telegram") }}</strong>
+      <span>{{ _("Власник бачить новий запис у звичному боті — без нового стеку.") }}</span>
     </li>
     <li>
-      <strong>0% з запису</strong>
-      <span>Підписка в грн від {{ min_price_uah|default(199) }}/міс. Комісії з візиту немає.</span>
+      <strong>{{ _("0% з запису") }}</strong>
+      <span>{{ _("Підписка в грн від {v1}/міс. Комісії з візиту немає.", v1=min_price_uah|default(199)) }}</span>
     </li>
     <li>
-      <strong>Конструктор у кабінеті</strong>
-      <span>Ціну рахує сервер за увімкненими опціями — не клієнтський «калькулятор».</span>
+      <strong>{{ _("Конструктор у кабінеті") }}</strong>
+      <span>{{ _("Ціну рахує сервер за увімкненими опціями — не клієнтський «калькулятор».") }}</span>
     </li>
   </ul>
 </section>
 
 <section class="mkt-v2-section" id="faq">
   <div class="mkt-v2-head">
-    <h2>Короткі відповіді</h2>
-    <p>Те, що зазвичай питають перед trial.</p>
+    <h2>{{ _("Короткі відповіді") }}</h2>
+    <p>{{ _("Те, що зазвичай питають перед trial.") }}</p>
   </div>
   <div class="faq-list mkt-v2-faq">
     <details class="faq-item">
-      <summary>Чи потрібна картка для trial?</summary>
-      <p>Ні. Реєструєтесь і {{ trial_days }} днів тестуєте свою збірку повністю. Оплата — лише коли ви самі оформите її в «Підписка».</p>
+      <summary>{{ _("Чи потрібна картка для trial?") }}</summary>
+      <p>{{ _("Ні. Реєструєтесь і {trial_days} днів тестуєте свою збірку повністю. Оплата — лише коли ви самі оформите її в «Підписка».", trial_days=trial_days) }}</p>
     </details>
     <details class="faq-item">
-      <summary>Чи берете відсоток із запису?</summary>
-      <p>Ніколи. Платите фіксований тариф — уся вартість послуги залишається вам.</p>
+      <summary>{{ _("Чи берете відсоток із запису?") }}</summary>
+      <p>{{ _("Ніколи. Платите фіксований тариф — уся вартість послуги залишається вам.") }}</p>
     </details>
     <details class="faq-item">
-      <summary>У мене немає сайту. Це проблема?</summary>
-      <p>Ні. Сторінка запису — ваш міні-сайт: послуги, слоти, портфоліо. Посилання й QR працюють з Instagram і Google.</p>
+      <summary>{{ _("У мене немає сайту. Це проблема?") }}</summary>
+      <p>{{ _("Ні. Сторінка запису — ваш міні-сайт: послуги, слоти, портфоліо. Посилання й QR працюють з Instagram і Google.") }}</p>
     </details>
     <details class="faq-item">
-      <summary>Чим це краще за Direct?</summary>
-      <p>Direct не показує вільні години й не нагадує напередодні. Тут клієнт бачить реальні слоти, а ви — графік без подвійних бронювань.</p>
+      <summary>{{ _("Чим це краще за Direct?") }}</summary>
+      <p>{{ _("Direct не показує вільні години й не нагадує напередодні. Тут клієнт бачить реальні слоти, а ви — графік без подвійних бронювань.") }}</p>
     </details>
   </div>
 </section>
 
 <section class="mkt-v2-cta" id="cta">
   <div class="mkt-v2-cta-inner">
-    <h2>Готові прийняти перший запис?</h2>
-    <p>{{ trial_days }} днів безкоштовно, без картки. Графік і послуги — за один вечір.</p>
+    <h2>{{ _("Готові прийняти перший запис?") }}</h2>
+    <p>{{ _("{trial_days} днів безкоштовно, без картки. Графік і послуги — за один вечір.", trial_days=trial_days) }}</p>
     {% if user %}
-      <a class="btn" href="/app">Відкрити кабінет запису</a>
+      <a class="btn" href="/app">{{ _("Відкрити кабінет запису") }}</a>
     {% else %}
       <div class="mkt-v2-actions mkt-v2-actions-center">
-        <a class="btn" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">Зробити тестовий запис</a>
-        <a class="btn secondary" href="/pricing">Ціни й конструктор</a>
+        <a class="btn" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">{{ _("Зробити тестовий запис") }}</a>
+        <a class="btn secondary" href="/pricing">{{ _("Ціни й конструктор") }}</a>
       </div>
     {% endif %}
   </div>
 </section>
 
 {% if not user %}
-<div class="sticky-cta mkt-v2-sticky" id="sticky-cta" hidden role="region" aria-label="Пробний період">
-  <p>{{ trial_days }} днів · без картки</p>
-  <a class="btn sm" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">Зробити тестовий запис</a>
-  <button type="button" class="sticky-cta-dismiss" id="sticky-cta-dismiss" aria-label="Закрити">×</button>
+<div class="sticky-cta mkt-v2-sticky" id="sticky-cta" hidden role="region" aria-label="{{ _('Пробний період') }}">
+  <p>{{ _("{trial_days} днів · без картки", trial_days=trial_days) }}</p>
+  <a class="btn sm" href="/auth/register{% if ref %}?ref={{ ref }}{% endif %}">{{ _("Зробити тестовий запис") }}</a>
+  <button type="button" class="sticky-cta-dismiss" id="sticky-cta-dismiss" aria-label="{{ _('Закрити') }}">×</button>
 </div>
 {% endif %}
 {% endblock %}

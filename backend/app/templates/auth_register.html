@@ -1,38 +1,38 @@
 {% extends "marketing_base.html" %}
-{% block title %}Реєстрація — {{ app_name|default('OpenSlot') }}{% endblock %}
+{% block title %}{{ _("Реєстрація") }} — {{ app_name|default('OpenSlot') }}{% endblock %}
 {% block main_class %}wrap auth-shell{% endblock %}
 {% block content %}
 <div class="card auth-card">
-  <p class="auth-eyebrow">Старт</p>
-  <h2>{% if invite_token %}Вас запросили{% else %}Реєстрація{% endif %}</h2>
+  <p class="auth-eyebrow">{{ _("Старт") }}</p>
+  <h2>{% if invite_token %}{{ _("Вас запросили") }}{% else %}{{ _("Реєстрація") }}{% endif %}</h2>
   {% if invite_token %}
-  <p class="muted">Проєкт «{{ invite_business }}» · роль: {{ invite_role }}. Створіть пароль для {{ email }}.</p>
+  <p class="muted">{{ _("Проєкт «{business}» · роль: {role}. Створіть пароль для {email}.", business=invite_business, role=invite_role, email=email) }}</p>
   {% else %}
-  <p class="muted">Створіть акаунт — далі тестовий запис за кілька хвилин.</p>
+  <p class="muted">{{ _("Створіть акаунт — далі тестовий запис за кілька хвилин.") }}</p>
   {% endif %}
   {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
-  {% if ref and not invite_token %}<div class="alert ok">Реферальний код: <strong>{{ ref }}</strong> · trial 30 днів</div>{% endif %}
+  {% if ref and not invite_token %}<div class="alert ok">{{ _("Реферальний код:") }} <strong>{{ ref }}</strong> · {{ _("trial 30 днів") }}</div>{% endif %}
   <form method="post" action="/auth/register">
     {% if invite_token %}<input type="hidden" name="invite_token" value="{{ invite_token }}" />{% endif %}
     <label for="email">Email</label>
     <input id="email" type="email" name="email" value="{{ email or '' }}" required autocomplete="email" {% if invite_token %}readonly{% endif %} />
-    <label for="password">Пароль</label>
+    <label for="password">{{ _("Пароль") }}</label>
     <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password" />
-    <p class="form-hint">Мінімум 8 символів</p>
-    <label for="full_name">Ваше імʼя</label>
+    <p class="form-hint">{{ _("Мінімум 8 символів") }}</p>
+    <label for="full_name">{{ _("Ваше імʼя") }}</label>
     <input id="full_name" type="text" name="full_name" value="{{ full_name or '' }}" autocomplete="name" />
     {% if not invite_token %}
-    <label for="business_name">Назва бізнесу</label>
+    <label for="business_name">{{ _("Назва бізнесу") }}</label>
     <input id="business_name" type="text" name="business_name" value="{{ business_name or '' }}" required />
     <input type="hidden" name="business_mode" value="appointments" />
-    <p class="form-hint" data-mode-launch="appointments">Зараз відкритий онлайн-запис для майстрів. Магазин і кафе / ресторан — <strong>скоро</strong>.</p>
-    <label for="referral_code">Реферальний код (опційно)</label>
+    <p class="form-hint" data-mode-launch="appointments">{{ _("Зараз відкритий онлайн-запис для майстрів. Магазин і кафе / ресторан —") }} <strong>{{ _("скоро") }}</strong>.</p>
+    <label for="referral_code">{{ _("Реферальний код (опційно)") }}</label>
     <input id="referral_code" type="text" name="referral_code" value="{{ ref or '' }}" placeholder="BK-XXXXXX" />
     {% endif %}
     <div class="form-actions">
-      <button type="submit" class="btn" style="width:100%">{% if invite_token %}Приєднатися{% else %}Створити акаунт{% endif %}</button>
+      <button type="submit" class="btn" style="width:100%">{% if invite_token %}{{ _("Приєднатися") }}{% else %}{{ _("Створити акаунт") }}{% endif %}</button>
     </div>
   </form>
-  <p class="auth-switch muted">Вже є акаунт? <a href="/auth/login">Увійти</a></p>
+  <p class="auth-switch muted">{{ _("Вже є акаунт?") }} <a href="/auth/login">{{ _("Увійти") }}</a></p>
 </div>
 {% endblock %}

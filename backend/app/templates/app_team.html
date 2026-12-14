@@ -1,42 +1,42 @@
 {% extends "base.html" %}
-{% block title %}Команда — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Команда") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
     <p class="app-home-eyebrow">{{ business.name }}</p>
-    <h2>Команда</h2>
-    <p>Власник керує підпискою. Адміністратор налаштовує заклад. Співробітник працює із записами й замовленнями.</p>
+    <h2>{{ _("Команда") }}</h2>
+    <p>{{ _("Власник керує підпискою. Адміністратор налаштовує заклад. Співробітник працює із записами й замовленнями.") }}</p>
   </div>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <h3>Хто має доступ</h3>
-    <p class="muted">Місць: {{ used_seats }} з {{ max_members }}.</p>
+    <h3>{{ _("Хто має доступ") }}</h3>
+    <p class="muted">{{ _("Місць: {used} з {max}.", used=used_seats, max=max_members) }}</p>
     <ul class="team-list">
       {% for m in members %}
       <li>
         <div>
           <strong>{{ m.user.full_name or m.user.email }}</strong>
-          <div class="muted">{{ m.user.email }} · {{ role_labels.get(m.role.value, m.role.value) }}</div>
+          <div class="muted">{{ m.user.email }} · {{ _(role_labels.get(m.role.value, m.role.value)) }}</div>
         </div>
         {% if can_manage_billing and m.role.value != 'owner' %}
-        <form method="post" action="/app/team/{{ m.id }}/remove" onsubmit="return confirm('Прибрати з проєкту?');">
-          <button class="btn sm secondary" type="submit">Прибрати</button>
+        <form method="post" action="/app/team/{{ m.id }}/remove" onsubmit="return confirm({{ _('Прибрати з проєкту?')|tojson|forceescape }});">
+          <button class="btn sm secondary" type="submit">{{ _("Прибрати") }}</button>
         </form>
         {% endif %}
       </li>
       {% endfor %}
     </ul>
     {% if invites %}
-    <h3>Очікують реєстрації</h3>
+    <h3>{{ _("Очікують реєстрації") }}</h3>
     <ul class="team-list">
       {% for inv in invites %}
       <li>
         <div>
           <strong>{{ inv.email }}</strong>
-          <div class="muted">{{ role_labels.get(inv.role.value, inv.role.value) }}</div>
-          <p class="form-hint">Посилання: <code>/auth/invite/{{ inv.token }}</code></p>
+          <div class="muted">{{ _(role_labels.get(inv.role.value, inv.role.value)) }}</div>
+          <p class="form-hint">{{ _("Посилання:") }} <code>/auth/invite/{{ inv.token }}</code></p>
         </div>
       </li>
       {% endfor %}
@@ -45,27 +45,27 @@
   </div>
 
   <div class="card">
-    <h3>Запросити людину</h3>
+    <h3>{{ _("Запросити людину") }}</h3>
     {% if can_manage_team and can_invite %}
-    <p class="muted">Якщо акаунт уже є — доступ з’явиться одразу. Якщо ні — надішліть посилання зі списку зліва.</p>
+    <p class="muted">{{ _("Якщо акаунт уже є — доступ з’явиться одразу. Якщо ні — надішліть посилання зі списку зліва.") }}</p>
     <form method="post" action="/app/team">
       <label for="team-email">Email</label>
       <input id="team-email" type="email" name="email" required placeholder="name@example.com" />
-      <label for="team-role">Роль</label>
+      <label for="team-role">{{ _("Роль") }}</label>
       <select id="team-role" name="role">
         {% for code, label in invite_roles %}
-        <option value="{{ code }}">{{ label }}</option>
+        <option value="{{ code }}">{{ _(label) }}</option>
         {% endfor %}
       </select>
-      <div class="form-actions"><button type="submit">Додати в проєкт</button></div>
+      <div class="form-actions"><button type="submit">{{ _("Додати в проєкт") }}</button></div>
     </form>
     {% elif not can_invite %}
-    <p>На цьому тарифі в проєкті лише власник. Команду відкриває <strong>Pro</strong> і вище (trial уже дає Pro).</p>
+    <p>{{ _("На цьому тарифі в проєкті лише власник. Команду відкриває") }} <strong>Pro</strong> {{ _("і вище (пробний період уже дає Pro).") }}</p>
     {% if can_manage_billing %}
-    <div class="btn-row"><a class="btn" href="/app/billing">Відкрити тарифи</a></div>
+    <div class="btn-row"><a class="btn" href="/app/billing">{{ _("Відкрити тарифи") }}</a></div>
     {% endif %}
     {% else %}
-    <p class="muted">Запрошувати може власник або адміністратор.</p>
+    <p class="muted">{{ _("Запрошувати може власник або адміністратор.") }}</p>
     {% endif %}
   </div>
 </div>

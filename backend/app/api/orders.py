@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from app.api.cabinet_ctx import base_ctx as _base_ctx
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for as _t
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import Order, OrderStatus, User
 from app.services.orders import (
@@ -31,7 +32,7 @@ async def orders_page(
     if not has_catalog(business):
         set_flash_error(
             request,
-            "Замовлення — скоро. Зараз у кабінеті доступний онлайн-запис для майстрів.",
+            tr("Замовлення — скоро. Зараз у кабінеті доступний онлайн-запис для майстрів."),
         )
         return RedirectResponse("/app", status_code=302)
     wanted = status if status in {s.value for s in OrderStatus} else None
@@ -71,7 +72,7 @@ async def order_print(
         )
     ).scalar_one_or_none()
     if not order:
-        set_flash_error(request, "Замовлення не знайдено")
+        set_flash_error(request, tr("Замовлення не знайдено"))
         return RedirectResponse("/app/orders", status_code=302)
     return _t(request).TemplateResponse(
         request,
@@ -93,9 +94,9 @@ async def update_order_status(
     order = await db.get(Order, order_id)
     allowed = {s.value for s in OrderStatus}
     if not order or order.business_id != business.id:
-        set_flash_error(request, "Замовлення не знайдено")
+        set_flash_error(request, tr("Замовлення не знайдено"))
     elif status not in allowed:
-        set_flash_error(request, "Невірний статус")
+        set_flash_error(request, tr("Невірний статус"))
     else:
         try:
             await change_order_status(db, order, OrderStatus(status))
@@ -104,7 +105,7 @@ async def update_order_status(
             set_flash_error(request, str(exc))
         else:
             await db.commit()
-            set_flash(request, "Статус замовлення оновлено")
+            set_flash(request, tr("Статус замовлення оновлено"))
     dest = "/app/orders"
     wanted = (return_status or "").strip()
     if wanted in allowed:

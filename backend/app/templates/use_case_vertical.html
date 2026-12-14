@@ -92,13 +92,13 @@
 {% endblock %}
 {% block content %}
 <section class="mkt-section vertical-page vertical-hero">
-  <a class="vertical-back" href="/use-cases">← Усі сценарії</a>
+  <a class="vertical-back" href="/use-cases">{{ _("← Усі сценарії") }}</a>
   <span class="vertical-tag">{{ vertical.eyebrow }}</span>
   <h1>{{ vertical.title }}</h1>
   <p class="vertical-pain">{{ vertical.pain }}</p>
 
   <div class="vertical-offer">
-    <h2>Що дає {{ app_name }}</h2>
+    <h2>{{ _("Що дає {app_name}", app_name=app_name) }}</h2>
     <ul>
       {% for item in vertical.offer %}
       <li>{{ item }}</li>
@@ -109,26 +109,26 @@
   <div class="vertical-cta" data-vertical-cta data-mode="{{ vertical.mode }}" data-cta-ready="{{ 'true' if vertical.cta_ready else 'false' }}">
     <div class="btn-row" style="margin-top:0">
       {% if user and vertical.cta_ready %}
-        <a class="btn" href="/app">Відкрити кабінет</a>
+        <a class="btn" href="/app">{{ _("Відкрити кабінет") }}</a>
       {% elif vertical.cta_ready %}
         <a class="btn" href="{{ vertical.signup_href }}">{{ vertical.cta_label }}</a>
       {% else %}
-        <span class="btn is-soon" aria-disabled="true" title="Ще в розробці">скоро</span>
+        <span class="btn is-soon" aria-disabled="true" title="{{ _('Ще в розробці') }}">{{ _("скоро") }}</span>
         {% if support_telegram_url or contact_telegram %}
-        <a class="btn secondary" href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">{{ support_telegram_label|default('Написати в підтримку') }}</a>
+        <a class="btn secondary" href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">{{ support_telegram_label|default(_('Написати в підтримку')) }}</a>
         {% else %}
-        <a class="btn secondary" href="/contacts">{{ support_telegram_label|default('Написати в підтримку') }}</a>
+        <a class="btn secondary" href="/contacts">{{ support_telegram_label|default(_('Написати в підтримку')) }}</a>
         {% endif %}
       {% endif %}
-      <a class="btn secondary" href="/pricing">Ціни</a>
+      <a class="btn secondary" href="/pricing">{{ _("Ціни") }}</a>
     </div>
     {% if vertical.not_for %}
-    <p class="vertical-not-for">Не для кого: {{ vertical.not_for }}</p>
+    <p class="vertical-not-for">{{ _("Не для кого: {vertical_not_for}", vertical_not_for=vertical.not_for) }}</p>
     {% endif %}
   </div>
 
   <div class="vertical-proof" data-proof-slot>
-    Доказів із реальних запусків поки немає — без вигаданих відгуків і цифр.
+    {{ _("Доказів із реальних запусків поки немає — без вигаданих відгуків і цифр.") }}
   </div>
 </section>
 {% endblock %}

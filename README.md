@@ -7,8 +7,6 @@
 ![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61dafb)
 ![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-261230)
 
-**[English](#english) · [Українська](#українська)**
-
 [![Live demo](https://img.shields.io/badge/%E2%96%B6%20Live%20demo-open%20in%20browser-0f6b5c?style=for-the-badge)](https://b1h1pyx.github.io/openslot_pet_project/demo/)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/B1H1PyX/openslot_pet_project?quickstart=1)
 
@@ -18,13 +16,11 @@
 | **Full stack** | the Codespaces button above: real backend, about 3 minutes to start |
 | **Showcase site** | https://b1h1pyx.github.io/openslot_pet_project/ |
 | **Demo login** | `demo@openslot.local` / `demo-password` |
-| **Test card** | `4242 4242 4242 4242`, any future expiry, any CVV |
+| **Test cards** | `4242 4242 4242 4242` pays, `4000 0000 0000 0002` is declined; any future expiry, any CVV |
 
 ![Public booking page](site/img/public-slots.png)
 
 ---
-
-## English
 
 **OpenSlot is a multi-tenant SaaS for small businesses: online booking, a shop window and a café menu.**
 Customers book or order by themselves through the business's Telegram bot, a Telegram Mini App
@@ -35,15 +31,14 @@ subscription by card or by bank transfer.
 > no external payment API is called. The integration is built the way real providers work, so a
 > real provider is one adapter away.
 
-### Try it
+## Try it
 
 **Instant live demo.** Open https://b1h1pyx.github.io/openslot_pet_project/demo/ — the login form is
 already filled with the demo account. This is the real React cabinet built with `npm run build:demo`:
 the HTTP API is replaced by an in-browser mock (`frontend/src/demo/`) that keeps its data in
 `localStorage`, follows the backend's plans, limits and sandbox test cards, and adds the client
 booking page `/b/studio-demo` and the hosted checkout page. Nothing leaves your browser;
-*Reset demo* in the top bar starts over. The cabinet speaks Ukrainian and English and has a dark
-theme (switches in the sidebar; defaults follow your browser). The mock is never compiled into the production bundle
+*Reset demo* in the top bar starts over. The mock is never compiled into the production bundle
 (CI checks that).
 
 **Full stack in the browser, no install.** Press *Open in GitHub Codespaces*. The container installs the
@@ -71,10 +66,11 @@ make run         # http://127.0.0.1:8000
 With Docker: `make docker-up` starts Postgres, Redis, the API and the bot supervisor. The image builds
 the React cabinet itself.
 
-### Features
+## Features
 
 | Area | What it does |
 |---|---|
+| Languages and themes | Every page in Ukrainian and English with a switch that is remembered per browser (a cookie for server pages, `localStorage` for the React cabinet). Light and dark themes that follow the system by default. |
 | Booking | Free slots from working hours, breaks and service length. Double booking is blocked with a row lock. Waitlist. Reminders 24 hours before the visit. |
 | Shop and café | Catalog with variants and stock, cart, orders, tables. Price-list import from XML (YML, CommerceML), CSV, JSON, Excel or a URL. |
 | Telegram | One bot per business, hosted by the platform: webhooks in production, long-polling locally, no action from the owner. Mini App. Dialog builder with live preview. Channel-subscription gate. Platform support bot. |
@@ -84,7 +80,7 @@ the React cabinet itself.
 | Admin | Plans and prices, acquiring, payments, businesses, users, audit log, support inbox. |
 | Ops | `/health` and `/ready`, JSON logs, Docker Compose for dev and prod, multi-stage image, `pg_dump` backups, smoke script. |
 
-### Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -115,7 +111,7 @@ flowchart LR
   at startup. CI boots the app twice against a real PostgreSQL.
 - Architecture decision record: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-### Card payments (sandbox gateway)
+## Card payments (sandbox gateway)
 
 `app/services/payments` follows the flow of real providers (LiqPay, WayForPay, Stripe Checkout):
 hosted checkout, charge, **signed callback**. Routes and billing only know the `PaymentGateway`
@@ -156,7 +152,7 @@ sequenceDiagram
 | `4000 0000 0000 0002` | declined by the bank |
 | `4000 0000 0000 9995` | insufficient funds |
 
-### Security
+## Security
 
 - Session cookie `HttpOnly`, `SameSite=Lax`, `Secure` in production. JSON writes from the SPA need
   `X-CSRF-Token` and a same-origin `Origin`.
@@ -177,7 +173,7 @@ sequenceDiagram
 - Stock: atomic `UPDATE … WHERE stock >= qty`, returned to stock on cancellation.
 - The container runs as a non-root user. CI runs `bandit`, `pip-audit`, `npm audit` and `gitleaks`.
 
-### Quality
+## Quality
 
 ```bash
 make lint        # ruff + oxlint + tsc
@@ -192,7 +188,7 @@ two boots against PostgreSQL with `/ready`, a security scan, a Docker image buil
 Dependabot watches pip, npm, GitHub Actions and the base image. Over 300 tests, unit and integration
 through an ASGI client.
 
-### Project layout
+## Project layout
 
 ```
 backend/
@@ -212,150 +208,19 @@ scripts/            # demo data, smoke test, database backup
 .devcontainer/      # Codespaces: one-click demo
 ```
 
-### Known limits
+## Known limits
 
 - The rate limiter and the bot dialog state (`MemoryStorage`) live in process memory, so the API is
   meant to run as one replica. Scaling out needs Redis storage for both.
 - Migrations only add columns and indexes. Renames and type changes need Alembic.
 - The payment gateway is a sandbox. A real provider plugs in as a new `PaymentGateway` adapter.
 - On SQLite `SELECT … FOR UPDATE` locks nothing, so the double-booking guarantee holds on PostgreSQL only.
+- The ready-made bot message templates and the default bot button texts are in Ukrainian: they are
+  content a business sends to its own customers, not interface text.
 
 Deployment guide: [docs/RELEASE.md](docs/RELEASE.md). Checklist: [docs/PROD_LAUNCH_CHECKLIST.md](docs/PROD_LAUNCH_CHECKLIST.md).
 History of changes: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Українська
-
-**OpenSlot — мультитенантний SaaS для малого бізнесу: онлайн-запис, вітрина-магазин і меню закладу.**
-Клієнти записуються або замовляють самі: через Telegram-бота бізнесу, Telegram Mini App чи публічну
-сторінку `/b/<slug>`. Власник керує всім у веб-кабінеті й оплачує підписку карткою або переказом.
-
-> Це пет-проєкт. Платіжний шлюз працює в **тестовому режимі (sandbox)**: реальні гроші не списуються,
-> зовнішні платіжні API не викликаються. Інтеграція побудована так, як працюють справжні провайдери,
-> тож реальний провайдер підключається одним адаптером.
-
-### Як подивитись
-
-**Миттєве живе демо.** Відкрийте https://b1h1pyx.github.io/openslot_pet_project/demo/ — форма входу
-вже заповнена демо-акаунтом. Це справжній React-кабінет, зібраний через `npm run build:demo`:
-HTTP API замінено моком у браузері (`frontend/src/demo/`), який зберігає дані в `localStorage`,
-повторює тарифи, ліміти й тестові картки бекенду та додає клієнтську сторінку запису `/b/studio-demo`
-і сторінку оплати. Кабінет українською та англійською, є темна тема (перемикачі в боковому меню;
-за замовчуванням як у браузері). Нічого не йде за межі вашого браузера; *Скинути демо* у верхній смузі починає
-з нуля. У продакшн-збірку мок не потрапляє (це перевіряє CI).
-
-**Повний стек у браузері, без встановлення.** Натисніть *Open in GitHub Codespaces*. Контейнер встановить
-залежності, збере React-кабінет, створить демо-студію й запустить сервер. Коли відкриється порт 8000,
-увійдіть демо-акаунтом: `demo@openslot.local` / `demo-password`.
-
-Що спробувати:
-
-1. Публічна сторінка `/b/studio-demo`: обрати послугу й час, записатися як клієнт.
-2. Вхід на `/auth/login`. Кабінет `/app`: записи, послуги, графік, бот.
-3. `/app/billing` → **Оплатити**. На сторінці оплати картка `4242 4242 4242 4242`:
-   тариф активує підписаний callback шлюзу.
-4. Картка `4000 0000 0000 0002` покаже відмову банку й повторну спробу.
-5. Адмінка платформи `/admin`: платежі з позначкою «картка •••• 4242» поруч із переказами.
-
-**Локально.** Потрібні Python 3.11+ і Node 20+.
-
-```bash
-make install     # venv, pip + npm залежності, .env з .env.example, git hooks
-make frontend    # збірка React-кабінету в frontend/dist
-make demo        # демо-студія з послугами, записами й відгуками
-make run         # http://127.0.0.1:8000
-```
-
-Через Docker: `make docker-up` запускає Postgres, Redis, API й супервізор ботів. Образ сам збирає React-кабінет.
-
-### Можливості
-
-| Область | Що вміє |
-|---|---|
-| Запис | Вільні слоти з графіка, перерв і тривалості послуги. Подвійний запис блокується row lock. Лист очікування. Нагадування за 24 години. |
-| Магазин і заклад | Каталог з варіантами й залишками, кошик, замовлення, столики. Імпорт прайсу з XML (YML, CommerceML), CSV, JSON, Excel або за посиланням. |
-| Telegram | Один бот на бізнес, платформа хостить його сама: вебхуки в prod, long-polling локально, власник нічого не запускає. Mini App. Конструктор діалогу з live-превʼю. Перевірка підписки на канал. Бот підтримки платформи. |
-| Кабінет | React SPA (записи, послуги, графік, бот, підписка) і серверні екрани (CRM-дошка, каталог, конструктори). Ролі команди owner / admin / staff. Кілька проєктів на акаунт. |
-| CRM | Стадії клієнтів, задачі, вебхуки в зовнішню CRM, Google Sheets або Telegram. |
-| Білінг | Тарифи й конструктор підписки з аддонів, trial, річна оплата, рефералка, внутрішній баланс, **оплата карткою**. |
-| Адмінка | Тарифи й ціни, еквайринг, платежі, бізнеси, користувачі, журнал дій, inbox підтримки. |
-| Ops | `/health` і `/ready`, JSON-логи, Docker Compose для dev і prod, multi-stage образ, бекапи `pg_dump`, smoke-скрипт. |
-
-### Архітектура
-
-Діаграма вище, в англійській частині, однакова для обох мов.
-
-- **Шари.** Роутери тонкі (`app/api`), бізнес-правила в `app/services`, моделі в `app/db`.
-- **Мультитенантність.** Бізнес визначається з сесії й членства (`get_user_business`). Кожна зміна
-  перевіряє `obj.business_id`. Тести ізоляції: кабінет A не бачить кабінет B.
-- **Поступовий перехід на React.** FastAPI віддає `frontend/dist` для React-маршрутів, решта кабінету
-  лишається на Jinja й переїжджає екран за екраном ([docs/SPA_CUTOVER.md](docs/SPA_CUTOVER.md)).
-- **Зміни схеми.** `create_all` та ідемпотентні `ADD COLUMN IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS`
-  на старті. CI двічі запускає застосунок на справжньому PostgreSQL.
-- Архітектурне рішення (ADR): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-### Оплата карткою (тестовий шлюз)
-
-`app/services/payments` повторює схему справжніх провайдерів (LiqPay, WayForPay, Stripe Checkout):
-hosted checkout, списання, **підписаний callback**. Роути й білінг знають лише протокол `PaymentGateway`,
-тому реальний провайдер — це один новий адаптер. Тим самим шляхом оплачуються тариф, збірка аддонів і
-поповнення балансу.
-
-- **Ціна рахується лише на сервері.** Callback з іншою сумою відхиляється (409).
-- **HMAC-SHA256 і `hmac.compare_digest`.** Ключ шлюзу виведений із `SECRET_KEY`, а не дорівнює йому.
-- **Ідемпотентність.** Повторний callback не продовжує підписку вдруге. Дострокова оплата додає період
-  після вже оплаченого, а оплата під час trial зберігає дні пробного періоду.
-- **Замовлення живе 30 хвилин.** Нова оплата закриває покинуті, тому ліміт «3 платежі в очікуванні»
-  не блокує власника.
-- **Номер картки й CVV ніде не зберігаються й не логуються.** Лишаються тільки останні 4 цифри й бренд.
-  Перевірка Луна й терміну дії.
-- **Чуже замовлення повертає 404.** 5 спроб картки на замовлення. Адмін не може вручну підтвердити
-  картковий платіж.
-- **Поза DEBUG тестовий шлюз вимкнений**, якщо не ввімкнути `PAYMENT_SANDBOX_PUBLIC=true` для публічного демо.
-
-Тестові картки — у таблиці в англійській частині.
-
-### Безпека
-
-- Cookie сесії `HttpOnly`, `SameSite=Lax`, `Secure` у prod. JSON-записи SPA вимагають `X-CSRF-Token`
-  і `Origin` того самого сайту.
-- Застосунок **не стартує** зі слабким `SECRET_KEY` чи демо-адресою в `ADMIN_EMAILS` у prod, а також
-  якщо `DEBUG` забули вимкнути на публічній `https`-адресі.
-- Сесія перевипускається при вході й реєстрації. Деактивований користувач втрачає доступ одразу.
-- bcrypt працює поза event loop. Для невідомого e-mail перевіряється dummy-хеш, тож час відповіді не
-  видає, які акаунти існують. Пароль — від 8 символів.
-- Rate limit: вхід (IP+e-mail та окремо IP), реєстрація, публічні форми й замовлення, спроби оплати.
-- Вебхуки Telegram: секрет на кожного бота, порівняння за сталий час, без секрету запит відхиляється.
-- Власник привʼязує Telegram лише через підписане HMAC deep-link з кабінету. Бот одного бізнесу не
-  приймає записи в інший.
-- **SSRF.** CRM-вебхуки й імпорт за посиланням ідуть через `net_guard`: приватні мережі заборонені,
-  перевіряється IP фактичного зʼєднання (DNS rebinding), розмір відповіді обмежений, на весь запит
-  один таймаут.
-- Імпорт файлів: `defusedxml`, захист від zip-bomb у XLSX, ліміти розміру.
-- Фото: тип за magic bytes, потокове читання з лімітом.
-- Склад: атомарне `UPDATE … WHERE stock >= qty`, повернення на склад при скасуванні.
-- Контейнер працює від непривілейованого користувача. CI запускає `bandit`, `pip-audit`, `npm audit`, `gitleaks`.
-
-### Якість
-
-Команди `make lint`, `make test`, `make cov`, `make security`, `make check` — як в англійській частині.
-GitHub Actions: frontend (lint, build, audit), тести на Python 3.11 і 3.12 з покриттям від 70%, подвійний
-запуск на PostgreSQL з `/ready`, security-скан, збірка Docker-образу. Dependabot стежить за pip, npm,
-GitHub Actions і базовим образом. Понад 300 тестів: unit та інтеграційні через ASGI-клієнт.
-
-### Свідомі обмеження
-
-- Rate limiter і стан діалогу бота (`MemoryStorage`) живуть у памʼяті процесу, тож API розраховане на одну
-  репліку. Для масштабування потрібне Redis-сховище для обох.
-- Міграції лише додають колонки й індекси. Перейменування чи зміна типів потребує Alembic.
-- Платіжний шлюз тестовий. Реальний провайдер підключається новим адаптером `PaymentGateway`.
-- На SQLite `SELECT … FOR UPDATE` нічого не блокує, тому гарантія від подвійних записів діє лише на PostgreSQL.
-
-Деплой: [docs/RELEASE.md](docs/RELEASE.md). Чекліст: [docs/PROD_LAUNCH_CHECKLIST.md](docs/PROD_LAUNCH_CHECKLIST.md).
-Історія змін: [CHANGELOG.md](CHANGELOG.md).
-
----
-
 Pet project for a portfolio. Source shown for review; all rights reserved.
-Пет-проєкт для портфоліо. Код відкритий для перегляду; усі права захищені.

@@ -39,6 +39,8 @@ export function setLang(lang: Lang) {
   } catch {
     // Not persisted; the choice still applies to this page view.
   }
+  // Server-rendered pages (Jinja) read the same choice from this cookie.
+  document.cookie = `openslot_lang=${lang}; path=/; max-age=31536000; samesite=lax`
   document.documentElement.lang = lang
   listeners.forEach((fn) => fn())
 }

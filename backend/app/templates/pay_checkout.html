@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Оплата замовлення — {{ app_name|default('OpenSlot') }}{% endblock %}
+{% block title %}{{ _("Оплата замовлення") }} — {{ app_name|default('OpenSlot') }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex" />{% endblock %}
 {% block content %}
 <div class="page-head">
-  <p class="app-home-eyebrow">Безпечна оплата · тестовий режим</p>
+  <p class="app-home-eyebrow">{{ _("Безпечна оплата · тестовий режим") }}</p>
   <h2>{{ order_title }}</h2>
-  <p>Замовлення <code>{{ payment.order_id }}</code>{% if (payment.kind or '') != 'topup' %} · {{ 'рік' if payment.period_months >= 12 else 'місяць' }}{% endif %}</p>
+  <p>{{ _("Замовлення №") }} <code>{{ payment.order_id }}</code>{% if (payment.kind or '') != 'topup' %} · {{ _('рік') if payment.period_months >= 12 else _('місяць') }}{% endif %}</p>
 </div>
 
 <div class="grid-2 pay-grid">
   <div class="card pay-card">
     <div class="app-billing-price-box">
-      <p>До сплати</p>
-      <strong>{{ payment.amount_uah }} грн
+      <p>{{ _("До сплати") }}</p>
+      <strong>{{ payment.amount_uah }} {{ _("грн") }}
         {% if payment.discount_percent %}<span class="badge trialing">−{{ payment.discount_percent }}%</span>{% endif %}
       </strong>
     </div>
@@ -20,15 +20,15 @@
     {% if card_error %}<div class="alert error" role="alert">{{ card_error }}</div>{% endif %}
 
     <form method="post" action="/pay/{{ payment.order_id }}" autocomplete="off" novalidate>
-      <label for="card_number">Номер картки</label>
+      <label for="card_number">{{ _("Номер картки") }}</label>
       <input id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number"
              placeholder="4242 4242 4242 4242" maxlength="23" required
              {% if card_error %}aria-invalid="true"{% endif %} />
       <div class="grid-2">
         <div>
-          <label for="card_expiry">Термін дії</label>
+          <label for="card_expiry">{{ _("Термін дії") }}</label>
           <input id="card_expiry" name="card_expiry" inputmode="numeric" autocomplete="cc-exp"
-                 placeholder="ММ/РР" maxlength="7" required />
+                 placeholder="{{ _('ММ/РР') }}" maxlength="7" required />
         </div>
         <div>
           <label for="card_cvv">CVV</label>
@@ -37,16 +37,16 @@
         </div>
       </div>
       <div class="form-actions btn-row">
-        <button type="submit">Сплатити {{ payment.amount_uah }} грн</button>
-        <a class="btn secondary" href="/app/billing">Скасувати</a>
+        <button type="submit">{{ _("Сплатити {amount} грн", amount=payment.amount_uah) }}</button>
+        <a class="btn secondary" href="/app/billing">{{ _("Скасувати") }}</a>
       </div>
-      <p class="form-hint">Дані картки не зберігаються: у системі лишаються тільки останні 4 цифри.</p>
+      <p class="form-hint">{{ _("Дані картки не зберігаються: у системі лишаються тільки останні 4 цифри.") }}</p>
     </form>
   </div>
 
   <div class="card pay-test-cards">
-    <h3>Тестові картки</h3>
-    <p class="muted">Це демо-шлюз без реальних списань. Будь-який майбутній термін дії й будь-який CVV.</p>
+    <h3>{{ _("Тестові картки") }}</h3>
+    <p class="muted">{{ _("Це демо-шлюз без реальних списань. Будь-який майбутній термін дії й будь-який CVV.") }}</p>
     <ul class="app-billing-feature-list">
       {% for number, outcome in test_cards %}
       <li><code>{{ number }}</code> — {{ outcome }}</li>

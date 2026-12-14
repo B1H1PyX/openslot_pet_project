@@ -2,48 +2,48 @@
 {% block title %}CRM — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>Інтеграції CRM</h2>
-  <p>Нові записи й замовлення йдуть у вашу CRM: українські сервіси, Bitrix, HubSpot, Slack, Telegram або універсальний webhook. Вбудована воронка — окремо: <a href="/app/customers">OpenSlot CRM</a> (+50 грн/міс).</p>
+  <h2>{{ _("Інтеграції CRM") }}</h2>
+  <p>{{ _("Нові записи й замовлення йдуть у вашу CRM: українські сервіси, Bitrix, HubSpot, Slack, Telegram або універсальний webhook. Вбудована воронка — окремо:") }} <a href="/app/customers">OpenSlot CRM</a> ({{ _("+50 грн/міс") }}).</p>
 </div>
 <div class="card">
   {% if not can_crm %}
-    <div class="alert error">CRM-інтеграція доступна з тарифу Pro. На trial вона вже увімкнена.</div>
+    <div class="alert error">{{ _("CRM-інтеграція доступна з тарифу Pro. У пробному періоді вона вже увімкнена.") }}</div>
   {% endif %}
   <form method="post" action="/app/crm">
     <label class="check">
       <input type="checkbox" name="crm_enabled" {% if business.crm_enabled %}checked{% endif %} {% if not can_crm %}disabled{% endif %} />
-      Надсилати події в CRM
+      {{ _("Надсилати події в CRM") }}
     </label>
-    <label for="crm_provider">Система</label>
+    <label for="crm_provider">{{ _("Система") }}</label>
     <select id="crm_provider" name="crm_provider">
       {% for group_name, items in crm_groups %}
-        <optgroup label="{{ group_name }}">
+        <optgroup label="{{ _(group_name) }}">
           {% for p in items %}
-            <option value="{{ p.id }}" {% if business.crm_provider == p.id %}selected{% endif %}>{{ p.name }}</option>
+            <option value="{{ p.id }}" {% if business.crm_provider == p.id %}selected{% endif %}>{{ _(p.name) }}</option>
           {% endfor %}
         </optgroup>
       {% endfor %}
     </select>
     {% if crm_hint %}
-      <p class="form-hint">{{ crm_hint.hint }}</p>
+      <p class="form-hint">{{ _(crm_hint.hint) }}</p>
     {% endif %}
-    <label for="crm_webhook_url">{% if crm_hint %}{{ crm_hint.url_label }}{% else %}URL webhook / endpoint{% endif %}</label>
+    <label for="crm_webhook_url">{% if crm_hint %}{{ _(crm_hint.url_label) }}{% else %}{{ _('URL webhook / endpoint') }}{% endif %}</label>
     <input id="crm_webhook_url" name="crm_webhook_url" value="{{ business.crm_webhook_url }}" placeholder="https://…" />
-    <label for="crm_api_key">{% if crm_hint %}{{ crm_hint.key_label }}{% else %}API-ключ / токен (опційно){% endif %}</label>
-    <input id="crm_api_key" name="crm_api_key" type="password" placeholder="{% if business.crm_api_key %}залишити поточний{% else %}секрет{% endif %}" />
-    <p class="form-hint">Для більшості систем OpenSlot формує нативний payload (ліда / контакт / повідомлення). Універсальний webhook, Zapier, Make і n8n отримують JSON {event, business, payload}.</p>
+    <label for="crm_api_key">{% if crm_hint %}{{ _(crm_hint.key_label) }}{% else %}{{ _('API-ключ / токен (опційно)') }}{% endif %}</label>
+    <input id="crm_api_key" name="crm_api_key" type="password" placeholder="{% if business.crm_api_key %}{{ _('залишити поточний') }}{% else %}{{ _('секрет') }}{% endif %}" />
+    <p class="form-hint">{{ _("Для більшості систем OpenSlot формує нативний payload (ліда / контакт / повідомлення).") }} {{ _("Універсальний webhook, Zapier, Make і n8n отримують JSON") }} {event, business, payload}.</p>
     <div class="form-actions btn-row">
-      <button type="submit" {% if not can_crm %}disabled{% endif %}>Зберегти</button>
-      <a class="btn secondary" href="/app/customers">Відкрити клієнтів</a>
+      <button type="submit" {% if not can_crm %}disabled{% endif %}>{{ _("Зберегти") }}</button>
+      <a class="btn secondary" href="/app/customers">{{ _("Відкрити клієнтів") }}</a>
     </div>
   </form>
 </div>
 <div class="card">
-  <h3>Що саме відправляється</h3>
+  <h3>{{ _("Що саме відправляється") }}</h3>
   <ul class="feature-list">
-    <li><span class="dot"></span><span>appointment.created — новий запис: імʼя, телефон, послуга, час</span></li>
-    <li><span class="dot"></span><span>order.created — замовлення з каталогу: позиції, сума, стіл / доставка</span></li>
-    <li><span class="dot"></span><span>Bitrix24 → crm.lead.add · HubSpot → contact properties · Slack / Telegram → текст</span></li>
+    <li><span class="dot"></span><span>appointment.created — {{ _("новий запис: імʼя, телефон, послуга, час") }}</span></li>
+    <li><span class="dot"></span><span>order.created — {{ _("замовлення з каталогу: позиції, сума, стіл / доставка") }}</span></li>
+    <li><span class="dot"></span><span>Bitrix24 → crm.lead.add · HubSpot → contact properties · Slack / Telegram → {{ _("текст") }}</span></li>
   </ul>
 </div>
 {% endblock %}

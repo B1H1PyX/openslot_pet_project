@@ -1,40 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Результат оплати — {{ app_name|default('OpenSlot') }}{% endblock %}
+{% block title %}{{ _("Результат оплати") }} — {{ app_name|default('OpenSlot') }}{% endblock %}
 {% block head %}<meta name="robots" content="noindex" />{% endblock %}
 {% block content %}
 <div class="card pay-result">
   {% if payment.status.value == 'confirmed' %}
-    <span class="badge active">Оплачено</span>
+    <span class="badge active">{{ _("Оплачено") }}</span>
     {% if is_topup %}
-    <h2>Баланс поповнено на {{ payment.amount_uah }} грн</h2>
+    <h2>{{ _("Баланс поповнено на {amount} грн", amount=payment.amount_uah) }}</h2>
     {% else %}
-    <h2>Дякуємо! {{ order_title }} — активовано</h2>
+    <h2>{{ _("Дякуємо! {title} — активовано", title=order_title) }}</h2>
     {% endif %}
-    <p>{{ payment.amount_uah }} грн · картка {{ payment.card_brand|upper }} •••• {{ payment.card_last4 }}</p>
+    <p>{{ payment.amount_uah }} {{ _("грн") }} · {{ _("картка") }} {{ payment.card_brand|upper }} •••• {{ payment.card_last4 }}</p>
     {% if not is_topup and subscription and subscription.current_period_end %}
-    <p class="muted">Доступ оплачено до {{ subscription.current_period_end.strftime('%d.%m.%Y') }}.</p>
+    <p class="muted">{{ _("Доступ оплачено до {date}.", date=subscription.current_period_end.strftime('%d.%m.%Y')) }}</p>
     {% endif %}
-    <div class="btn-row"><a class="btn" href="/app">До кабінету</a><a class="btn secondary" href="/app/billing">Підписка</a></div>
+    <div class="btn-row"><a class="btn" href="/app">{{ _("До кабінету") }}</a><a class="btn secondary" href="/app/billing">{{ _("Підписка") }}</a></div>
   {% elif payment.status.value == 'rejected' %}
-    <span class="badge expired">Відхилено</span>
-    <h2>Платіж не пройшов</h2>
+    <span class="badge expired">{{ _("Відхилено") }}</span>
+    <h2>{{ _("Платіж не пройшов") }}</h2>
     <p>{{ payment.note }}</p>
     <form method="post" action="/pay/{{ payment.order_id }}/retry" class="btn-row">
-      <button type="submit">Спробувати ще раз</button>
-      <a class="btn secondary" href="/app/billing">Підписка</a>
+      <button type="submit">{{ _("Спробувати ще раз") }}</button>
+      <a class="btn secondary" href="/app/billing">{{ _("Підписка") }}</a>
     </form>
   {% elif expired %}
-    <span class="badge expired">Час минув</span>
-    <h2>Замовлення прострочене</h2>
-    <p>Почніть оплату ще раз — сума буде перерахована за актуальним тарифом.</p>
+    <span class="badge expired">{{ _("Час минув") }}</span>
+    <h2>{{ _("Замовлення прострочене") }}</h2>
+    <p>{{ _("Почніть оплату ще раз — сума буде перерахована за актуальним тарифом.") }}</p>
     <form method="post" action="/pay/{{ payment.order_id }}/retry" class="btn-row">
-      <button type="submit">Нове замовлення</button>
-      <a class="btn secondary" href="/app/billing">Підписка</a>
+      <button type="submit">{{ _("Нове замовлення") }}</button>
+      <a class="btn secondary" href="/app/billing">{{ _("Підписка") }}</a>
     </form>
   {% else %}
-    <span class="badge pending">Очікує</span>
-    <h2>Оплата ще не завершена</h2>
-    <div class="btn-row"><a class="btn" href="/pay/{{ payment.order_id }}">Продовжити оплату</a></div>
+    <span class="badge pending">{{ _("Очікує") }}</span>
+    <h2>{{ _("Оплата ще не завершена") }}</h2>
+    <div class="btn-row"><a class="btn" href="/pay/{{ payment.order_id }}">{{ _("Продовжити оплату") }}</a></div>
   {% endif %}
 </div>
 {% endblock %}

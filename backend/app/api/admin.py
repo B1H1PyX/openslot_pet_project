@@ -9,6 +9,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.config import get_settings
 from app.core.deps import DbSession, is_admin, require_admin
+from app.core.i18n import tr
 from app.core.security import as_utc, utcnow
 from app.core.templates_ctx import (
     STATUS_LABELS_UK,
@@ -50,7 +51,7 @@ def _html(request: Request, name: str, ctx: dict):
 
 def _admin_ctx(request: Request, user: User, **extra):
     # Display-safe copy of the name so templates never leak mojibake even if DB lags.
-    display_name = repair_utf8_mojibake(user.full_name) or "Адміністратор"
+    display_name = repair_utf8_mojibake(user.full_name) or tr("Адміністратор")
     return {
         "user": user,
         "admin_display_name": display_name,
@@ -299,7 +300,7 @@ async def payments_confirm(
         pending = await db.get(PaymentRecord, payment_id)
         if pending is not None and (pending.provider or "manual") != "manual":
             # Card orders are settled only by the signed gateway callback.
-            raise ValueError("Карткові платежі підтверджує лише платіжний шлюз")
+            raise ValueError(tr("Карткові платежі підтверджує лише платіжний шлюз"))
         await confirm_payment(db, payment_id, admin_user_id=user.id)
         await record_admin_action(
             db,
@@ -309,7 +310,7 @@ async def payments_confirm(
             entity_id=payment_id,
         )
         await db.commit()
-        set_flash(request, f"Платіж #{payment_id} підтверджено")
+        set_flash(request, tr("Платіж #{id} підтверджено", id=payment_id))
     except ValueError as e:
         await db.rollback()
         set_flash_error(request, str(e))
@@ -336,7 +337,7 @@ async def payments_reject(
             detail={"reason": reason},
         )
         await db.commit()
-        set_flash(request, f"Платіж #{payment_id} відхилено")
+        set_flash(request, tr("Платіж #{id} відхилено", id=payment_id))
     except ValueError as e:
         await db.rollback()
         set_flash_error(request, str(e))
@@ -520,7 +521,7 @@ async def toggle_user(
     if not target:
         raise HTTPException(status_code=404, detail="Користувача не знайдено")
     if target.id == user.id:
-        set_flash_error(request, "Не можна вимкнути власний акаунт")
+        set_flash_error(request, tr("Не можна вимкнути власний акаунт"))
         return _user_detail_redirect(user_id)
     target.is_active = not target.is_active
     await record_admin_action(
@@ -534,7 +535,7 @@ async def toggle_user(
     await db.commit()
     set_flash(
         request,
-        "Користувача активовано" if target.is_active else "Користувача деактивовано",
+        tr("Користувача активовано") if target.is_active else "Користувача деактивовано",
     )
     return _user_detail_redirect(user_id)
 
@@ -553,7 +554,7 @@ async def toggle_platform_admin(
     if not target:
         raise HTTPException(status_code=404, detail="Користувача не знайдено")
     if target.id == user.id and not want:
-        set_flash_error(request, "Не можна зняти власний доступ адміністратора")
+        set_flash_error(request, tr("Не можна зняти власний доступ адміністратора"))
         return _user_detail_redirect(user_id)
     target.is_platform_admin = want
     await record_admin_action(
@@ -567,9 +568,9 @@ async def toggle_platform_admin(
     await db.commit()
     set_flash(
         request,
-        "Права платформного адміна надано"
+        tr("Права платформного адміна надано")
         if want
-        else "Права платформного адміна знято (ADMIN_EMAILS лишається окремо)",
+        else tr("Права платформного адміна знято (ADMIN_EMAILS лишається окремо)"),
     )
     return _user_detail_redirect(user_id)
 
@@ -596,7 +597,7 @@ async def grant_membership(
     try:
         role = MemberRole(role_raw)
     except ValueError:
-        set_flash_error(request, "Невідома роль")
+        set_flash_error(request, tr("Невідома роль"))
         return _user_detail_redirect(user_id)
 
     existing = (
@@ -612,12 +613,12 @@ async def grant_membership(
         existing.role = role
         action = "membership.set_role"
         detail = {"role": role.value, "previous": old, "business_id": business_id}
-        set_flash(request, f"Роль оновлено → {role.value}")
+        set_flash(request, tr("Роль оновлено → {role}", role=role.value))
     else:
         db.add(BusinessMember(business_id=business_id, user_id=user_id, role=role))
         action = "membership.grant"
         detail = {"role": role.value, "business_id": business_id}
-        set_flash(request, f"Учасника додано як {role.value}")
+        set_flash(request, tr("Учасника додано як {role}", role=role.value))
     await record_admin_action(
         db,
         admin_user_id=user.id,
@@ -657,7 +658,7 @@ async def revoke_membership(
             )
         ).scalar_one()
         if int(owners or 0) <= 1:
-            set_flash_error(request, "Не можна прибрати єдиного власника бізнесу")
+            set_flash_error(request, tr("Не можна прибрати єдиного власника бізнесу"))
             return _user_detail_redirect(user_id)
     biz_id = member.business_id
     role = member.role.value
@@ -671,7 +672,7 @@ async def revoke_membership(
         detail={"user_id": user_id, "business_id": biz_id, "role": role},
     )
     await db.commit()
-    set_flash(request, "Участь у бізнесі скасовано")
+    set_flash(request, tr("Участь у бізнесі скасовано"))
     return _user_detail_redirect(user_id)
 
 
@@ -804,7 +805,7 @@ async def save_tariffs(
     patch["catalog"] = {"prices": prices, "units": units, "disabled": disabled}
     await save_platform(db, patch)
     await db.commit()
-    set_flash(request, "Тарифи й доплати збережено — нові ціни одразу на /pricing")
+    set_flash(request, tr("Тарифи й доплати збережено — нові ціни одразу на /pricing"))
     return RedirectResponse("/admin/tariffs", status_code=302)
 
 
@@ -859,7 +860,7 @@ async def save_acquiring(
     }
     await save_platform(db, patch)
     await db.commit()
-    set_flash(request, "Еквайринг збережено")
+    set_flash(request, tr("Еквайринг збережено"))
     return RedirectResponse("/admin/acquiring", status_code=302)
 
 
@@ -900,7 +901,7 @@ async def save_admin_settings(
         },
     )
     await db.commit()
-    set_flash(request, "Налаштування платформи збережено")
+    set_flash(request, tr("Налаштування платформи збережено"))
     return RedirectResponse("/admin/settings", status_code=302)
 
 
@@ -941,7 +942,7 @@ async def support_mark_read(
     if row:
         row.is_read = True
         await db.commit()
-        set_flash(request, "Повідомлення позначено прочитаним")
+        set_flash(request, tr("Повідомлення позначено прочитаним"))
     return RedirectResponse("/admin/support", status_code=302)
 
 
@@ -1059,7 +1060,7 @@ async def save_business_admin(
         },
     )
     await db.commit()
-    set_flash(request, "Бізнес оновлено")
+    set_flash(request, tr("Бізнес оновлено"))
     return RedirectResponse(f"/admin/businesses/{business_id}", status_code=302)
 
 
@@ -1081,7 +1082,7 @@ async def disconnect_business_bot(
 
     bot = business.bot
     if not bot:
-        set_flash(request, "У цього бізнесу немає бота")
+        set_flash(request, tr("У цього бізнесу немає бота"))
         return RedirectResponse(f"/admin/businesses/{business_id}", status_code=302)
 
     old_token = (bot.token or "").strip()
@@ -1103,5 +1104,5 @@ async def disconnect_business_bot(
         detail={"token_masked": masked, "bot_id": bot.id},
     )
     await db.commit()
-    set_flash(request, "Бота відключено: токен і вебхук очищено")
+    set_flash(request, tr("Бота відключено: токен і вебхук очищено"))
     return RedirectResponse(f"/admin/businesses/{business_id}", status_code=302)

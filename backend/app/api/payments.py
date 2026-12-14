@@ -16,6 +16,7 @@ from app.api.cabinet_ctx import base_ctx
 from app.core.access import forbid_unless
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import TranslatedLabels, tr
 from app.core.ratelimit import RateLimiter
 from app.core.templates_ctx import set_flash_error
 from app.db.models import Business, MemberRole, PaymentRecord, PaymentStatus, User
@@ -41,7 +42,7 @@ router = APIRouter(tags=["payments"])
 # Card-testing protection: a handful of tries per order is plenty for a human.
 card_attempt_limiter = RateLimiter(max_attempts=5, window_seconds=600)
 
-KIND_TITLES = {"topup": "Поповнення балансу", "assembly": "Збірка аддонів"}
+KIND_TITLES = TranslatedLabels({"topup": "Поповнення балансу", "assembly": "Збірка аддонів"})
 
 
 def order_title(payment: PaymentRecord) -> str:
@@ -49,7 +50,7 @@ def order_title(payment: PaymentRecord) -> str:
         return KIND_TITLES["topup"]
     if payment.addon_qty is not None:
         return KIND_TITLES["assembly"]
-    return f"Тариф {get_plan(payment.plan_code).name}"
+    return tr("Тариф {plan}", plan=get_plan(payment.plan_code).name)
 
 
 def _int_or_zero(raw: object) -> int:
@@ -120,7 +121,7 @@ async def api_checkout_start(
     """JSON twin of ``/app/billing/checkout`` for the React cabinet."""
     if forbid_unless(request, MemberRole.owner):
         return JSONResponse(
-            {"ok": False, "error": "Лише власник оплачує підписку", "code": "forbidden"},
+            {"ok": False, "error": tr("Лише власник оплачує підписку"), "code": "forbidden"},
             status_code=403,
         )
     try:
@@ -208,7 +209,7 @@ async def checkout_submit(
             user,
             business,
             payment,
-            error="Забагато спроб. Спробуйте пізніше.",
+            error=tr("Забагато спроб. Спробуйте пізніше."),
             status_code=429,
         )
     try:

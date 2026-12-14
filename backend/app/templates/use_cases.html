@@ -1,6 +1,6 @@
 {% extends "marketing_base.html" %}
-{% block title %}Сценарії для бізнесу — {{ app_name }}{% endblock %}
-{% block meta_description %}Сценарій {{ app_name }} для майстрів і сервісу: онлайн-запис, бот у Telegram, нагадування й QR.{% endblock %}
+{% block title %}{{ _("Сценарії для бізнесу — {app_name}", app_name=app_name) }}{% endblock %}
+{% block meta_description %}{{ _("Сценарій {app_name} для майстрів і сервісу: онлайн-запис, бот у Telegram, нагадування й QR.", app_name=app_name) }}{% endblock %}
 {% block head %}
 <style>
   .use-cases-page { max-width: 1180px; }
@@ -85,11 +85,10 @@
 {% endblock %}
 {% block content %}
 <section class="mkt-section use-cases-page use-cases-hero">
-  <span class="vertical-tag">Запис</span>
-  <h1>Сценарій для майстрів</h1>
+  <span class="vertical-tag">{{ _("Запис") }}</span>
+  <h1>{{ _("Сценарій для майстрів") }}</h1>
   <p class="use-cases-lead">
-    {{ app_name }} зараз — онлайн-запис для майстрів і сервісу.
-    Кавʼярні, ресторани й магазини не в публічному хабі — лише майстри й сервіс.
+    {{ _("{app_name} зараз — онлайн-запис для майстрів і сервісу. Кавʼярні, ресторани й магазини не в публічному хабі — лише майстри й сервіс.", app_name=app_name) }}
   </p>
 </section>
 
@@ -103,31 +102,29 @@
         <p>{{ card.hub_blurb }}</p>
       </div>
       <div class="use-case-card-footer">
-        Детальніше
+        {{ _("Детальніше") }}
       </div>
     </a>
     {% endfor %}
   </div>
 
   <p class="use-cases-note">
-    Працюєте з послугами й розкладом? Це наш сценарій.
-    Інше — <a href="/contacts">напишіть нам</a>, підкажемо, коли зʼявиться.
+    {{ _("Працюєте з послугами й розкладом? Це наш сценарій. Інше —") }} <a href="/contacts">{{ _("напишіть нам") }}</a>{{ _(", підкажемо, коли зʼявиться.") }}
   </p>
 
   <div class="mkt-cta" style="padding:8px 0 0">
     <div class="mkt-cta-inner">
-      <h2>Перевірте {{ app_name }} на своєму бізнесі</h2>
+      <h2>{{ _("Перевірте {app_name} на своєму бізнесі", app_name=app_name) }}</h2>
       <p>
-        Запустіть пробний сценарій, відкрийте публічне посилання й поділіться ним
-        з кількома клієнтами.
+        {{ _("Запустіть пробний сценарій, відкрийте публічне посилання й поділіться ним з кількома клієнтами.") }}
       </p>
       <div class="btn-row">
         {% if user %}
-          <a class="btn" href="/app">Перейти в кабінет</a>
+          <a class="btn" href="/app">{{ _("Перейти в кабінет") }}</a>
         {% else %}
-          <a class="btn" href="/auth/register">Спробувати безкоштовно</a>
+          <a class="btn" href="/auth/register">{{ _("Спробувати безкоштовно") }}</a>
         {% endif %}
-        <a class="btn secondary" href="/pricing">Подивитися тарифи</a>
+        <a class="btn secondary" href="/pricing">{{ _("Подивитися тарифи") }}</a>
       </div>
     </div>
   </div>

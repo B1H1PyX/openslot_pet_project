@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.core.deps import DbSession, get_current_user
+from app.core.i18n import tr
 from app.core.ratelimit import public_form_limiter
 from app.core.templates_ctx import brand_ctx, pop_flash, set_flash, set_flash_error
 from app.db.models import Business, Product, User
@@ -63,8 +64,8 @@ async def miniapp_home(
             "error.html",
             {
                 "status_code": 404,
-                "title": "Mini App не знайдено",
-                "message": "Посилання недійсне або бізнес вимкнено.",
+                "title": tr("Mini App не знайдено"),
+                "message": tr("Посилання недійсне або бізнес вимкнено."),
                 "user": user,
                 **brand_ctx(),
                 **pop_flash(request),
@@ -79,7 +80,7 @@ async def miniapp_home(
     layout = get_layout(getattr(business, "layout_id", None))
     grouped: dict[str, list] = {}
     for product in products:
-        grouped.setdefault(product.category or "Меню", []).append(product)
+        grouped.setdefault(product.category or tr("Меню"), []).append(product)
     return _t(request).TemplateResponse(
         request,
         "miniapp.html",
@@ -124,10 +125,10 @@ async def miniapp_add_cart(
         return RedirectResponse(f"/m/{slug}", status_code=302)
     product = await db.get(Product, product_id)
     if not product or product.business_id != business.id or not product.is_active:
-        set_flash_error(request, "Товар недоступний")
+        set_flash_error(request, tr("Товар недоступний"))
         return RedirectResponse(f"/m/{slug}", status_code=302)
     add_to_cart(request, business.id, product.id, max(1, qty))
-    set_flash(request, f"Додано: {product.name}")
+    set_flash(request, tr("Додано: {name}", name=product.name))
     suffix = f"?table={table}" if table else ""
     return RedirectResponse(f"/m/{slug}{suffix}", status_code=302)
 
@@ -145,13 +146,13 @@ async def miniapp_checkout(
 ):
     client_ip = request.client.host if request.client else "unknown"
     if not public_form_limiter.hit(f"miniapp:{client_ip}"):
-        set_flash_error(request, "Забагато замовлень. Спробуйте за кілька хвилин.")
+        set_flash_error(request, tr("Забагато замовлень. Спробуйте за кілька хвилин."))
         return RedirectResponse(f"/m/{slug}", status_code=302)
     business = await _load_business(db, slug)
     if not business:
         return RedirectResponse(f"/m/{slug}", status_code=302)
     if not _miniapp_allowed(business):
-        set_flash_error(request, "Mini App доступний після підключення каналу в підписці.")
+        set_flash_error(request, tr("Mini App доступний після підключення каналу в підписці."))
         return RedirectResponse(f"/m/{slug}", status_code=302)
 
     cart = get_cart(request, business.id)
@@ -181,5 +182,7 @@ async def miniapp_checkout(
         return RedirectResponse(f"/m/{slug}", status_code=302)
 
     save_cart(request, business.id, {})
-    set_flash(request, f"Замовлення №{order.id} прийнято · {order.total} грн")
+    set_flash(
+        request, tr("Замовлення №{id} прийнято · {total} грн", id=order.id, total=order.total)
+    )
     return RedirectResponse(f"/m/{slug}", status_code=302)

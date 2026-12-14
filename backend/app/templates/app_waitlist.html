@@ -1,31 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Лист очікування — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Лист очікування") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="app-home-eyebrow">Не втрачені клієнти</p>
-    <h2>Лист очікування</h2>
-    <p>Коли вільних слотів немає, клієнт залишає контакт і чекає вільного вікна. Звільнилось місце — телефонуєте першому в списку.</p>
+    <p class="app-home-eyebrow">{{ _("Не втрачені клієнти") }}</p>
+    <h2>{{ _("Лист очікування") }}</h2>
+    <p>{{ _("Коли вільних слотів немає, клієнт залишає контакт і чекає вільного вікна. Звільнилось місце — телефонуєте першому в списку.") }}</p>
   </div>
 </div>
 
 {% if not can_waitlist %}
-<div class="alert error">Лист очікування доступний з тарифу Pro. <a href="/app/billing?plan=pro">Оновити тариф</a></div>
+<div class="alert error">{{ _("Лист очікування доступний з тарифу Pro.") }} <a href="/app/billing?plan=pro">{{ _("Оновити тариф") }}</a></div>
 {% endif %}
 
 <div class="card">
-  <h3>Заявки</h3>
+  <h3>{{ _("Заявки") }}</h3>
   {% if entries %}
   <div class="table-wrap">
     <table class="table">
       <thead>
         <tr>
-          <th>Клієнт</th>
-          <th>Телефон</th>
-          <th>Послуга</th>
-          <th>Бажана дата</th>
-          <th>Коментар</th>
-          <th>Статус</th>
+          <th>{{ _("Клієнт") }}</th>
+          <th>{{ _("Телефон") }}</th>
+          <th>{{ _("Послуга") }}</th>
+          <th>{{ _("Бажана дата") }}</th>
+          <th>{{ _("Коментар") }}</th>
+          <th>{{ _("Статус") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -38,12 +38,12 @@
           <td>{{ e.note or '—' }}</td>
           <td>
             <form method="post" action="/app/waitlist/{{ e.id }}/status" class="inline-status-form">
-              <select name="status" aria-label="Статус заявки">
+              <select name="status" aria-label="{{ _('Статус заявки') }}">
                 {% for value, label in waitlist_statuses %}
-                <option value="{{ value }}" {% if e.status.value == value %}selected{% endif %}>{{ label }}</option>
+                <option value="{{ value }}" {% if e.status.value == value %}selected{% endif %}>{{ _(label) }}</option>
                 {% endfor %}
               </select>
-              <button class="btn secondary sm" type="submit">Оновити</button>
+              <button class="btn secondary sm" type="submit">{{ _("Оновити") }}</button>
             </form>
           </td>
         </tr>
@@ -52,7 +52,7 @@
     </table>
   </div>
   {% else %}
-  <div class="empty"><strong>Заявок немає</strong>Форма зʼявляється клієнту автоматично, коли на обраний день немає вільних слотів.</div>
+  <div class="empty"><strong>{{ _("Заявок немає") }}</strong>{{ _("Форма зʼявляється клієнту автоматично, коли на обраний день немає вільних слотів.") }}</div>
   {% endif %}
 </div>
 {% endblock %}

@@ -11,6 +11,7 @@ from app.api.cabinet_ctx import base_ctx
 from app.core.access import forbid_unless
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import MemberRole, User
 from app.services.billing import sync_subscription_status
@@ -36,9 +37,9 @@ async def _read_config_payload(request: Request) -> dict:
         try:
             body = await request.json()
         except Exception as exc:  # noqa: BLE001
-            raise BuilderValidationError("Некоректний JSON") from exc
+            raise BuilderValidationError(tr("Некоректний JSON")) from exc
         if not isinstance(body, dict):
-            raise BuilderValidationError("Очікується JSON-об'єкт")
+            raise BuilderValidationError(tr("Очікується JSON-об'єкт"))
         # Ignore client-sent price entirely.
         body.pop("price_uah", None)
         body.pop("price", None)
@@ -64,9 +65,9 @@ async def _read_config_payload(request: Request) -> dict:
         try:
             data = json.loads(str(raw))
         except json.JSONDecodeError as exc:
-            raise BuilderValidationError("Некоректний JSON у полі config") from exc
+            raise BuilderValidationError(tr("Некоректний JSON у полі config")) from exc
         if not isinstance(data, dict):
-            raise BuilderValidationError("config має бути об'єктом")
+            raise BuilderValidationError(tr("config має бути об'єктом"))
         data.pop("price_uah", None)
         return data
 
@@ -179,8 +180,8 @@ async def builder_save(
     wants_json = "application/json" in (request.headers.get("content-type") or "").lower()
     if not sub:
         if wants_json:
-            return JSONResponse({"ok": False, "error": "Немає підписки"}, status_code=400)
-        set_flash_error(request, "Немає підписки")
+            return JSONResponse({"ok": False, "error": tr("Немає підписки")}, status_code=400)
+        set_flash_error(request, tr("Немає підписки"))
         return RedirectResponse("/app/billing/builder", status_code=302)
     try:
         payload = await _read_config_payload(request)
@@ -216,12 +217,15 @@ async def builder_save(
     if result["applied"]:
         set_flash(
             request,
-            f"Збірку збережено · {result['price_uah']} грн/міс",
+            tr("Збірку збережено · {price} грн/міс", price=result["price_uah"]),
         )
     else:
         set_flash(
             request,
-            f"Зміни застосуються з наступного періоду · {result['price_uah']} грн/міс",
+            tr(
+                "Зміни застосуються з наступного періоду · {price} грн/міс",
+                price=result["price_uah"],
+            ),
         )
     return RedirectResponse("/app/billing/builder", status_code=302)
 

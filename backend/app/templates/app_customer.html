@@ -2,58 +2,58 @@
 {% block title %}{{ customer.name }} — CRM{% endblock %}
 {% block content %}
 <div class="page-head">
-  <p class="app-home-eyebrow"><a href="/app/customers">← Воронка</a></p>
+  <p class="app-home-eyebrow"><a href="/app/customers">{{ _("← Воронка") }}</a></p>
   <h2>{{ customer.name }}</h2>
-  <p>Картка клієнта: контакт, історія й задачі.</p>
+  <p>{{ _("Картка клієнта: контакт, історія й задачі.") }}</p>
 </div>
 
 <div class="grid-2">
   <div class="card">
-    <h3>Контакт</h3>
+    <h3>{{ _("Контакт") }}</h3>
     <p><strong>{{ customer.phone }}</strong></p>
     {% if customer.email %}<p>{{ customer.email }}</p>{% endif %}
-    <p class="muted">Джерело: {{ customer.source or '—' }}</p>
+    <p class="muted">{{ _("Джерело: {source}", source=customer.source or '—') }}</p>
 
     <div class="crm-reminder-status" style="margin-top:12px">
       {% if customer.telegram_id %}
-      <p class="muted" data-reminder-status="connected">Нагадування в Telegram: <strong>підключено</strong></p>
+      <p class="muted" data-reminder-status="connected">{{ _("Нагадування в Telegram:") }} <strong>{{ _("підключено") }}</strong></p>
       {% else %}
-      <p class="muted" data-reminder-status="missing">Нагадування в Telegram: <strong>не підключено</strong> — клієнт записався з сайту без бота. Попросіть відкрити бота закладу або надішліть посилання зі сторінки успіху запису.</p>
+      <p class="muted" data-reminder-status="missing">{{ _("Нагадування в Telegram:") }} <strong>{{ _("не підключено") }}</strong> — {{ _("клієнт записався з сайту без бота. Попросіть відкрити бота закладу або надішліть посилання зі сторінки успіху запису.") }}</p>
       {% endif %}
     </div>
     <div class="btn-row">
-      <a class="btn" href="tel:{{ customer.phone }}">Написати / зателефонувати</a>
+      <a class="btn" href="tel:{{ customer.phone }}">{{ _("Написати / зателефонувати") }}</a>
       {% if customer.telegram_id %}
       <a class="btn secondary" href="https://t.me/{{ customer.telegram_id }}" target="_blank" rel="noopener">Telegram</a>
       {% endif %}
     </div>
     <form method="post" action="/app/customers/{{ customer.id }}/stage">
-      <label for="stage">Етап</label>
+      <label for="stage">{{ _("Етап") }}</label>
       <select id="stage" name="stage">
         {% for code, label in crm_stages %}
-        <option value="{{ code }}" {% if customer.stage == code %}selected{% endif %}>{{ label }}</option>
+        <option value="{{ code }}" {% if customer.stage == code %}selected{% endif %}>{{ _(label) }}</option>
         {% endfor %}
       </select>
-      <div class="form-actions"><button type="submit">Зберегти етап</button></div>
+      <div class="form-actions"><button type="submit">{{ _("Зберегти етап") }}</button></div>
     </form>
     <form method="post" action="/app/customers/{{ customer.id }}/notes" class="crm-note-form">
       <label>Email</label>
       <input name="email" value="{{ customer.email }}" />
-      <label>Теги</label>
+      <label>{{ _("Теги") }}</label>
       <input name="tags" value="{{ customer.tags }}" />
-      <label>Нотатки</label>
+      <label>{{ _("Нотатки") }}</label>
       <textarea name="notes" rows="3">{{ customer.notes }}</textarea>
-      <button class="btn sm" type="submit">Зберегти картку</button>
+      <button class="btn sm" type="submit">{{ _("Зберегти картку") }}</button>
     </form>
   </div>
   <div class="card">
-    <h3>Задачі</h3>
+    <h3>{{ _("Задачі") }}</h3>
     <form method="post" action="/app/customers/{{ customer.id }}/tasks">
-      <label for="title">Нова задача</label>
-      <input id="title" name="title" required placeholder="Передзвонити" />
-      <label for="due_at">Термін</label>
+      <label for="title">{{ _("Нова задача") }}</label>
+      <input id="title" name="title" required placeholder="{{ _('Передзвонити') }}" />
+      <label for="due_at">{{ _("Термін") }}</label>
       <input id="due_at" name="due_at" type="date" />
-      <div class="form-actions"><button type="submit">Додати</button></div>
+      <div class="form-actions"><button type="submit">{{ _("Додати") }}</button></div>
     </form>
     {% if tasks %}
     <ul class="crm-tasks">
@@ -62,7 +62,7 @@
         <span>{{ t.title }}{% if t.due_at %} · {{ t.due_at }}{% endif %}</span>
         {% if not t.is_done %}
         <form method="post" action="/app/customers/{{ customer.id }}/tasks/{{ t.id }}/done">
-          <button class="btn sm" type="submit">Готово</button>
+          <button class="btn sm" type="submit">{{ _("Готово") }}</button>
         </form>
         {% endif %}
       </li>
@@ -74,11 +74,11 @@
 
 <div class="grid-2">
   <div class="card">
-    <h3>Записи</h3>
+    <h3>{{ _("Записи") }}</h3>
     {% if appointments %}
     <div class="table-wrap">
       <table class="table">
-        <tr><th>Коли</th><th>Послуга</th><th>Статус</th></tr>
+        <tr><th>{{ _("Коли") }}</th><th>{{ _("Послуга") }}</th><th>{{ _("Статус") }}</th></tr>
         {% for a in appointments %}
         <tr>
           <td>{{ (a.starts_at|local(business.timezone)).strftime('%d.%m %H:%M') }}</td>
@@ -89,26 +89,26 @@
       </table>
     </div>
     {% else %}
-    <p class="muted">Ще немає записів.</p>
+    <p class="muted">{{ _("Ще немає записів.") }}</p>
     {% endif %}
   </div>
   <div class="card">
-    <h3>Замовлення</h3>
+    <h3>{{ _("Замовлення") }}</h3>
     {% if customer_orders %}
     <div class="table-wrap">
       <table class="table">
-        <tr><th>№</th><th>Сума</th><th>Статус</th></tr>
+        <tr><th>№</th><th>{{ _("Сума") }}</th><th>{{ _("Статус") }}</th></tr>
         {% for o in customer_orders %}
         <tr>
           <td>#{{ o.id }}</td>
-          <td>{{ o.total }} грн</td>
+          <td>{{ o.total }} {{ _("грн") }}</td>
           <td>{{ o.status.value }}</td>
         </tr>
         {% endfor %}
       </table>
     </div>
     {% else %}
-    <p class="muted">Ще немає замовлень.</p>
+    <p class="muted">{{ _("Ще немає замовлень.") }}</p>
     {% endif %}
   </div>
 </div>

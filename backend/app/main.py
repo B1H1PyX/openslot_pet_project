@@ -44,6 +44,10 @@ from app.core.textutil import repair_utf8_mojibake  # noqa: E402
 
 templates.env.filters["utf8"] = repair_utf8_mojibake
 
+from app.core.i18n import LanguageMiddleware, install_jinja, tr  # noqa: E402
+
+install_jinja(templates.env)
+
 
 def to_local(value: datetime | None, tz_name: str = "Europe/Kyiv") -> datetime | None:
     """Render stored datetimes in the business time zone.
@@ -288,6 +292,7 @@ def create_app() -> FastAPI:
 
     app.add_middleware(SpaCsrfMiddleware)
     app.add_middleware(SpaCutoverMiddleware)
+    app.add_middleware(LanguageMiddleware)
     app.add_middleware(
         SessionMiddleware,
         secret_key=settings.secret_key,
@@ -371,16 +376,16 @@ def create_app() -> FastAPI:
             return _error_page(
                 request,
                 404,
-                "Сторінку не знайдено",
-                "Такої сторінки немає. Перевірте адресу або поверніться на головну.",
+                tr("Сторінку не знайдено"),
+                tr("Такої сторінки немає. Перевірте адресу або поверніться на головну."),
             )
 
         if wants_html and exc.status_code == 403:
             return _error_page(
                 request,
                 403,
-                "Доступ заборонено",
-                "У вас немає прав для перегляду цієї сторінки.",
+                tr("Доступ заборонено"),
+                tr("У вас немає прав для перегляду цієї сторінки."),
             )
 
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)

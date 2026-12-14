@@ -1,5 +1,5 @@
 {% extends "admin_base.html" %}
-{% block title %}{{ biz.name }} — Адмін — {{ app_name }}{% endblock %}
+{% block title %}{{ biz.name }} — {{ _('Адмін') }} — {{ app_name }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <h2>{{ biz.name }}</h2>
@@ -12,83 +12,83 @@
 
 <div class="admin-stats-grid admin-stats-grid-sm">
   <div class="admin-stat accent-teal">
-    <div class="stat-label">Товари</div>
+    <div class="stat-label">{{ _("Товари") }}</div>
     <div class="stat-value">{{ products_count }}</div>
-    <div class="stat-sub">у каталозі</div>
+    <div class="stat-sub">{{ _("у каталозі") }}</div>
   </div>
   <div class="admin-stat accent-blue">
-    <div class="stat-label">Записи</div>
+    <div class="stat-label">{{ _("Записи") }}</div>
     <div class="stat-value">{{ appointments_count }}</div>
-    <div class="stat-sub">усіх статусів</div>
+    <div class="stat-sub">{{ _("усіх статусів") }}</div>
   </div>
   <div class="admin-stat {% if biz.is_active %}accent-teal{% else %}accent-red{% endif %}">
-    <div class="stat-label">Публічна сторінка</div>
-    <div class="stat-value">{% if biz.is_active %}Увімк.{% else %}Вимк.{% endif %}</div>
+    <div class="stat-label">{{ _("Публічна сторінка") }}</div>
+    <div class="stat-value">{% if biz.is_active %}{{ _("Увімк.") }}{% else %}{{ _("Вимк.") }}{% endif %}</div>
     <div class="stat-sub">/b/{{ biz.slug }}</div>
   </div>
   <div class="admin-stat {% if bot_view and bot_view.is_active %}accent-teal{% else %}accent-amber{% endif %}">
-    <div class="stat-label">Бот</div>
+    <div class="stat-label">{{ _("Бот") }}</div>
     <div class="stat-value">
       {% if bot_view and bot_view.has_token %}
-        {% if bot_view.is_active %}Активний{% else %}Неактивний{% endif %}
+        {% if bot_view.is_active %}{{ _("Активний") }}{% else %}{{ _("Неактивний") }}{% endif %}
       {% else %}
-        Немає
+        {{ _("Немає") }}
       {% endif %}
     </div>
     <div class="stat-sub">
-      {% if bot_view and bot_view.username %}@{{ bot_view.username }}{% else %}токен не підключено{% endif %}
+      {% if bot_view and bot_view.username %}@{{ bot_view.username }}{% else %}{{ _("токен не підключено") }}{% endif %}
     </div>
   </div>
 </div>
 
 <form method="post" action="/admin/businesses/{{ biz.id }}" class="card">
-  <h3>Підписка й доступ</h3>
+  <h3>{{ _("Підписка й доступ") }}</h3>
   <label class="check">
     <input type="checkbox" name="is_active" {% if biz.is_active %}checked{% endif %} />
-    Бізнес активний (публічна сторінка відкрита)
+    {{ _("Бізнес активний (публічна сторінка відкрита)") }}
   </label>
   {% if biz.subscription %}
-  <label>Тариф</label>
+  <label>{{ _("Тариф") }}</label>
   <select name="plan_code">
     {% for code in plan_codes %}
       <option value="{{ code }}" {% if biz.subscription.plan_code == code %}selected{% endif %}>{{ status_labels.get(code, code) }}</option>
     {% endfor %}
   </select>
-  <label>Статус підписки</label>
+  <label>{{ _("Статус підписки") }}</label>
   <select name="status">
     {% for st in statuses %}
       <option value="{{ st }}" {% if biz.subscription.status.value == st %}selected{% endif %}>{{ status_labels.get(st, st) }}</option>
     {% endfor %}
   </select>
-  <label>Канал Telegram</label>
+  <label>{{ _("Канал Telegram") }}</label>
   <select name="bot_channel">
     {% for ch in channels %}
       <option value="{{ ch }}" {% if biz.subscription.bot_channel == ch %}selected{% endif %}>{{ channel_labels.get(ch, ch) }}</option>
     {% endfor %}
   </select>
   {% else %}
-  <p class="muted">Підписку ще не створено для цього бізнесу.</p>
+  <p class="muted">{{ _("Підписку ще не створено для цього бізнесу.") }}</p>
   {% endif %}
 
-  <h3 style="margin-top:1.25rem">Прості перемикачі</h3>
-  <p class="muted">Повноцінної системи feature flags ще немає — нижче лише наявні поля бізнесу.</p>
+  <h3 style="margin-top:1.25rem">{{ _("Прості перемикачі") }}</h3>
+  <p class="muted">{{ _("Повноцінної системи feature flags ще немає — нижче лише наявні поля бізнесу.") }}</p>
   <label class="check">
     <input type="checkbox" name="crm_enabled" {% if biz.crm_enabled %}checked{% endif %} />
-    CRM увімкнено
+    {{ _("CRM увімкнено") }}
   </label>
   <label class="check">
     <input type="checkbox" name="require_channel_sub" {% if biz.require_channel_sub %}checked{% endif %} />
-    Перевірка підписки на канал (channel gate)
+    {{ _("Перевірка підписки на канал (channel gate)") }}
   </label>
 
   <div class="form-actions btn-row">
-    <button type="submit">Зберегти</button>
-    <a class="btn secondary" href="/admin/businesses">Назад</a>
+    <button type="submit">{{ _("Зберегти") }}</button>
+    <a class="btn secondary" href="/admin/businesses">{{ _("Назад") }}</a>
   </div>
 </form>
 
 <div class="card">
-  <h3>Telegram-бот</h3>
+  <h3>{{ _("Telegram-бот") }}</h3>
   {% if bot_view %}
   <div class="table-wrap">
     <table class="table">
@@ -96,8 +96,8 @@
         <tr>
           <th>ID</th>
           <th>Username</th>
-          <th>Токен (замасковано)</th>
-          <th>Статус</th>
+          <th>{{ _("Токен (замасковано)") }}</th>
+          <th>{{ _("Статус") }}</th>
           <th>Webhook</th>
         </tr>
       </thead>
@@ -108,18 +108,18 @@
           <td><code>{{ bot_view.token_masked or '—' }}</code></td>
           <td>
             {% if bot_view.is_active %}
-              <span class="badge active">Активний</span>
+              <span class="badge active">{{ _("Активний") }}</span>
             {% else %}
-              <span class="badge off">Вимкнений</span>
+              <span class="badge off">{{ _("Вимкнений") }}</span>
             {% endif %}
           </td>
           <td>
             {% if bot_view.webhook_mode %}
               <span class="badge active">webhook</span>
             {% else %}
-              <span class="badge off">polling / ні</span>
+              <span class="badge off">{{ _("polling / ні") }}</span>
             {% endif %}
-            {% if bot_view.has_webhook_secret %} · secret є{% else %} · secret немає{% endif %}
+            {% if bot_view.has_webhook_secret %} {{ _("· secret є") }}{% else %} {{ _("· secret немає") }}{% endif %}
           </td>
         </tr>
       </tbody>
@@ -127,21 +127,21 @@
   </div>
   {% if bot_view.has_token %}
   <form method="post" action="/admin/businesses/{{ biz.id }}/disconnect-bot" class="btn-row" style="margin-top:14px"
-        onsubmit="return confirm('Відключити бота? Токен і вебхук буде очищено.');">
-    <button type="submit" class="btn danger">Примусово відключити бота</button>
+        onsubmit="return confirm({{ _('Відключити бота? Токен і вебхук буде очищено.')|tojson|forceescape }});">
+    <button type="submit" class="btn danger">{{ _("Примусово відключити бота") }}</button>
   </form>
-  <p class="muted" style="margin-top:8px">Очищає токен, username, webhook_secret і знімає webhook у Telegram. Власник зможе вставити новий токен у кабінеті.</p>
+  <p class="muted" style="margin-top:8px">{{ _("Очищає токен, username, webhook_secret і знімає webhook у Telegram. Власник зможе вставити новий токен у кабінеті.") }}</p>
   {% else %}
-  <p class="muted">Токен відсутній — бот уже відключений.</p>
+  <p class="muted">{{ _("Токен відсутній — бот уже відключений.") }}</p>
   {% endif %}
   {% else %}
-  <div class="empty"><strong>Бота немає</strong>Власник ще не створив запис бота в кабінеті.</div>
+  <div class="empty"><strong>{{ _("Бота немає") }}</strong>{{ _("Власник ще не створив запис бота в кабінеті.") }}</div>
   {% endif %}
 </div>
 
 {% if member_emails %}
 <div class="card">
-  <h3>Учасники</h3>
+  <h3>{{ _("Учасники") }}</h3>
   <ul class="admin-mini-list">
     {% for m in member_emails %}
     <li>

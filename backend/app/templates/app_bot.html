@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Telegram бот — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Telegram бот") }} — {{ business.name }}{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="/static/css/app-bot.css" />
 {% endblock %}
@@ -9,58 +9,58 @@
 <div class="page-head app-bot-head">
   <div>
     <p class="app-home-eyebrow">Telegram</p>
-    <h2>Підключення бота</h2>
-    <p>Отримайте токен у BotFather і вставте його нижче. Після збереження OpenSlot сам обслуговує бота (локально — через опитування в API, на продакшені — через вебхук).</p>
+    <h2>{{ _("Підключення бота") }}</h2>
+    <p>{{ _("Отримайте токен у BotFather і вставте його нижче. Після збереження OpenSlot сам обслуговує бота (локально — через опитування в API, на продакшені — через вебхук).") }}</p>
   </div>
   <div class="app-bot-head-actions">
-    <a class="btn secondary" href="/app/bot-builder">Конструктор бота</a>
-    <a class="btn secondary" href="/app/templates">Шаблони ніш</a>
+    <a class="btn secondary" href="/app/bot-builder">{{ _("Конструктор бота") }}</a>
+    <a class="btn secondary" href="/app/templates">{{ _("Шаблони ніш") }}</a>
   </div>
 </div>
 
 <div class="grid-3 app-bot-summary">
   <div class="card app-bot-summary-card">
-    <span class="app-bot-summary-label">Статус бота</span>
+    <span class="app-bot-summary-label">{{ _("Статус бота") }}</span>
     <strong>
       {% if bot_connected %}
-        <span class="badge active">Підключено</span>
+        <span class="badge active">{{ _("Підключено") }}</span>
       {% else %}
-        <span class="badge off">Не підключено</span>
+        <span class="badge off">{{ _("Не підключено") }}</span>
       {% endif %}
     </strong>
     <span>
       {% if bot_connected %}
-        OpenSlot обслуговує бота{% if bot.webhook_mode %} через вебхук{% else %} через опитування{% endif %}.
+        {{ _("OpenSlot обслуговує бота") }}{% if bot.webhook_mode %} {{ _("через вебхук") }}{% else %} {{ _("через опитування") }}{% endif %}.
       {% else %}
-        Вставте токен BotFather і натисніть «Зберегти».
+        {{ _("Вставте токен BotFather і натисніть «Зберегти».") }}
       {% endif %}
     </span>
   </div>
   <div class="card app-bot-summary-card">
-    <span class="app-bot-summary-label">Власник</span>
+    <span class="app-bot-summary-label">{{ _("Власник") }}</span>
     <strong>
       {% if owner_linked %}
-        <span class="badge active">Привʼязаний</span>
+        <span class="badge active">{{ _("Привʼязаний") }}</span>
       {% else %}
-        <span class="badge off">Не вказано</span>
+        <span class="badge off">{{ _("Не вказано") }}</span>
       {% endif %}
     </strong>
     <span>
       {% if owner_linked %}
-        ID {{ business.owner_telegram_id }} — сповіщення про записи активні.
+        {{ _("ID {id} — сповіщення про записи активні.", id=business.owner_telegram_id) }}
       {% else %}
-        Відкрийте особисте посилання «Привʼязати мій Telegram» або вкажіть ID нижче.
+        {{ _("Відкрийте особисте посилання «Привʼязати мій Telegram» або вкажіть ID нижче.") }}
       {% endif %}
     </span>
   </div>
   <div class="card app-bot-summary-card">
-    <span class="app-bot-summary-label">Для клієнтів</span>
+    <span class="app-bot-summary-label">{{ _("Для клієнтів") }}</span>
     <strong>{% if bot and bot.username %}@{{ bot.username }}{% else %}—{% endif %}</strong>
     <span>
       {% if bot and bot.username %}
-        Клієнти пишуть <code>/start</code> або переходять за deep-link.
+        {{ _("Клієнти пишуть") }} <code>/start</code> {{ _("або переходять за deep-link.") }}
       {% else %}
-        Username зʼявиться після збереження токена.
+        {{ _("Username зʼявиться після збереження токена.") }}
       {% endif %}
     </span>
   </div>
@@ -70,16 +70,16 @@
 <div class="card app-bot-link-card">
   <div class="app-home-section-head">
     <div>
-      <h3>Посилання на бота</h3>
-      <p class="muted">Додайте в Instagram, на сайт або надішліть клієнту в чаті.</p>
+      <h3>{{ _("Посилання на бота") }}</h3>
+      <p class="muted">{{ _("Додайте в Instagram, на сайт або надішліть клієнту в чаті.") }}</p>
     </div>
   </div>
   <div class="copy-row app-bot-copy-row">
-    <input id="bot-link" type="text" readonly value="https://t.me/{{ bot.username }}" aria-label="Посилання на Telegram-бота" />
-    <button type="button" class="btn secondary" data-copy="#bot-link">Копіювати</button>
-    <a class="btn secondary" href="https://t.me/{{ bot.username }}" target="_blank" rel="noopener">Відкрити</a>
+    <input id="bot-link" type="text" readonly value="https://t.me/{{ bot.username }}" aria-label="{{ _("Посилання на Telegram-бота") }}" />
+    <button type="button" class="btn secondary" data-copy="#bot-link">{{ _("Копіювати") }}</button>
+    <a class="btn secondary" href="https://t.me/{{ bot.username }}" target="_blank" rel="noopener">{{ _("Відкрити") }}</a>
   </div>
-  <p class="form-hint">Deep-link для вашого бізнесу: <code>/start {{ business.slug }}</code>. Звичайний <code>/start</code> теж працює.</p>
+  <p class="form-hint">{{ _("Deep-link для вашого бізнесу:") }} <code>/start {{ business.slug }}</code>. {{ _("Звичайний") }} <code>/start</code> {{ _("теж працює.") }}</p>
 </div>
 {% endif %}
 
@@ -87,117 +87,117 @@
   <div class="card app-bot-guide-card">
     <div class="app-home-section-head">
       <div>
-        <h3>Як отримати токен</h3>
-        <p class="muted">Покрокова інструкція через офіційного @BotFather.</p>
+        <h3>{{ _("Як отримати токен") }}</h3>
+        <p class="muted">{{ _("Покрокова інструкція через офіційного @BotFather.") }}</p>
       </div>
     </div>
     <ol class="app-bot-steps">
       <li>
         <span class="app-bot-step-num">1</span>
         <div>
-          <strong>Відкрийте @BotFather</strong>
-          <span>У Telegram знайдіть офіційного бота BotFather.</span>
+          <strong>{{ _("Відкрийте @BotFather") }}</strong>
+          <span>{{ _("У Telegram знайдіть офіційного бота BotFather.") }}</span>
         </div>
       </li>
       <li>
         <span class="app-bot-step-num">2</span>
         <div>
-          <strong>Створіть або оберіть бота</strong>
-          <span>Команда <code>/newbot</code> або <code>/mybots</code>, якщо бот уже є.</span>
+          <strong>{{ _("Створіть або оберіть бота") }}</strong>
+          <span>{{ _("Новий бот:") }} <code>/newbot</code>; {{ _("наявний бот:") }} <code>/mybots</code>.</span>
         </div>
       </li>
       <li>
         <span class="app-bot-step-num">3</span>
         <div>
-          <strong>Задайте імʼя та username</strong>
-          <span>Username має закінчуватись на <strong>bot</strong> (наприклад, <code>my_shop_bot</code>).</span>
+          <strong>{{ _("Задайте імʼя та username") }}</strong>
+          <span>{{ _("Username має закінчуватись на") }} <strong>bot</strong> ({{ _("наприклад,") }} <code>my_shop_bot</code>).</span>
         </div>
       </li>
       <li>
         <span class="app-bot-step-num">4</span>
         <div>
-          <strong>Скопіюйте токен</strong>
-          <span>Формат: <code>123456:ABC-DEF...</code> — вставте у форму справа.</span>
+          <strong>{{ _("Скопіюйте токен") }}</strong>
+          <span>{{ _("Формат:") }} <code>123456:ABC-DEF...</code> {{ _("— вставте у форму справа.") }}</span>
         </div>
       </li>
       <li>
         <span class="app-bot-step-num">5</span>
         <div>
-          <strong>Збережіть і перевірте</strong>
-          <span>OpenSlot перевірить токен (getMe) і одразу почне обслуговувати бота.</span>
+          <strong>{{ _("Збережіть і перевірте") }}</strong>
+          <span>{{ _("OpenSlot перевірить токен (getMe) і одразу почне обслуговувати бота.") }}</span>
         </div>
       </li>
       <li>
         <span class="app-bot-step-num">6</span>
         <div>
-          <strong>Привʼяжіть власника</strong>
-          <span>Відкрийте особисте посилання «Привʼязати мій Telegram», щоб отримувати сповіщення про записи.</span>
+          <strong>{{ _("Привʼяжіть власника") }}</strong>
+          <span>{{ _("Відкрийте особисте посилання «Привʼязати мій Telegram», щоб отримувати сповіщення про записи.") }}</span>
         </div>
       </li>
     </ol>
     <div class="app-bot-tip">
-      <strong>Порада</strong>
-      <p>Після підключення налаштуйте тексти й кнопки в <a href="/app/bot-builder">конструкторі бота</a> або застосуйте готовий <a href="/app/templates">шаблон ніші</a>.</p>
+      <strong>{{ _("Порада") }}</strong>
+      <p>{{ _("Після підключення налаштуйте тексти й кнопки в") }} <a href="/app/bot-builder">{{ _("конструкторі бота") }}</a> {{ _("або застосуйте готовий") }} <a href="/app/templates">{{ _("шаблон ніші") }}</a>.</p>
     </div>
   </div>
 
   <div class="card app-bot-form-card">
     <div class="app-home-section-head">
       <div>
-        <h3>Налаштування</h3>
-        <p class="muted">Токен, власник і опційна перевірка підписки на канал.</p>
+        <h3>{{ _("Налаштування") }}</h3>
+        <p class="muted">{{ _("Токен, власник і опційна перевірка підписки на канал.") }}</p>
       </div>
     </div>
 
     <form method="post" action="/app/bot" class="app-bot-form">
       <fieldset class="app-bot-fieldset">
-        <legend>Підключення</legend>
+        <legend>{{ _("Підключення") }}</legend>
         <label for="token">Bot token</label>
-        <input id="token" name="token" type="password" value="" placeholder="{% if has_bot_token %}•••••••• (залишити поточний){% else %}123456:ABC...{% endif %}" autocomplete="new-password" spellcheck="false" />
+        <input id="token" name="token" type="password" value="" placeholder="{% if has_bot_token %}•••••••• {{ _("(залишити поточний)") }}{% else %}123456:ABC...{% endif %}" autocomplete="new-password" spellcheck="false" />
         {% if has_bot_token %}
-        <p class="form-hint">Збережено: <code>{{ token_masked }}</code>. Залиште поле порожнім, щоб не змінювати. Новий токен — лише якщо ротуєте.</p>
+        <p class="form-hint">{{ _("Збережено:") }} <code>{{ token_masked }}</code>. {{ _("Залиште поле порожнім, щоб не змінювати. Новий токен — лише якщо ротуєте.") }}</p>
         {% else %}
-        <p class="form-hint">Токен зберігається на сервері й не показується у вихідному коді сторінки. Після збереження OpenSlot перевіряє його через Telegram.</p>
+        <p class="form-hint">{{ _("Токен зберігається на сервері й не показується у вихідному коді сторінки. Після збереження OpenSlot перевіряє його через Telegram.") }}</p>
         {% endif %}
 
-        <label for="username">Username (без @)</label>
+        <label for="username">{{ _("Username (без @)") }}</label>
         <input id="username" name="username" value="{{ bot.username if bot else '' }}" placeholder="my_shop_bot" autocomplete="off" />
       </fieldset>
 
       <fieldset class="app-bot-fieldset">
-        <legend>Сповіщення власника</legend>
-        <label for="owner_telegram_id">Owner Telegram ID (опційно)</label>
-        <input id="owner_telegram_id" name="owner_telegram_id" value="{{ business.owner_telegram_id or '' }}" placeholder="Напр. 123456789" inputmode="numeric" />
-        <p class="form-hint">Або відкрийте особисте посилання «Привʼязати мій Telegram» — ID підставиться автоматично.</p>
+        <legend>{{ _("Сповіщення власника") }}</legend>
+        <label for="owner_telegram_id">{{ _("Owner Telegram ID (опційно)") }}</label>
+        <input id="owner_telegram_id" name="owner_telegram_id" value="{{ business.owner_telegram_id or '' }}" placeholder="{{ _("Напр. 123456789") }}" inputmode="numeric" />
+        <p class="form-hint">{{ _("Або відкрийте особисте посилання «Привʼязати мій Telegram» — ID підставиться автоматично.") }}</p>
         {% if owner_linked %}
         <div class="app-bot-owner-chip">
-          <span class="badge active">Власник привʼязаний</span>
+          <span class="badge active">{{ _("Власник привʼязаний") }}</span>
           <span class="muted">{{ business.owner_telegram_id }}</span>
         </div>
         {% endif %}
       </fieldset>
 
       <fieldset class="app-bot-fieldset">
-        <legend>Підписка на канал</legend>
+        <legend>{{ _("Підписка на канал") }}</legend>
         {% if can_channel_gate %}
         <p class="form-hint app-bot-fieldset-lead">
-          Перед записом бот перевіряє, чи клієнт підписаний на ваш канал (<code>getChatMember</code>).
+          {{ _("Перед записом бот перевіряє, чи клієнт підписаний на ваш канал") }} (<code>getChatMember</code>).
         </p>
         <label class="app-bot-checkbox">
           <input type="checkbox" name="require_channel_sub" {% if business.require_channel_sub %}checked{% endif %} />
-          <span>Вимагати підписку на канал перед записом</span>
+          <span>{{ _("Вимагати підписку на канал перед записом") }}</span>
         </label>
-        <label for="required_channel_id">Канал (@username або числовий ID)</label>
+        <label for="required_channel_id">{{ _("Канал (@username або числовий ID)") }}</label>
         <input id="required_channel_id" name="required_channel_id" value="{{ business.required_channel_id or '' }}" placeholder="@my_channel" />
-        <label for="required_channel_link">Посилання для клієнта (опційно)</label>
+        <label for="required_channel_link">{{ _("Посилання для клієнта (опційно)") }}</label>
         <input id="required_channel_link" name="required_channel_link" value="{{ business.required_channel_link or '' }}" placeholder="https://t.me/my_channel" />
         <div class="app-bot-tip app-bot-tip-warn">
-          <strong>Важливо</strong>
-          <p>Додайте бота в канал як <strong>адміністратора</strong>, інакше перевірка не спрацює. У разі помилки бот повідомить клієнта і не блокує «наглухо».</p>
+          <strong>{{ _("Важливо") }}</strong>
+          <p>{{ _("Додайте бота в канал як") }} <strong>{{ _("адміністратора") }}</strong>, {{ _("інакше перевірка не спрацює. У разі помилки бот повідомить клієнта і не блокує «наглухо».") }}</p>
         </div>
         {% else %}
         <p class="form-hint">
-          Перевірка каналу доступна з тарифу
+          {{ _("Перевірка каналу доступна з тарифу") }}
           <a href="/app/billing?plan=pro">Pro</a>.
         </p>
         <input type="hidden" name="required_channel_id" value="{{ business.required_channel_id or '' }}" />
@@ -206,8 +206,8 @@
       </fieldset>
 
       <div class="form-actions app-bot-actions">
-        <button type="submit">Зберегти</button>
-        <span class="form-hint">Зміни застосовуються одразу після збереження.</span>
+        <button type="submit">{{ _("Зберегти") }}</button>
+        <span class="form-hint">{{ _("Зміни застосовуються одразу після збереження.") }}</span>
       </div>
     </form>
   </div>

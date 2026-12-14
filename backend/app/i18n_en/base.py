@@ -1,0 +1,50 @@
+"""English text: shared layout (base.html, _lang_switch.html). Keys are the Ukrainian source strings."""
+
+from __future__ import annotations
+
+EN: dict[str, str] = {
+    "Клієнти бачать вільні слоти й записуються самі": "Customers see free slots and book themselves",
+    "Меню": "Menu",
+    "Проєкт": "Project",
+    "Баланс: {amount} грн": "Balance: {amount} UAH",
+    "Адмін-панель": "Admin panel",
+    "Налаштування профілю": "Profile settings",
+    "Тема сайту": "Site theme",
+    "Перемкнути тему сайту": "Toggle site theme",
+    "Кабінет": "Dashboard",
+    "Головна": "Home",
+    "Увійти": "Sign in",
+    "Почати": "Get started",
+    "Вийти": "Log out",
+    # Shared terms that several page groups use; one wording everywhere.
+    "Пробний період": "Trial",
+    "Написати в підтримку": "Contact support",
+    "У кошик": "Add to basket",
+    "скоро": "coming soon",
+    "Магазин і кафе / ресторан —": "Shop and café / restaurant:",
+    "Залишок": "Stock",
+    "До кабінету": "Back to dashboard",
+    "Замовлення": "Orders",
+    "Команда": "Team",
+    "Очікує": "Pending",
+    "Знайти": "Search",
+    "Замовлення №": "Order",
+    "Новий бот:": "New bot:",
+    "наявний бот:": "existing bot:",
+    # Labels that Python passes to templates (order statuses, business types, catalogue nouns).
+    "Нове": "New",
+    "Готується": "Preparing",
+    "Готове": "Ready",
+    "Виконано": "Completed",
+    "Салон / послуги — онлайн-запис": "Salon / services — online booking",
+    "Інтернет-магазин — каталог і замовлення": "Online shop — catalogue and orders",
+    "Кафе / ресторан — столик і меню": "Café / restaurant — tables and menu",
+    "меню": "menu",
+    "товари": "products",
+    "послуги": "services",
+    # Error pages (main.py).
+    "Сторінку не знайдено": "Page not found",
+    "Такої сторінки немає. Перевірте адресу або поверніться на головну.": "This page does not exist. Check the address or go back to the home page.",
+    "Доступ заборонено": "Access denied",
+    "У вас немає прав для перегляду цієї сторінки.": "You do not have permission to view this page.",
+}

@@ -1,4 +1,13 @@
 document.addEventListener("click", (e) => {
+  // UA/EN switch: the cookie drives server pages, localStorage the React cabinet.
+  const langBtn = e.target.closest("[data-set-lang]");
+  if (langBtn) {
+    const lang = langBtn.getAttribute("data-set-lang") === "en" ? "en" : "uk";
+    document.cookie = "openslot_lang=" + lang + "; path=/; max-age=31536000; samesite=lax";
+    try { localStorage.setItem("openslot-lang", lang); } catch (_) {}
+    window.location.reload();
+    return;
+  }
   // Mobile cabinet menu: the sidebar collapses to a header bar under 900px.
   const menuToggle = e.target.closest("[data-app-menu-toggle]");
   if (menuToggle) {
