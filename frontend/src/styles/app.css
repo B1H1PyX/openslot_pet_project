@@ -1,0 +1,227 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Outfit:wght@600;700&display=swap');
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid transparent;
+  background: var(--accent, #0f6b5c);
+  color: var(--accent-ink, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.secondary, .btn.ghost {
+  background: var(--card, #fffdf8);
+  color: var(--ink, #1c1917);
+  border-color: var(--line-strong, #c9bfb0);
+}
+.btn.ghost { border-color: transparent; background: transparent; }
+.card {
+  background: var(--card, #fffdf8);
+  border: 1px solid var(--line, #ddd5c8);
+  border-radius: var(--radius, 12px);
+  padding: 1.25rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft, rgba(15,107,92,.11));
+  color: var(--accent-deep, #08443a);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+.field label { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft, #44403c); }
+.field input,
+.field select {
+  min-height: 44px; padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line-strong, #c9bfb0);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--card, #fff); color: inherit; font: inherit;
+}
+.muted { color: var(--muted, #6f6860); }
+.error {
+  color: var(--danger, #b91c1c);
+  background: var(--danger-bg, #fef2f2);
+  border-radius: var(--radius-sm, 8px);
+  padding: 0.65rem 0.8rem;
+  margin-bottom: 0.9rem;
+}
+
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background:
+    radial-gradient(600px 280px at 15% 10%, var(--blush-soft), transparent 60%),
+    radial-gradient(520px 240px at 90% 0%, var(--accent-soft), transparent 55%),
+    var(--bg);
+}
+
+.auth-card {
+  width: min(420px, 100%);
+}
+
+.auth-card h1 {
+  margin: 0.4rem 0 0.35rem;
+  font-size: 1.65rem;
+}
+
+.app-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.app-side {
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.biz-name {
+  margin: 0;
+  font-weight: 700;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.nav-link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.side-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.app-main {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: none; /* full main pane — no 720px column */
+}
+
+.stack > .card,
+.stack > form.card {
+  width: 100%;
+}
+
+@media (max-width: 800px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+  .app-side {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.card-soft {
+  background: var(--card-soft);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.list-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.list-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.35rem 0 0.5rem;
+  background: transparent;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .card-soft {
+  /* AA dark empty: no cream flare */
+  box-shadow: none;
+}
+
+@media (max-width: 800px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}
