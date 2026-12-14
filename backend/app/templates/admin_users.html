@@ -1,17 +1,17 @@
 {% extends "admin_base.html" %}
-{% block title %}Користувачі — Адмін — {{ app_name }}{% endblock %}
+{% block title %}{{ _('Користувачі') }} — {{ _('Адмін') }} — {{ app_name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <p class="admin-page-eyebrow">Платформа</p>
-  <h2>Користувачі</h2>
-  <p>Усі акаунти: пошук, деталі, активація, права адміна та участь у бізнесах.</p>
+  <p class="admin-page-eyebrow">{{ _("Платформа") }}</p>
+  <h2>{{ _("Користувачі") }}</h2>
+  <p>{{ _("Усі акаунти: пошук, деталі, активація, права адміна та участь у бізнесах.") }}</p>
 </div>
 
 <div class="card">
   <form method="get" class="admin-search-row">
-    <input type="search" name="q" value="{{ search }}" placeholder="email або імʼя…" />
-    <button class="btn secondary sm" type="submit">Шукати</button>
-    {% if search %}<a class="btn secondary sm" href="/admin/users">Скинути</a>{% endif %}
+    <input type="search" name="q" value="{{ search }}" placeholder="{{ _('email або імʼя…') }}" />
+    <button class="btn secondary sm" type="submit">{{ _("Шукати") }}</button>
+    {% if search %}<a class="btn secondary sm" href="/admin/users">{{ _("Скинути") }}</a>{% endif %}
   </form>
 </div>
 
@@ -22,9 +22,9 @@
       <thead>
         <tr>
           <th>Email</th>
-          <th>Імʼя</th>
-          <th>Роль</th>
-          <th>Статус</th>
+          <th>{{ _("Імʼя") }}</th>
+          <th>{{ _("Роль") }}</th>
+          <th>{{ _("Статус") }}</th>
           <th></th>
         </tr>
       </thead>
@@ -37,17 +37,17 @@
             {% if u.is_platform_admin %}
               <span class="badge active">platform admin</span>
             {% else %}
-              <span class="badge off">користувач</span>
+              <span class="badge off">{{ _("користувач") }}</span>
             {% endif %}
           </td>
           <td>
             {% if u.is_active %}
-              <span class="badge active">активний</span>
+              <span class="badge active">{{ _("активний") }}</span>
             {% else %}
-              <span class="badge expired">вимкнено</span>
+              <span class="badge expired">{{ _("вимкнено") }}</span>
             {% endif %}
           </td>
-          <td><a class="btn sm secondary" href="/admin/users/{{ u.id }}">Відкрити</a></td>
+          <td><a class="btn sm secondary" href="/admin/users/{{ u.id }}">{{ _("Відкрити") }}</a></td>
         </tr>
       {% endfor %}
       </tbody>
@@ -55,8 +55,8 @@
   </div>
   {% else %}
   <div class="admin-empty">
-    <strong>Нікого не знайдено</strong>
-    <p>{% if search %}За запитом «{{ search }}» немає користувачів.{% else %}Користувачів ще немає.{% endif %}</p>
+    <strong>{{ _("Нікого не знайдено") }}</strong>
+    <p>{% if search %}{{ _('За запитом «{search}» немає користувачів.', search=search) }}{% else %}{{ _("Користувачів ще немає.") }}{% endif %}</p>
   </div>
   {% endif %}
 </div>

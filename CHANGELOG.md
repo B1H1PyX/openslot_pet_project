@@ -3,6 +3,30 @@
 All notable changes to OpenSlot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-14
+
+### Added
+- English version of every server-rendered page: marketing site, sign-in, the business's public
+  booking and product pages, the Telegram Mini App, checkout, the Jinja dashboard and the platform
+  admin. Ukrainian stays the source text: templates wrap it in `_()`, Python in `tr()`, and the
+  English lives in `backend/app/i18n_en/`.
+- UA/EN switch in the dashboard sidebar, the site header and the admin sidebar. The choice is kept
+  in the `openslot_lang` cookie and shared with the React cabinet; without it the browser language
+  decides.
+- `python -m app.core.i18n_audit` lists untranslated text, and tests fail on Ukrainian text left
+  outside `_()` or on a string with no English.
+
+### Fixed
+- Delete confirmations on the services, products and time-block pages: the dialog text now stays
+  valid inside the HTML attribute.
+
+### Changed
+- README is now English only.
+
+### Known limits
+- Business data (names, services, descriptions) and the ready-made bot message templates stay in the
+  language they were written in; bot texts are content the business sends to its own customers.
+
 ## [1.2.0] - 2026-12-14
 
 ### Added
@@ -137,6 +161,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - First MVP: businesses, services, working hours, free-slot calculation, public booking page,
   owner cabinet, Telegram booking bot and reminder worker on FastAPI with SQLAlchemy 2 async.
 
+[1.3.0]: https://github.com/B1H1PyX/openslot_pet_project/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/B1H1PyX/openslot_pet_project/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/B1H1PyX/openslot_pet_project/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/B1H1PyX/openslot_pet_project/releases/tag/v1.0.0

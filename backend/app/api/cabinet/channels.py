@@ -14,6 +14,7 @@ from app.core.access import forbid_unless
 from app.core.config import get_settings
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import (
     Bot,
@@ -113,15 +114,17 @@ async def save_bot(
         if not has_text_bot(business.subscription):
             set_flash_error(
                 request,
-                "Текстовий Telegram-бот — доплата до тарифу. Оберіть канал у «Підписка».",
+                tr("Текстовий Telegram-бот — доплата до тарифу. Оберіть канал у «Підписка»."),
             )
             return RedirectResponse("/app/bot", status_code=302)
         ok, info = await validate_bot_token(new_token)
         if not ok:
             set_flash_error(
                 request,
-                "Не вдалося перевірити токен через Telegram (getMe). "
-                "Перевірте, що він скопійований правильно з BotFather.",
+                tr(
+                    "Не вдалося перевірити токен через Telegram (getMe). "
+                    "Перевірте, що він скопійований правильно з BotFather."
+                ),
             )
             return RedirectResponse("/app/bot", status_code=302)
         if not bot.username and info:
@@ -136,7 +139,7 @@ async def save_bot(
         try:
             business.owner_telegram_id = int(tid)
         except ValueError:
-            set_flash_error(request, "Owner Telegram ID має бути числом")
+            set_flash_error(request, tr("Owner Telegram ID має бути числом"))
             return RedirectResponse("/app/bot", status_code=302)
 
     ent = entitlements_for(business.subscription)
@@ -146,7 +149,7 @@ async def save_bot(
     if want_gate and not ent.channel_gate:
         set_flash_error(
             request,
-            "Перевірка каналу доступна з тарифу Pro. Інші налаштування збережено.",
+            tr("Перевірка каналу доступна з тарифу Pro. Інші налаштування збережено."),
         )
         business.require_channel_sub = False
     else:
@@ -156,7 +159,7 @@ async def save_bot(
         if want_gate and not channel_id:
             set_flash_error(
                 request,
-                "Вкажіть @username або ID каналу для перевірки підписки.",
+                tr("Вкажіть @username або ID каналу для перевірки підписки."),
             )
             return RedirectResponse("/app/bot", status_code=302)
 
@@ -171,7 +174,7 @@ async def save_bot(
             ok, err = await set_webhook_for_bot(bot.token, bot.id, bot.webhook_secret)
             bot.webhook_mode = ok
             if not ok:
-                webhook_note = " Увага: не вдалося увімкнути вебхук, спробуйте ще раз."
+                webhook_note = " " + tr("Увага: не вдалося увімкнути вебхук, спробуйте ще раз.")
         else:
             bot.webhook_mode = False
             if token_changed:
@@ -179,14 +182,16 @@ async def save_bot(
             from app.services.telegram_admin import should_embed_bot_polling
 
             if should_embed_bot_polling():
-                webhook_note = " Бот підхопиться локальним опитуванням API протягом кількох секунд."
+                webhook_note = " " + tr(
+                    "Бот підхопиться локальним опитуванням API протягом кількох секунд."
+                )
         await db.commit()
     elif token_changed and old_token:
         await delete_webhook_for_bot(old_token)
         bot.webhook_mode = False
         await db.commit()
 
-    set_flash(request, "Налаштування бота збережено." + webhook_note)
+    set_flash(request, tr("Налаштування бота збережено.") + webhook_note)
     return RedirectResponse("/app/bot", status_code=302)
 
 
@@ -230,7 +235,7 @@ async def apply_template(
         return blocked
     template = get_template(template_id)
     if not template:
-        set_flash_error(request, "Шаблон не знайдено")
+        set_flash_error(request, tr("Шаблон не знайдено"))
         return RedirectResponse("/app/templates", status_code=302)
 
     ent = entitlements_for(business.subscription)
@@ -239,8 +244,12 @@ async def apply_template(
         free_name = free_template.name if free_template else FREE_TEMPLATE_ID
         set_flash_error(
             request,
-            f"На тарифі Start доступний лише шаблон «{free_name}» "
-            f"({SIZES['small'].label}). Оновіть до Basic для інших ніш і розмірів.",
+            tr(
+                "На тарифі Start доступний лише шаблон «{name}» ({size}). "
+                "Оновіть до Basic для інших ніш і розмірів.",
+                name=free_name,
+                size=SIZES["small"].label,
+            ),
         )
         return RedirectResponse("/app/templates", status_code=302)
 
@@ -307,9 +316,14 @@ async def apply_template(
     size_label = SIZES[template.size].label
     set_flash(
         request,
-        f"Шаблон «{template.name} · {size_label}» застосовано. "
-        f"Пакет: {pack['label']}. Підтвердіть доплати в «Підписка» перед оплатою. "
-        "Записи клієнтів не змінено.",
+        tr(
+            "Шаблон «{name} · {size}» застосовано. "
+            "Пакет: {pack}. Підтвердіть доплати в «Підписка» перед оплатою. "
+            "Записи клієнтів не змінено.",
+            name=template.name,
+            size=size_label,
+            pack=pack["label"],
+        ),
     )
     return RedirectResponse("/app/templates", status_code=302)
 
@@ -447,7 +461,7 @@ async def save_bot_builder(
     flow_steps = steps_for_mode(business_mode(business))
     if current not in flow_steps:
         current = flow_steps[0]
-    set_flash(request, "Конфігурацію бота збережено")
+    set_flash(request, tr("Конфігурацію бота збережено"))
     channel = "miniapp"
     return RedirectResponse(f"/app/bot-builder?step={current}&channel={channel}", status_code=302)
 
@@ -479,15 +493,15 @@ async def qr_kit_page(
             )
     codes = [
         {
-            "title": "Публічна сторінка",
-            "hint": "Запис, вітрина або меню",
+            "title": tr("Публічна сторінка"),
+            "hint": tr("Запис, вітрина або меню"),
             "url": public_url,
             "svg": booking_qr_svg(public_url, scale=5),
             "download": "/app/qr.svg?kind=page",
         },
         {
             "title": "Mini App",
-            "hint": "Telegram Mini App-вітрина",
+            "hint": tr("Telegram Mini App-вітрина"),
             "url": miniapp_url,
             "svg": booking_qr_svg(miniapp_url, scale=5),
             "download": "/app/qr.svg?kind=miniapp",
@@ -496,7 +510,7 @@ async def qr_kit_page(
     if bot_url:
         codes.append(
             {
-                "title": "Telegram-бот",
+                "title": tr("Telegram-бот"),
                 "hint": f"@{business.bot.username}",
                 "url": bot_url,
                 "svg": booking_qr_svg(bot_url, scale=5),
@@ -590,7 +604,7 @@ async def save_crm(
     ent = entitlements_for(business.subscription)
     want = crm_enabled == "on"
     if want and not ent.crm:
-        set_flash_error(request, "CRM-інтеграція доступна з тарифу Pro.")
+        set_flash_error(request, tr("CRM-інтеграція доступна з тарифу Pro."))
         return RedirectResponse("/app/crm", status_code=302)
     allowed = {p[0] for p in CRM_PROVIDERS}
     business.crm_provider = crm_provider if crm_provider in allowed else "webhook"
@@ -606,5 +620,5 @@ async def save_crm(
         business.crm_api_key = crm_api_key.strip()[:255]
     business.crm_enabled = want
     await db.commit()
-    set_flash(request, "Налаштування CRM збережено")
+    set_flash(request, tr("Налаштування CRM збережено"))
     return RedirectResponse("/app/crm", status_code=302)

@@ -1,104 +1,104 @@
 {% extends "admin_base.html" %}
-{% block title %}Тарифи — Адмін — {{ app_name }}{% endblock %}
+{% block title %}{{ _('Тарифи') }} — {{ _('Адмін') }} — {{ app_name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>Тарифи й доплати</h2>
-  <p>Ціни одразу потрапляють на /pricing і в кабінет власника. Env-файл лишається запасним дефолтом.</p>
+  <h2>{{ _("Тарифи й доплати") }}</h2>
+  <p>{{ _("Ціни одразу потрапляють на /pricing і в кабінет власника. Env-файл лишається запасним дефолтом.") }}</p>
 </div>
 <form method="post" action="/admin/tariffs" class="card">
-  <h3>Ціни підписок, грн / міс</h3>
+  <h3>{{ _("Ціни підписок, грн / міс") }}</h3>
   <div class="grid-4">
     <div><label>Start</label><input name="price_start" type="number" min="0" value="{{ cfg.prices.start }}" /></div>
     <div><label>Basic</label><input name="price_basic" type="number" min="0" value="{{ cfg.prices.basic }}" /></div>
     <div><label>Pro</label><input name="price_pro" type="number" min="0" value="{{ cfg.prices.pro }}" /></div>
     <div><label>Plus</label><input name="price_plus" type="number" min="0" value="{{ cfg.prices.plus }}" /></div>
   </div>
-  <label>Business «від», грн</label>
+  <label>{{ _("Business «від», грн") }}</label>
   <input name="price_business_from" type="number" min="0" value="{{ cfg.prices.business_from }}" />
 
-  <h3>Доплати Telegram, грн / міс</h3>
+  <h3>{{ _("Доплати Telegram, грн / міс") }}</h3>
   <div class="grid-3">
-    <div><label>Текстовий бот</label><input name="addon_text" type="number" min="0" value="{{ cfg.addons.text }}" /></div>
+    <div><label>{{ _("Текстовий бот") }}</label><input name="addon_text" type="number" min="0" value="{{ cfg.addons.text }}" /></div>
     <div><label>Mini App</label><input name="addon_miniapp" type="number" min="0" value="{{ cfg.addons.miniapp }}" /></div>
-    <div><label>Бот + Mini App</label><input name="addon_both" type="number" min="0" value="{{ cfg.addons.both }}" /></div>
+    <div><label>{{ _("Бот + Mini App") }}</label><input name="addon_both" type="number" min="0" value="{{ cfg.addons.both }}" /></div>
   </div>
 
-  <h3>Аддони кабінету, грн / міс</h3>
+  <h3>{{ _("Аддони кабінету, грн / міс") }}</h3>
   <div class="grid-2">
     <div><label>OpenSlot CRM</label><input name="addon_crm" type="number" min="0" value="{{ cfg.addons.crm }}" /></div>
-    <div><label>Email-нагадування</label><input name="addon_email" type="number" min="0" value="{{ cfg.addons.email }}" /></div>
+    <div><label>{{ _("Email-нагадування") }}</label><input name="addon_email" type="number" min="0" value="{{ cfg.addons.email }}" /></div>
   </div>
 
-  <h3>Ліміти</h3>
+  <h3>{{ _("Ліміти") }}</h3>
   <div class="grid-4">
-    <div><label>Start послуг</label><input name="start_max_services" type="number" min="1" value="{{ cfg.limits.start_max_services }}" /></div>
-    <div><label>Basic послуг</label><input name="basic_max_services" type="number" min="1" value="{{ cfg.limits.basic_max_services }}" /></div>
-    <div><label>Pro послуг</label><input name="pro_max_services" type="number" min="1" value="{{ cfg.limits.pro_max_services }}" /></div>
-    <div><label>Plus послуг</label><input name="plus_max_services" type="number" min="1" value="{{ cfg.limits.plus_max_services }}" /></div>
+    <div><label>{{ _("Start послуг") }}</label><input name="start_max_services" type="number" min="1" value="{{ cfg.limits.start_max_services }}" /></div>
+    <div><label>{{ _("Basic послуг") }}</label><input name="basic_max_services" type="number" min="1" value="{{ cfg.limits.basic_max_services }}" /></div>
+    <div><label>{{ _("Pro послуг") }}</label><input name="pro_max_services" type="number" min="1" value="{{ cfg.limits.pro_max_services }}" /></div>
+    <div><label>{{ _("Plus послуг") }}</label><input name="plus_max_services" type="number" min="1" value="{{ cfg.limits.plus_max_services }}" /></div>
   </div>
   <div class="grid-4">
-    <div><label>Start товарів</label><input name="start_max_products" type="number" min="1" value="{{ cfg.limits.start_max_products }}" /></div>
-    <div><label>Basic товарів</label><input name="basic_max_products" type="number" min="1" value="{{ cfg.limits.basic_max_products }}" /></div>
-    <div><label>Pro товарів</label><input name="pro_max_products" type="number" min="1" value="{{ cfg.limits.pro_max_products }}" /></div>
-    <div><label>Plus товарів</label><input name="plus_max_products" type="number" min="1" value="{{ cfg.limits.plus_max_products }}" /></div>
+    <div><label>{{ _("Start товарів") }}</label><input name="start_max_products" type="number" min="1" value="{{ cfg.limits.start_max_products }}" /></div>
+    <div><label>{{ _("Basic товарів") }}</label><input name="basic_max_products" type="number" min="1" value="{{ cfg.limits.basic_max_products }}" /></div>
+    <div><label>{{ _("Pro товарів") }}</label><input name="pro_max_products" type="number" min="1" value="{{ cfg.limits.pro_max_products }}" /></div>
+    <div><label>{{ _("Plus товарів") }}</label><input name="plus_max_products" type="number" min="1" value="{{ cfg.limits.plus_max_products }}" /></div>
   </div>
   <div class="grid-4">
-    <div><label>Start проєктів</label><input name="start_max_projects" type="number" min="1" value="{{ cfg.limits.start_max_projects }}" /></div>
-    <div><label>Basic проєктів</label><input name="basic_max_projects" type="number" min="1" value="{{ cfg.limits.basic_max_projects }}" /></div>
-    <div><label>Pro проєктів</label><input name="pro_max_projects" type="number" min="1" value="{{ cfg.limits.pro_max_projects }}" /></div>
-    <div><label>Plus проєктів</label><input name="plus_max_projects" type="number" min="1" value="{{ cfg.limits.plus_max_projects }}" /></div>
+    <div><label>{{ _("Start проєктів") }}</label><input name="start_max_projects" type="number" min="1" value="{{ cfg.limits.start_max_projects }}" /></div>
+    <div><label>{{ _("Basic проєктів") }}</label><input name="basic_max_projects" type="number" min="1" value="{{ cfg.limits.basic_max_projects }}" /></div>
+    <div><label>{{ _("Pro проєктів") }}</label><input name="pro_max_projects" type="number" min="1" value="{{ cfg.limits.pro_max_projects }}" /></div>
+    <div><label>{{ _("Plus проєктів") }}</label><input name="plus_max_projects" type="number" min="1" value="{{ cfg.limits.plus_max_projects }}" /></div>
   </div>
   <div class="grid-4">
-    <div><label>Start людей</label><input name="start_max_members" type="number" min="1" value="{{ cfg.limits.start_max_members }}" /></div>
-    <div><label>Basic людей</label><input name="basic_max_members" type="number" min="1" value="{{ cfg.limits.basic_max_members }}" /></div>
-    <div><label>Pro людей</label><input name="pro_max_members" type="number" min="1" value="{{ cfg.limits.pro_max_members }}" /></div>
-    <div><label>Plus людей</label><input name="plus_max_members" type="number" min="1" value="{{ cfg.limits.plus_max_members }}" /></div>
+    <div><label>{{ _("Start людей") }}</label><input name="start_max_members" type="number" min="1" value="{{ cfg.limits.start_max_members }}" /></div>
+    <div><label>{{ _("Basic людей") }}</label><input name="basic_max_members" type="number" min="1" value="{{ cfg.limits.basic_max_members }}" /></div>
+    <div><label>{{ _("Pro людей") }}</label><input name="pro_max_members" type="number" min="1" value="{{ cfg.limits.pro_max_members }}" /></div>
+    <div><label>{{ _("Plus людей") }}</label><input name="plus_max_members" type="number" min="1" value="{{ cfg.limits.plus_max_members }}" /></div>
   </div>
   <div class="grid-3">
-    <div><label>Trial, днів</label><input name="trial_days" type="number" min="1" value="{{ cfg.trial_days }}" /></div>
-    <div><label>Trial з рефералом</label><input name="referral_trial_days" type="number" min="1" value="{{ cfg.referral_trial_days }}" /></div>
-    <div><label>Місяців у подарунок (рік)</label><input name="annual_months_free" type="number" min="0" value="{{ cfg.annual_months_free }}" /></div>
+    <div><label>{{ _("Trial, днів") }}</label><input name="trial_days" type="number" min="1" value="{{ cfg.trial_days }}" /></div>
+    <div><label>{{ _("Trial з рефералом") }}</label><input name="referral_trial_days" type="number" min="1" value="{{ cfg.referral_trial_days }}" /></div>
+    <div><label>{{ _("Місяців у подарунок (рік)") }}</label><input name="annual_months_free" type="number" min="0" value="{{ cfg.annual_months_free }}" /></div>
   </div>
 
-  <h3>Баланс і бонуси, грн</h3>
-  <p class="form-hint">Цифри можна змінити будь-коли — нарахування далі йдуть за новими значеннями.</p>
+  <h3>{{ _("Баланс і бонуси, грн") }}</h3>
+  <p class="form-hint">{{ _("Цифри можна змінити будь-коли — нарахування далі йдуть за новими значеннями.") }}</p>
   <div class="grid-3">
-    <div><label>Бонус після реєстрації</label><input name="signup_bonus_uah" type="number" min="0" value="{{ cfg.wallet.signup_bonus_uah }}" /></div>
-    <div><label>Бонус рефереру</label><input name="referral_referrer_bonus_uah" type="number" min="0" value="{{ cfg.wallet.referral_referrer_bonus_uah }}" /></div>
-    <div><label>Бонус новому за кодом</label><input name="referral_referee_bonus_uah" type="number" min="0" value="{{ cfg.wallet.referral_referee_bonus_uah }}" /></div>
+    <div><label>{{ _("Бонус після реєстрації") }}</label><input name="signup_bonus_uah" type="number" min="0" value="{{ cfg.wallet.signup_bonus_uah }}" /></div>
+    <div><label>{{ _("Бонус рефереру") }}</label><input name="referral_referrer_bonus_uah" type="number" min="0" value="{{ cfg.wallet.referral_referrer_bonus_uah }}" /></div>
+    <div><label>{{ _("Бонус новому за кодом") }}</label><input name="referral_referee_bonus_uah" type="number" min="0" value="{{ cfg.wallet.referral_referee_bonus_uah }}" /></div>
   </div>
 
-  <h3>Конструктор підписки</h3>
-  <p class="form-hint">Мін. ціна ядра та кроки лімітів / модулів для /app/billing/builder.</p>
+  <h3>{{ _("Конструктор підписки") }}</h3>
+  <p class="form-hint">{{ _("Мін. ціна ядра та кроки лімітів / модулів для /app/billing/builder.") }}</p>
   <div class="grid-4">
-    <div><label>Мін. ціна ядра, грн</label><input name="builder_min_price" type="number" min="0" value="{{ cfg.builder.min_price if cfg.builder is defined else 199 }}" /></div>
-    <div><label>Крок: співробітники, грн</label><input name="builder_step_staff" type="number" min="0" value="{{ cfg.builder.limit_steps.staff.price if cfg.builder is defined else 50 }}" /></div>
-    <div><label>Крок: каталог, грн</label><input name="builder_step_catalog" type="number" min="0" value="{{ cfg.builder.limit_steps.catalog.price if cfg.builder is defined else 20 }}" /></div>
-    <div><label>Крок: обсяг / міс, грн</label><input name="builder_step_volume" type="number" min="0" value="{{ cfg.builder.limit_steps.volume.price if cfg.builder is defined else 30 }}" /></div>
+    <div><label>{{ _("Мін. ціна ядра, грн") }}</label><input name="builder_min_price" type="number" min="0" value="{{ cfg.builder.min_price if cfg.builder is defined else 199 }}" /></div>
+    <div><label>{{ _("Крок: співробітники, грн") }}</label><input name="builder_step_staff" type="number" min="0" value="{{ cfg.builder.limit_steps.staff.price if cfg.builder is defined else 50 }}" /></div>
+    <div><label>{{ _("Крок: каталог, грн") }}</label><input name="builder_step_catalog" type="number" min="0" value="{{ cfg.builder.limit_steps.catalog.price if cfg.builder is defined else 20 }}" /></div>
+    <div><label>{{ _("Крок: обсяг / міс, грн") }}</label><input name="builder_step_volume" type="number" min="0" value="{{ cfg.builder.limit_steps.volume.price if cfg.builder is defined else 30 }}" /></div>
   </div>
   <div class="grid-4">
     <div><label>Mini App</label><input name="builder_mod_miniapp" type="number" min="0" value="{{ cfg.builder.modules.miniapp if cfg.builder is defined else cfg.addons.miniapp }}" /></div>
-    <div><label>Бот + Mini App</label><input name="builder_mod_both" type="number" min="0" value="{{ cfg.builder.modules.both if cfg.builder is defined else cfg.addons.both }}" /></div>
+    <div><label>{{ _("Бот + Mini App") }}</label><input name="builder_mod_both" type="number" min="0" value="{{ cfg.builder.modules.both if cfg.builder is defined else cfg.addons.both }}" /></div>
     <div><label>CRM</label><input name="builder_mod_crm" type="number" min="0" value="{{ cfg.builder.modules.crm if cfg.builder is defined else cfg.addons.crm }}" /></div>
     <div><label>Email</label><input name="builder_mod_email" type="number" min="0" value="{{ cfg.builder.modules.email if cfg.builder is defined else cfg.addons.email }}" /></div>
   </div>
   <div class="grid-4">
-    <div><label>Нагадування</label><input name="builder_mod_reminders" type="number" min="0" value="{{ cfg.builder.modules.reminders if cfg.builder is defined else 20 }}" /></div>
-    <div><label>Відгуки</label><input name="builder_mod_reviews" type="number" min="0" value="{{ cfg.builder.modules.reviews if cfg.builder is defined else 20 }}" /></div>
-    <div><label>Лист очікування</label><input name="builder_mod_waitlist" type="number" min="0" value="{{ cfg.builder.modules.waitlist if cfg.builder is defined else 20 }}" /></div>
-    <div><label>Без брендингу</label><input name="builder_mod_remove_branding" type="number" min="0" value="{{ cfg.builder.modules.remove_branding if cfg.builder is defined else 40 }}" /></div>
+    <div><label>{{ _("Нагадування") }}</label><input name="builder_mod_reminders" type="number" min="0" value="{{ cfg.builder.modules.reminders if cfg.builder is defined else 20 }}" /></div>
+    <div><label>{{ _("Відгуки") }}</label><input name="builder_mod_reviews" type="number" min="0" value="{{ cfg.builder.modules.reviews if cfg.builder is defined else 20 }}" /></div>
+    <div><label>{{ _("Лист очікування") }}</label><input name="builder_mod_waitlist" type="number" min="0" value="{{ cfg.builder.modules.waitlist if cfg.builder is defined else 20 }}" /></div>
+    <div><label>{{ _("Без брендингу") }}</label><input name="builder_mod_remove_branding" type="number" min="0" value="{{ cfg.builder.modules.remove_branding if cfg.builder is defined else 40 }}" /></div>
   </div>
 
-  <h3>Каталог аддонів</h3>
-  <p class="form-hint">Уся підписка збирається з цих позицій. Безкоштовна база — ліміти Start вище.</p>
+  <h3>{{ _("Каталог аддонів") }}</h3>
+  <p class="form-hint">{{ _("Уся підписка збирається з цих позицій. Безкоштовна база — ліміти Start вище.") }}</p>
   <div class="table-wrap">
     <table class="table">
       <thead>
         <tr>
-          <th>Увімк.</th>
-          <th>Аддон</th>
-          <th>Ціна, грн/міс</th>
-          <th>Крок ліміту</th>
+          <th>{{ _("Увімк.") }}</th>
+          <th>{{ _("Аддон") }}</th>
+          <th>{{ _("Ціна, грн/міс") }}</th>
+          <th>{{ _("Крок ліміту") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -106,8 +106,8 @@
         <tr>
           <td><input type="checkbox" name="sku_enabled_{{ sku.code }}" {% if sku.code not in (cfg.catalog.disabled or []) %}checked{% endif %} /></td>
           <td>
-            <strong>{{ sku.title }}</strong>
-            <div class="form-hint">{{ sku.hint }} · {{ sku.code }}</div>
+            <strong>{{ _(sku.title) }}</strong>
+            <div class="form-hint">{{ _(sku.hint) }} · {{ sku.code }}</div>
           </td>
           <td><input name="sku_price_{{ sku.code }}" type="number" min="0" value="{{ sku.price_uah }}" /></td>
           <td>
@@ -115,7 +115,7 @@
             <input name="sku_unit_{{ sku.code }}" type="number" min="1" value="{{ sku.unit_size }}" />
             {% else %}
             <input type="hidden" name="sku_unit_{{ sku.code }}" value="1" />
-            <span class="muted">прапорець</span>
+            <span class="muted">{{ _("прапорець") }}</span>
             {% endif %}
           </td>
         </tr>
@@ -124,7 +124,7 @@
     </table>
   </div>
   <div class="form-actions btn-row">
-    <button type="submit">Зберегти тарифи</button>
+    <button type="submit">{{ _("Зберегти тарифи") }}</button>
   </div>
 </form>
 {% endblock %}

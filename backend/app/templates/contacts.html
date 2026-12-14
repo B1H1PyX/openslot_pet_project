@@ -1,6 +1,6 @@
 {% extends "marketing_base.html" %}
-{% block title %}Контакти — {{ app_name }}{% endblock %}
-{% block meta_description %}Звʼяжіться з командою {{ app_name }}: email і Telegram. Відповідаємо особисто, зазвичай протягом дня.{% endblock %}
+{% block title %}{{ _("Контакти — {app_name}", app_name=app_name) }}{% endblock %}
+{% block meta_description %}{{ _("Звʼяжіться з командою {app_name}: email і Telegram. Відповідаємо особисто, зазвичай протягом дня.", app_name=app_name) }}{% endblock %}
 {% block head %}
 <style>
   .contact-icon {
@@ -23,11 +23,10 @@
 {% block content %}
 <section class="mkt-section">
   <div class="section-head prose">
-    <span class="badge active">Контакти</span>
-    <h1 style="margin:10px 0 12px;font-size:clamp(2rem,4vw,2.8rem)">Ми на звʼязку</h1>
+    <span class="badge active">{{ _("Контакти") }}</span>
+    <h1 style="margin:10px 0 12px;font-size:clamp(2rem,4vw,2.8rem)">{{ _("Ми на звʼязку") }}</h1>
     <p style="font-size:1.15rem;color:var(--ink)">
-      Питання про підписку, онбординг, вашу нішу чи співпрацю — напишіть нам
-      будь-яким зручним каналом. Відповідає команда, а не бот-відповідач.
+      {{ _("Питання про підписку, онбординг, вашу нішу чи співпрацю — напишіть нам будь-яким зручним каналом. Відповідає команда, а не бот-відповідач.") }}
     </p>
   </div>
 
@@ -35,22 +34,22 @@
     <div class="contact-card">
       <span class="contact-icon" aria-hidden="true">✉️</span>
       <h3>Email</h3>
-      <p>Для питань щодо акаунта, оплати, рахунків і пропозицій про співпрацю.</p>
+      <p>{{ _("Для питань щодо акаунта, оплати, рахунків і пропозицій про співпрацю.") }}</p>
       <a class="big-link" href="mailto:{{ contact_email }}">{{ contact_email }}</a>
-      <span class="contact-meta">Відповідаємо протягом дня</span>
+      <span class="contact-meta">{{ _("Відповідаємо протягом дня") }}</span>
     </div>
     {% if support_telegram_url or contact_telegram %}
     <div class="contact-card">
       <span class="contact-icon" aria-hidden="true">💬</span>
       <h3>Telegram</h3>
-      <p>Найшвидший спосіб отримати відповідь — особливо в робочі години.</p>
+      <p>{{ _("Найшвидший спосіб отримати відповідь — особливо в робочі години.") }}</p>
       <a class="big-link" href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">
-        {{ support_telegram_label|default('Написати в підтримку') }}
+        {{ support_telegram_label|default(_('Написати в підтримку')) }}
       </a>
       {% if support_telegram_username %}
       <div class="mini-sub" style="margin-bottom:8px">@{{ support_telegram_username }}</div>
       {% endif %}
-      <span class="contact-meta">Швидкі відповіді, пн–пт</span>
+      <span class="contact-meta">{{ _("Швидкі відповіді, пн–пт") }}</span>
     </div>
     {% endif %}
   </div>
@@ -58,29 +57,28 @@
 
 <section class="mkt-section" style="padding-top:0">
   <div class="section-head">
-    <h2>Часті запитання</h2>
-    <p>Перш ніж писати нам — можливо, відповідь уже тут.</p>
+    <h2>{{ _("Часті запитання") }}</h2>
+    <p>{{ _("Перш ніж писати нам — можливо, відповідь уже тут.") }}</p>
   </div>
   <div class="grid-2">
     <div class="card">
       <ul class="feature-list">
-        <li><span class="dot"></span><span><strong>Скільки коштує підключення?</strong> Від {{ trial_days }} днів trial вашої збірки в конструкторі, без картки. Далі — від мінімальної ціни на сторінці <a href="/pricing">Ціни</a>.</span></li>
-        <li><span class="dot"></span><span><strong>Чи підійде моя ніша?</strong> Майже напевно так, якщо у вас є послуги, розклад і вільні слоти. Приклади — у розділі <a href="/use-cases">Сценарії</a>.</span></li>
-        <li><span class="dot"></span><span><strong>Як швидко ви відповідаєте?</strong> У робочі дні — зазвичай протягом кількох годин, у Telegram часто швидше.</span></li>
-        <li><span class="dot"></span><span><strong>Чи можна протестувати перед оплатою?</strong> Так, trial — повний пробний період вашої збірки, без карти.</span></li>
+        <li><span class="dot"></span><span><strong>{{ _("Скільки коштує підключення?") }}</strong> {{ _("Від {trial_days} днів trial вашої збірки в конструкторі, без картки. Далі — від мінімальної ціни на сторінці", trial_days=trial_days) }} <a href="/pricing">{{ _("Ціни") }}</a>.</span></li>
+        <li><span class="dot"></span><span><strong>{{ _("Чи підійде моя ніша?") }}</strong> {{ _("Майже напевно так, якщо у вас є послуги, розклад і вільні слоти. Приклади — у розділі") }} <a href="/use-cases">{{ _("Сценарії") }}</a>.</span></li>
+        <li><span class="dot"></span><span><strong>{{ _("Як швидко ви відповідаєте?") }}</strong> {{ _("У робочі дні — зазвичай протягом кількох годин, у Telegram часто швидше.") }}</span></li>
+        <li><span class="dot"></span><span><strong>{{ _("Чи можна протестувати перед оплатою?") }}</strong> {{ _("Так, trial — повний пробний період вашої збірки, без карти.") }}</span></li>
       </ul>
     </div>
     <div class="card">
-      <h3>Підтримка власників</h3>
+      <h3>{{ _("Підтримка власників") }}</h3>
       <p class="muted">
-        Якщо ви вже в кабінеті — перевірте розділи <strong>Підписка</strong> та
-        <strong>Telegram</strong>. Для тестового запуску (салон, кафе чи ресурс)
-        достатньо додати послугу, відкрити публічне посилання
-        <code>/b/ваш-slug</code> і поділитися ним клієнтам.
+        {{ _("Якщо ви вже в кабінеті — перевірте розділи") }} <strong>{{ _("Підписка") }}</strong> {{ _("та") }}
+        <strong>Telegram</strong>{{ _(". Для тестового запуску (салон, кафе чи ресурс) достатньо додати послугу, відкрити публічне посилання") }}
+        <code>{{ _("/b/ваш-slug") }}</code> {{ _("і поділитися ним клієнтам.") }}
       </p>
       <div class="btn-row">
-        <a class="btn secondary sm" href="/about">Про проєкт</a>
-        <a class="btn secondary sm" href="/pricing">Тарифи</a>
+        <a class="btn secondary sm" href="/about">{{ _("Про проєкт") }}</a>
+        <a class="btn secondary sm" href="/pricing">{{ _("Тарифи") }}</a>
       </div>
     </div>
   </div>
@@ -88,12 +86,12 @@
 
 <section class="mkt-cta">
   <div class="mkt-cta-inner">
-    <h2>Не знайшли відповідь?</h2>
-    <p>Напишіть нам напряму — розкажемо, як {{ app_name }} впишеться у ваш бізнес, і допоможемо з першим запуском.</p>
+    <h2>{{ _("Не знайшли відповідь?") }}</h2>
+    <p>{{ _("Напишіть нам напряму — розкажемо, як {app_name} впишеться у ваш бізнес, і допоможемо з першим запуском.", app_name=app_name) }}</p>
     <div class="btn-row" style="justify-content:center">
-      <a class="btn" href="mailto:{{ contact_email }}">Написати на email</a>
+      <a class="btn" href="mailto:{{ contact_email }}">{{ _("Написати на email") }}</a>
       {% if support_telegram_url or contact_telegram %}
-      <a class="btn secondary" href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">{{ support_telegram_label|default('Написати в підтримку') }}</a>
+      <a class="btn secondary" href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">{{ support_telegram_label|default(_('Написати в підтримку')) }}</a>
       {% endif %}
     </div>
   </div>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Блокування — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Блокування") }} — {{ business.name }}{% endblock %}
 {% block head %}
 <style>
   .app-blocks-head { max-width: none; display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; }
@@ -30,48 +30,48 @@
 {% set at_limit = limit is not none and used >= limit %}
 <div class="page-head app-blocks-head">
   <div>
-    <p class="app-home-eyebrow">Закриті години</p>
-    <h2>Заблоковані слоти</h2>
-    <p>Закрийте обід, відпустку чи зайнятий час — клієнти не побачать ці години в боті та на сторінці запису. Часовий пояс: {{ business.timezone }}.</p>
+    <p class="app-home-eyebrow">{{ _("Закриті години") }}</p>
+    <h2>{{ _("Заблоковані слоти") }}</h2>
+    <p>{{ _("Закрийте обід, відпустку чи зайнятий час — клієнти не побачать ці години в боті та на сторінці запису. Часовий пояс: {tz}.", tz=business.timezone) }}</p>
   </div>
   <div class="app-blocks-head-actions">
-    <a class="btn secondary" href="/app/schedule">Робочий графік</a>
-    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Сторінка запису</a>
+    <a class="btn secondary" href="/app/schedule">{{ _("Робочий графік") }}</a>
+    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{{ _("Сторінка запису") }}</a>
   </div>
 </div>
 
 <div class="grid-3 app-blocks-summary">
   <div class="card app-blocks-summary-card">
-    <span class="app-blocks-summary-label">Активних блоків</span>
+    <span class="app-blocks-summary-label">{{ _("Активних блоків") }}</span>
     <strong>{{ used }}{% if limit is not none %}<span class="muted"> / {{ limit }}</span>{% endif %}</strong>
-    <span>{% if used %}Найближчі закриті періоди, які ще не закінчились.{% else %}Немає активних блоків — усі години з графіка відкриті.{% endif %}</span>
+    <span>{% if used %}{{ _("Найближчі закриті періоди, які ще не закінчились.") }}{% else %}{{ _("Немає активних блоків — усі години з графіка відкриті.") }}{% endif %}</span>
   </div>
   <div class="card app-blocks-summary-card">
-    <span class="app-blocks-summary-label">Ліміт тарифу</span>
+    <span class="app-blocks-summary-label">{{ _("Ліміт тарифу") }}</span>
     <strong>{% if limit is not none %}{{ limit }}{% else %}—{% endif %}</strong>
-    <span>{% if at_limit %}Ліміт вичерпано. <a href="/app/billing">Оновіть план</a>, щоб додати більше.{% else %}Разові паузи не змінюють постійний графік.{% endif %}</span>
+    <span>{% if at_limit %}{{ _("Ліміт вичерпано.") }} <a href="/app/billing">{{ _("Оновіть план") }}</a>{{ _(", щоб додати більше.") }}{% else %}{{ _("Разові паузи не змінюють постійний графік.") }}{% endif %}</span>
   </div>
   <div class="card app-blocks-summary-card">
-    <span class="app-blocks-summary-label">Порада</span>
-    <strong>Графік окремо</strong>
-    <span>Вихідні й години прийому задаються в графіку. Блоки — лише для винятків.</span>
+    <span class="app-blocks-summary-label">{{ _("Порада") }}</span>
+    <strong>{{ _("Графік окремо") }}</strong>
+    <span>{{ _("Вихідні й години прийому задаються в графіку. Блоки — лише для винятків.") }}</span>
   </div>
 </div>
 
 <div class="grid-2">
   <div class="card">
     <div class="app-blocks-card-head">
-      <h3>Найближчі блокування</h3>
-      <p class="muted">Ці періоди приховані від клієнтів, доки ви їх не видалите.</p>
+      <h3>{{ _("Найближчі блокування") }}</h3>
+      <p class="muted">{{ _("Ці періоди приховані від клієнтів, доки ви їх не видалите.") }}</p>
     </div>
     {% if blocks %}
     <div class="table-wrap">
       <table class="table">
         <thead>
           <tr>
-            <th scope="col">Період</th>
-            <th scope="col">Причина</th>
-            <th scope="col">Дії</th>
+            <th scope="col">{{ _("Період") }}</th>
+            <th scope="col">{{ _("Причина") }}</th>
+            <th scope="col">{{ _("Дії") }}</th>
           </tr>
         </thead>
         <tbody>
@@ -89,11 +89,11 @@
               {% endif %}
             </td>
             <td class="app-blocks-reason">
-              {% if b.reason %}{{ b.reason }}{% else %}<span class="muted">Без причини</span>{% endif %}
+              {% if b.reason %}{{ b.reason }}{% else %}<span class="muted">{{ _("Без причини") }}</span>{% endif %}
             </td>
             <td class="app-blocks-actions">
-              <form method="post" action="/app/blocks/{{ b.id }}/delete" onsubmit="return confirm('Відкрити ці години для запису знову?');">
-                <button class="btn danger sm" type="submit" aria-label="Видалити блокування з {{ start.strftime('%d.%m.%Y %H:%M') }}">Видалити</button>
+              <form method="post" action="/app/blocks/{{ b.id }}/delete" onsubmit="return confirm({{ _('Відкрити ці години для запису знову?')|tojson|forceescape }});">
+                <button class="btn danger sm" type="submit" aria-label="{{ _('Видалити блокування з {when}', when=start.strftime('%d.%m.%Y %H:%M')) }}">{{ _("Видалити") }}</button>
               </form>
             </td>
           </tr>
@@ -103,46 +103,46 @@
     </div>
     {% else %}
     <div class="empty">
-      <strong>Немає активних блокувань</strong>
-      Клієнти бачать усі години з графіка. Додайте період справа, якщо треба закрити обід, відпустку чи зайнятий час.
+      <strong>{{ _("Немає активних блокувань") }}</strong>
+      {{ _("Клієнти бачать усі години з графіка. Додайте період справа, якщо треба закрити обід, відпустку чи зайнятий час.") }}
     </div>
     {% endif %}
   </div>
   <div class="card">
     <div class="app-blocks-card-head">
-      <h3>Додати блокування</h3>
-      <p class="muted">Виняток на конкретні дати. Постійний графік лишається без змін.</p>
+      <h3>{{ _("Додати блокування") }}</h3>
+      <p class="muted">{{ _("Виняток на конкретні дати. Постійний графік лишається без змін.") }}</p>
     </div>
     {% if at_limit %}
     <p class="alert error app-blocks-limit">
-      Досягнуто ліміт блоків для тарифу ({{ limit }}). <a href="/app/billing">Оновіть план у «Підписка»</a>, щоб додати більше.
+      {{ _("Досягнуто ліміт блоків для тарифу ({n}).", n=limit) }} <a href="/app/billing">{{ _("Оновіть план у «Підписка»") }}</a>{{ _(", щоб додати більше.") }}
     </p>
     {% endif %}
     <form method="post" action="/app/blocks" autocomplete="off">
-      <label for="starts_at">Початок</label>
+      <label for="starts_at">{{ _("Початок") }}</label>
       <input id="starts_at" type="datetime-local" name="starts_at" required {% if at_limit %}disabled{% endif %} />
-      <p class="form-hint">Від цієї хвилини слоти стають недоступними.</p>
-      <label for="ends_at">Кінець</label>
+      <p class="form-hint">{{ _("Від цієї хвилини слоти стають недоступними.") }}</p>
+      <label for="ends_at">{{ _("Кінець") }}</label>
       <input id="ends_at" type="datetime-local" name="ends_at" required {% if at_limit %}disabled{% endif %} />
-      <p class="form-hint">Має бути пізніше за початок. Час у поясі {{ business.timezone }}.</p>
-      <label for="reason">Причина (опційно)</label>
-      <input id="reason" name="reason" maxlength="255" placeholder="Наприклад, обід або відпустка" {% if at_limit %}disabled{% endif %} />
+      <p class="form-hint">{{ _("Має бути пізніше за початок. Час у поясі {tz}.", tz=business.timezone) }}</p>
+      <label for="reason">{{ _("Причина (опційно)") }}</label>
+      <input id="reason" name="reason" maxlength="255" placeholder="{{ _('Наприклад, обід або відпустка') }}" {% if at_limit %}disabled{% endif %} />
       <div class="form-actions">
-        <button type="submit" {% if at_limit %}disabled{% endif %}>Заблокувати</button>
+        <button type="submit" {% if at_limit %}disabled{% endif %}>{{ _("Заблокувати") }}</button>
       </div>
     </form>
     <ul class="feature-list" style="margin-top:20px">
       <li>
         <span class="dot"></span>
-        <span>Блок ховає слоти в Telegram-боті та на публічній сторінці запису.</span>
+        <span>{{ _("Блок ховає слоти в Telegram-боті та на публічній сторінці запису.") }}</span>
       </li>
       <li>
         <span class="dot"></span>
-        <span>Вихідний на весь день зручніше ставити в <a href="/app/schedule">графіку</a>.</span>
+        <span>{{ _("Вихідний на весь день зручніше ставити в") }} <a href="/app/schedule">{{ _("графіку") }}</a>.</span>
       </li>
       <li>
         <span class="dot"></span>
-        <span>Видаліть блок, щоб знову відкрити ці години для клієнтів.</span>
+        <span>{{ _("Видаліть блок, щоб знову відкрити ці години для клієнтів.") }}</span>
       </li>
     </ul>
   </div>

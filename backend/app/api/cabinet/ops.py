@@ -14,6 +14,7 @@ from app.api.cabinet_ctx import base_ctx
 from app.core.config import get_settings
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.security import utcnow
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import Appointment, BlockedSlot, Service, User, WaitlistEntry, WorkingHours
@@ -34,15 +35,15 @@ def _validate_service_fields(name: str, price: str, duration_minutes: int) -> tu
     """Reject values that would crash slot maths or show nonsense on the storefront."""
     clean_name = (name or "").strip()
     if not clean_name or len(clean_name) > 255:
-        raise ValueError("Вкажіть назву послуги (до 255 символів)")
+        raise ValueError(tr("Вкажіть назву послуги (до 255 символів)"))
     try:
         amount = Decimal((price or "0").strip().replace(",", "."))
     except InvalidOperation as exc:
-        raise ValueError("Ціна має бути числом") from exc
+        raise ValueError(tr("Ціна має бути числом")) from exc
     if not amount.is_finite() or amount < 0 or amount > MAX_SERVICE_PRICE:
-        raise ValueError("Ціна має бути від 0 до 999 999 грн")
+        raise ValueError(tr("Ціна має бути від 0 до 999 999 грн"))
     if not 5 <= duration_minutes <= 720:
-        raise ValueError("Тривалість — від 5 до 720 хвилин")
+        raise ValueError(tr("Тривалість — від 5 до 720 хвилин"))
     return clean_name, amount.quantize(Decimal("0.01"))
 
 
@@ -100,11 +101,11 @@ async def create_block(
         start = datetime.strptime(starts_at.strip(), "%Y-%m-%dT%H:%M").replace(tzinfo=tz)
         end = datetime.strptime(ends_at.strip(), "%Y-%m-%dT%H:%M").replace(tzinfo=tz)
     except ValueError:
-        set_flash_error(request, "Невірний формат дати/часу")
+        set_flash_error(request, tr("Невірний формат дати/часу"))
         return RedirectResponse("/app/blocks", status_code=302)
 
     if end <= start:
-        set_flash_error(request, "Кінець має бути пізніше за початок")
+        set_flash_error(request, tr("Кінець має бути пізніше за початок"))
         return RedirectResponse("/app/blocks", status_code=302)
 
     ent = entitlements_for(business.subscription)
@@ -121,7 +122,7 @@ async def create_block(
     if blocks_count >= ent.max_blocks:
         set_flash_error(
             request,
-            f"Ліміт блоків для тарифу ({ent.max_blocks}). Оновіть план у «Підписка».",
+            tr("Ліміт блоків для тарифу ({n}). Оновіть план у «Підписка».", n=ent.max_blocks),
         )
         return RedirectResponse("/app/blocks", status_code=302)
 
@@ -134,7 +135,7 @@ async def create_block(
         )
     )
     await db.commit()
-    set_flash(request, "Слот заблоковано")
+    set_flash(request, tr("Слот заблоковано"))
     return RedirectResponse("/app/blocks", status_code=302)
 
 
@@ -150,9 +151,9 @@ async def delete_block(
     if block and block.business_id == business.id:
         await db.delete(block)
         await db.commit()
-        set_flash(request, "Блокування видалено")
+        set_flash(request, tr("Блокування видалено"))
     else:
-        set_flash_error(request, "Блокування не знайдено")
+        set_flash_error(request, tr("Блокування не знайдено"))
     return RedirectResponse("/app/blocks", status_code=302)
 
 
@@ -214,7 +215,7 @@ async def create_service(
     if count >= ent.max_services:
         set_flash_error(
             request,
-            f"Ліміт послуг для тарифу: {ent.max_services}. Оновіть план у «Підписка».",
+            tr("Ліміт послуг для тарифу: {n}. Оновіть план у «Підписка».", n=ent.max_services),
         )
         return RedirectResponse("/app/services", status_code=302)
 
@@ -237,7 +238,7 @@ async def create_service(
         if not ent.service_photos:
             set_flash_error(
                 request,
-                "Фото послуг доступні з тарифу Pro. Послугу створено без фото.",
+                tr("Фото послуг доступні з тарифу Pro. Послугу створено без фото."),
             )
         else:
             try:
@@ -248,7 +249,7 @@ async def create_service(
                 return RedirectResponse("/app/services", status_code=302)
 
     await db.commit()
-    set_flash(request, "Послугу додано")
+    set_flash(request, tr("Послугу додано"))
     return RedirectResponse("/app/services", status_code=302)
 
 
@@ -268,7 +269,7 @@ async def edit_service(
 ):
     service = await db.get(Service, service_id)
     if not service or service.business_id != business.id:
-        set_flash_error(request, "Послугу не знайдено")
+        set_flash_error(request, tr("Послугу не знайдено"))
         return RedirectResponse("/app/services", status_code=302)
 
     try:
@@ -288,7 +289,7 @@ async def edit_service(
 
     if image and image.filename:
         if not ent.service_photos:
-            set_flash_error(request, "Фото послуг доступні з тарифу Pro")
+            set_flash_error(request, tr("Фото послуг доступні з тарифу Pro"))
         else:
             try:
                 if service.image_path:
@@ -300,7 +301,7 @@ async def edit_service(
                 return RedirectResponse(f"/app/services?edit={service.id}", status_code=302)
 
     await db.commit()
-    set_flash(request, "Послугу оновлено")
+    set_flash(request, tr("Послугу оновлено"))
     return RedirectResponse("/app/services", status_code=302)
 
 
@@ -318,7 +319,7 @@ async def toggle_service(
         await db.commit()
         set_flash(
             request,
-            "Послугу увімкнено" if service.is_active else "Послугу вимкнено",
+            tr("Послугу увімкнено") if service.is_active else "Послугу вимкнено",
         )
     return RedirectResponse("/app/services", status_code=302)
 
@@ -334,7 +335,7 @@ async def delete_service(
     _ = user
     service = await db.get(Service, service_id)
     if not service or service.business_id != business.id:
-        set_flash_error(request, "Послугу не знайдено")
+        set_flash_error(request, tr("Послугу не знайдено"))
         return RedirectResponse("/app/services", status_code=302)
 
     appointments = (
@@ -354,7 +355,7 @@ async def delete_service(
         delete_service_image_file(service.image_path)
     await db.delete(service)
     await db.commit()
-    set_flash(request, "Послугу видалено")
+    set_flash(request, tr("Послугу видалено"))
     return RedirectResponse("/app/services", status_code=302)
 
 
@@ -376,7 +377,7 @@ async def schedule_page(
         .scalars()
         .all()
     )
-    days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"]
+    days = [tr(d) for d in ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд")]
     return templates_for(request).TemplateResponse(
         request,
         "app_schedule.html",
@@ -406,13 +407,13 @@ async def update_schedule(
             end = datetime.strptime(end_raw, "%H:%M").time() if end_raw else wh.end_time
         except ValueError:
             await db.rollback()
-            set_flash_error(request, "Час вказуйте у форматі ГГ:ХХ")
+            set_flash_error(request, tr("Час вказуйте у форматі ГГ:ХХ"))
             return RedirectResponse("/app/schedule", status_code=302)
         if not wh.is_day_off and end <= start:
             await db.rollback()
-            set_flash_error(request, "Кінець робочого дня має бути пізніше за початок")
+            set_flash_error(request, tr("Кінець робочого дня має бути пізніше за початок"))
             return RedirectResponse("/app/schedule", status_code=302)
         wh.start_time, wh.end_time = start, end
     await db.commit()
-    set_flash(request, "Графік збережено")
+    set_flash(request, tr("Графік збережено"))
     return RedirectResponse("/app/schedule", status_code=302)

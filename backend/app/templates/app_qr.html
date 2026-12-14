@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}QR-коди — {{ business.name }}{% endblock %}
+{% block title %}{{ _("QR-коди") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>QR-коди</h2>
-  <p>Роздрукуйте на стійку, стіл або вітрину. Сканування відкриває сторінку запису, меню, бота або Mini App.</p>
+  <h2>{{ _("QR-коди") }}</h2>
+  <p>{{ _("Роздрукуйте на стійку, стіл або вітрину. Сканування відкриває сторінку запису, меню, бота або Mini App.") }}</p>
 </div>
 <div class="grid-3">
   {% for c in codes %}
@@ -12,24 +12,24 @@
     <p class="muted">{{ c.hint }}</p>
     <div class="qr-frame">{{ c.svg|safe }}</div>
     <p class="form-hint" style="word-break:break-all">{{ c.url }}</p>
-    <a class="btn sm secondary" href="{{ c.download }}&download=1">Завантажити SVG</a>
+    <a class="btn sm secondary" href="{{ c.download }}&download=1">{{ _("Завантажити SVG") }}</a>
   </div>
   {% endfor %}
 </div>
 {% if tables %}
 <div class="card">
-  <h3>QR на столики</h3>
-  <p class="muted">Гість сканує код на столі й одразу бачить меню з номером столика.</p>
+  <h3>{{ _("QR на столики") }}</h3>
+  <p class="muted">{{ _("Гість сканує код на столі й одразу бачить меню з номером столика.") }}</p>
   <div class="grid-4">
     {% for t in tables %}
     <div class="qr-table">
-      <strong>Стіл {{ t.n }}</strong>
+      <strong>{{ _("Стіл {n}", n=t.n) }}</strong>
       <div class="qr-frame sm">{{ t.svg|safe }}</div>
       <a class="btn sm secondary" href="/app/qr.svg?kind=table&table={{ t.n }}&download=1">SVG</a>
     </div>
     {% endfor %}
   </div>
-  <p class="form-hint">Кількість столиків змінюється в «Профіль».</p>
+  <p class="form-hint">{{ _("Кількість столиків змінюється в «Профіль».") }}</p>
 </div>
 {% endif %}
 {% endblock %}

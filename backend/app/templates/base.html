@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="uk">
+<html lang="{{ current_lang() }}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="application-name" content="{{ app_name|default('OpenSlot') }}" />
   <title>{% block title %}{{ app_name|default('OpenSlot') }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{{ app_tagline|default('Клієнти бачать вільні слоти й записуються самі') }}{% endblock %}" />
+  <meta name="description" content="{% block meta_description %}{{ app_tagline|default(_('Клієнти бачать вільні слоти й записуються самі')) }}{% endblock %}" />
   <script>
     (function () {
       try {
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/app.css?v=gg-flash-2" />
+  <link rel="stylesheet" href="/static/css/app.css?v=i18n-1" />
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}{% if user is defined and user and request.url.path.startswith('/app') %} body-app{% endif %}" style="{% block body_style %}{% endblock %}">
@@ -43,13 +43,13 @@
           {% endif %}
         </span>
       </a>
-      <button type="button" class="btn secondary sm app-menu-toggle" data-app-menu-toggle aria-expanded="false" aria-controls="app-side-menu">Меню</button>
+      <button type="button" class="btn secondary sm app-menu-toggle" data-app-menu-toggle aria-expanded="false" aria-controls="app-side-menu">{{ _("Меню") }}</button>
       </div>
       <div class="app-side-menu" id="app-side-menu">
       {% if user_projects is defined and user_projects %}
       <form class="project-switcher" method="post" action="/app/projects/switch">
-        <label class="visually-hidden" for="project-switch">Проєкт</label>
-        <select id="project-switch" name="business_id" onchange="this.form.submit()" aria-label="Проєкт">
+        <label class="visually-hidden" for="project-switch">{{ _("Проєкт") }}</label>
+        <select id="project-switch" name="business_id" onchange="this.form.submit()" aria-label="{{ _('Проєкт') }}">
           {% for p in user_projects %}
           <option value="{{ p.id }}" {% if p.is_current %}selected{% endif %}>{{ p.name }}</option>
           {% endfor %}
@@ -71,21 +71,22 @@
       {% endif %}
       <div class="app-side-foot">
         {% if wallet_balance is not none %}
-          <a class="app-admin-link" href="/app/billing">Баланс: {{ wallet_balance }} грн</a>
+          <a class="app-admin-link" href="/app/billing">{{ _("Баланс: {amount} грн", amount=wallet_balance) }}</a>
         {% endif %}
         {% if is_admin is defined and is_admin %}
-          <a class="app-admin-link" href="/admin">Адмін-панель</a>
+          <a class="app-admin-link" href="/admin">{{ _("Адмін-панель") }}</a>
         {% endif %}
         <div class="app-profile-menu" data-app-profile-menu>
-          <a class="app-profile-link" href="/app/settings">Налаштування профілю</a>
+          <a class="app-profile-link" href="/app/settings">{{ _("Налаштування профілю") }}</a>
           <div class="app-profile-theme">
-            <span class="app-profile-theme-label">Тема сайту</span>
-            <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="Перемкнути тему сайту" title="Тема сайту" aria-pressed="false">
+            <span class="app-profile-theme-label">{{ _("Тема сайту") }}</span>
+            <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="{{ _('Перемкнути тему сайту') }}" title="{{ _('Тема сайту') }}" aria-pressed="false">
               <span class="theme-toggle-icon" aria-hidden="true"></span>
             </button>
+            {% include "_lang_switch.html" %}
           </div>
           <form action="/auth/logout" method="post">
-            <button class="btn secondary sm" type="submit">Вийти</button>
+            <button class="btn secondary sm" type="submit">{{ _("Вийти") }}</button>
           </form>
         </div>
       </div>
@@ -100,15 +101,16 @@
         <a class="brand" href="/">{{ brand }}</a>
       </div>
       <div class="nav-links">
+        {% include "_lang_switch.html" %}
         {% if user is defined and user %}
-          <a class="btn sm" href="/app">Кабінет</a>
+          <a class="btn sm" href="/app">{{ _("Кабінет") }}</a>
           <form action="/auth/logout" method="post" style="display:inline">
-            <button class="btn secondary sm" type="submit">Вийти</button>
+            <button class="btn secondary sm" type="submit">{{ _("Вийти") }}</button>
           </form>
         {% else %}
-          <a href="/">Головна</a>
-          <a href="/auth/login">Увійти</a>
-          <a class="btn sm" href="/auth/register">Почати</a>
+          <a href="/">{{ _("Головна") }}</a>
+          <a href="/auth/login">{{ _("Увійти") }}</a>
+          <a class="btn sm" href="/auth/register">{{ _("Почати") }}</a>
         {% endif %}
       </div>
     </nav>
@@ -127,7 +129,7 @@
   {% else %}
   </div>
   {% endif %}
-  <script src="/static/js/app.js?v=menu-1"></script>
+  <script src="/static/js/app.js?v=i18n-1"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

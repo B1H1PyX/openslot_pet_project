@@ -3,30 +3,30 @@
 {% block content %}
 <div class="page-head">
   <h2>OpenSlot CRM</h2>
-  <p>Воронка клієнтів з записів і замовлень. Зовнішню CRM можна підключити окремо в «Інтеграції».</p>
+  <p>{{ _("Воронка клієнтів з записів і замовлень. Зовнішню CRM можна підключити окремо в «Інтеграції».") }}</p>
 </div>
 
 <form class="crm-search" method="get" action="/app/customers">
-  <label for="crm-q">Пошук</label>
-  <input id="crm-q" name="q" value="{{ crm_query|default('') }}" placeholder="Імʼя, телефон або email" />
-  <button type="submit">Знайти</button>
+  <label for="crm-q">{{ _("Пошук") }}</label>
+  <input id="crm-q" name="q" value="{{ crm_query|default('') }}" placeholder="{{ _('Імʼя, телефон або email') }}" />
+  <button type="submit">{{ _("Знайти") }}</button>
 </form>
 
 {% if not has_builtin_crm %}
 <div class="card">
-  <h3>Аддон +50 грн/міс</h3>
-  <p>Картка клієнта, етапи «нові → в роботі → постійні» і задачі «передзвонити». Trial уже містить CRM; після trial увімкніть аддон у підписці — або користуйтесь лише KeyCRM / Bitrix.</p>
+  <h3>{{ _("Аддон +50 грн/міс") }}</h3>
+  <p>{{ _("Картка клієнта, етапи «нові → в роботі → постійні» і задачі «передзвонити». Пробний період уже містить CRM; після нього увімкніть аддон у підписці — або користуйтесь лише KeyCRM / Bitrix.") }}</p>
   <div class="btn-row">
-    <a class="btn" href="/app/billing">Увімкнути OpenSlot CRM</a>
-    <a class="btn secondary" href="/app/crm">Зовнішня інтеграція</a>
+    <a class="btn" href="/app/billing">{{ _("Увімкнути OpenSlot CRM") }}</a>
+    <a class="btn secondary" href="/app/crm">{{ _("Зовнішня інтеграція") }}</a>
   </div>
 </div>
 {% if customers %}
 <div class="card">
-  <h3>Контакти</h3>
+  <h3>{{ _("Контакти") }}</h3>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>Імʼя</th><th>Телефон</th><th>Теги</th></tr></thead>
+      <thead><tr><th>{{ _("Імʼя") }}</th><th>{{ _("Телефон") }}</th><th>{{ _("Теги") }}</th></tr></thead>
       <tbody>
       {% for c in customers %}
         <tr>
@@ -44,22 +44,22 @@
 <div class="crm-kanban">
   {% for col in crm_columns %}
   <section class="crm-col">
-    <h3>{{ col.label }} <span class="muted">{{ col.customers|length }}</span></h3>
+    <h3>{{ _(col.label) }} <span class="muted">{{ col.customers|length }}</span></h3>
     {% for c in col.customers %}
     <article class="crm-card">
       <a href="/app/customers/{{ c.id }}"><strong>{{ c.name }}</strong></a>
       <div class="muted">{{ c.phone }}</div>
       {% if c.tags %}<div class="muted">{{ c.tags }}</div>{% endif %}
       <form method="post" action="/app/customers/{{ c.id }}/stage">
-        <select name="stage" onchange="this.form.submit()" aria-label="Етап">
+        <select name="stage" onchange="this.form.submit()" aria-label="{{ _('Етап') }}">
           {% for code, label in crm_stages %}
-          <option value="{{ code }}" {% if c.stage == code %}selected{% endif %}>{{ label }}</option>
+          <option value="{{ code }}" {% if c.stage == code %}selected{% endif %}>{{ _(label) }}</option>
           {% endfor %}
         </select>
       </form>
     </article>
     {% else %}
-    <p class="muted">Порожньо</p>
+    <p class="muted">{{ _("Порожньо") }}</p>
     {% endfor %}
   </section>
   {% endfor %}

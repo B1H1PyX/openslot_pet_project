@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Замовлення — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Замовлення") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>Замовлення</h2>
-  <p>Робочий стіл: нові замовлення, фільтр, друк чека й контакт клієнта.</p>
+  <h2>{{ _("Замовлення") }}</h2>
+  <p>{{ _("Робочий стіл: нові замовлення, фільтр, друк чека й контакт клієнта.") }}</p>
 </div>
 
 <div class="orders-desk" data-new-count="{{ new_count }}">
   <div class="orders-desk-bar">
-    <span id="orders-new-count" class="badge {% if new_count %}active{% else %}off{% endif %}">Нових: {{ new_count }}</span>
+    <span id="orders-new-count" class="badge {% if new_count %}active{% else %}off{% endif %}">{{ _("Нових: {n}", n=new_count) }}</span>
     <nav class="orders-filters">
-      <a class="{% if not current_status %}active{% endif %}" href="/app/orders">Усі</a>
+      <a class="{% if not current_status %}active{% endif %}" href="/app/orders">{{ _("Усі") }}</a>
       {% for code, label in status_choices %}
-      <a class="{% if current_status == code %}active{% endif %}" href="/app/orders?status={{ code }}">{{ label }}</a>
+      <a class="{% if current_status == code %}active{% endif %}" href="/app/orders?status={{ code }}">{{ _(label) }}</a>
       {% endfor %}
     </nav>
   </div>
@@ -24,10 +24,10 @@
         <thead>
           <tr>
             <th>№</th>
-            <th>Клієнт</th>
-            <th>Склад</th>
-            <th>Сума</th>
-            <th>Статус</th>
+            <th>{{ _("Клієнт") }}</th>
+            <th>{{ _("Склад") }}</th>
+            <th>{{ _("Сума") }}</th>
+            <th>{{ _("Статус") }}</th>
             <th></th>
           </tr>
         </thead>
@@ -37,20 +37,20 @@
             <td>#{{ o.id }}</td>
             <td>
               <strong>{{ o.customer.name if o.customer else '—' }}</strong>
-              <div class="muted">{{ o.customer.phone if o.customer else '' }}{% if o.table_label %} · стіл {{ o.table_label }}{% endif %}</div>
+              <div class="muted">{{ o.customer.phone if o.customer else '' }}{% if o.table_label %} · {{ _("стіл {label}", label=o.table_label) }}{% endif %}</div>
             </td>
             <td>
               {% for item in o.items %}
                 {{ item.name }} ×{{ item.qty }}{% if not loop.last %}<br>{% endif %}
               {% endfor %}
             </td>
-            <td>{{ o.total }} грн</td>
+            <td>{{ o.total }} {{ _("грн") }}</td>
             <td>
               <form method="post" action="/app/orders/{{ o.id }}/status">
                 <input type="hidden" name="return_status" value="{{ current_status }}" />
                 <select name="status" onchange="this.form.submit()">
                   {% for code, label in status_choices %}
-                    <option value="{{ code }}" {% if o.status.value == code %}selected{% endif %}>{{ label }}</option>
+                    <option value="{{ code }}" {% if o.status.value == code %}selected{% endif %}>{{ _(label) }}</option>
                   {% endfor %}
                 </select>
               </form>
@@ -58,9 +58,9 @@
             <td>
               <div class="inline-actions">
                 {% if o.customer and o.customer.phone %}
-                <a class="btn sm" href="tel:{{ o.customer.phone }}">Написати</a>
+                <a class="btn sm" href="tel:{{ o.customer.phone }}">{{ _("Написати") }}</a>
                 {% endif %}
-                <a class="btn sm secondary" href="/app/orders/{{ o.id }}/print" target="_blank">Друк</a>
+                <a class="btn sm secondary" href="/app/orders/{{ o.id }}/print" target="_blank">{{ _("Друк") }}</a>
               </div>
             </td>
           </tr>
@@ -70,10 +70,10 @@
     </div>
     {% else %}
     <div class="empty">
-      <strong>Немає замовлень</strong>
-      Зробіть тестове замовлення на вітрині — так перевірите шлях клієнта.
+      <strong>{{ _("Немає замовлень") }}</strong>
+      {{ _("Зробіть тестове замовлення на вітрині — так перевірите шлях клієнта.") }}
       <div class="btn-row" style="justify-content:center;margin-top:12px">
-        <a class="btn sm" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Відкрити вітрину</a>
+        <a class="btn sm" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{{ _("Відкрити вітрину") }}</a>
       </div>
     </div>
     {% endif %}

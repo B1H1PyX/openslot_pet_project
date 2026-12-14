@@ -1,18 +1,17 @@
 {% extends "admin_base.html" %}
-{% block title %}Підтримка — Адмін — {{ app_name }}{% endblock %}
+{% block title %}{{ _('Підтримка') }} — {{ _('Адмін') }} — {{ app_name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>Inbox підтримки</h2>
+  <h2>{{ _("Inbox підтримки") }}</h2>
   <p>
-    Повідомлення з бота
-    {% if support_bot.username %}@{{ support_bot.username }}{% else %}підтримки{% endif %}.
-    Лише для адміністраторів платформи.
+    {% if support_bot.username %}{{ _("Повідомлення з бота @{username}.", username=support_bot.username) }}{% else %}{{ _("Повідомлення з бота підтримки.") }}{% endif %}
+    {{ _("Лише для адміністраторів платформи.") }}
   </p>
 </div>
 
 <div class="card" style="margin-bottom:16px">
   <p class="muted" style="margin:0">
-    Статус бота:
+    {{ _("Статус бота:") }}
     <strong>
       {% if support_bot.state == 'online' %}online
       {% elif support_bot.state == 'error' %}error
@@ -28,10 +27,10 @@
     <table class="table">
       <thead>
         <tr>
-          <th>Від</th>
-          <th>Текст</th>
-          <th>Тип</th>
-          <th>Коли</th>
+          <th>{{ _("Від") }}</th>
+          <th>{{ _("Текст") }}</th>
+          <th>{{ _("Тип") }}</th>
+          <th>{{ _("Коли") }}</th>
           <th></th>
         </tr>
       </thead>
@@ -51,7 +50,7 @@
           <td>
             {% if not m.is_read %}
             <form method="post" action="/admin/support/{{ m.id }}/read">
-              <button class="btn secondary sm" type="submit">Прочитано</button>
+              <button class="btn secondary sm" type="submit">{{ _("Прочитано") }}</button>
             </form>
             {% else %}
             <span class="muted">ok</span>
@@ -65,7 +64,7 @@
 </div>
 {% else %}
 <div class="card">
-  <div class="empty"><strong>Порожньо</strong>Повідомлення зʼявляться, коли хтось напише в бота підтримки.</div>
+  <div class="empty"><strong>{{ _("Порожньо") }}</strong>{{ _("Повідомлення зʼявляться, коли хтось напише в бота підтримки.") }}</div>
 </div>
 {% endif %}
 {% endblock %}

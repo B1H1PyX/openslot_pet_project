@@ -5006,3 +5006,12 @@ html[data-theme="dark"] .empty .rating-stars {
   .app-side-nav { flex-direction: row; flex-wrap: wrap; }
   .app-main { max-width: none; }
 }
+
+/* UA/EN switch (templates/_lang_switch.html). */
+.lang-switch {
+  min-width: 40px; min-height: 32px; padding: 4px 8px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer;
+}
+.lang-switch:hover { border-color: var(--accent); color: var(--accent); }

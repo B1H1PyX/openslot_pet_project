@@ -1,53 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Портфоліо — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Портфоліо") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <p class="app-home-eyebrow">Галерея робіт</p>
-    <h2>Портфоліо</h2>
-    <p>Фото робіт показуються на сторінці запису перед вибором послуги — клієнт бачить результат, а не лише прайс.</p>
+    <p class="app-home-eyebrow">{{ _("Галерея робіт") }}</p>
+    <h2>{{ _("Портфоліо") }}</h2>
+    <p>{{ _("Фото робіт показуються на сторінці запису перед вибором послуги — клієнт бачить результат, а не лише прайс.") }}</p>
   </div>
   <div class="app-home-head-actions">
-    <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Переглянути сторінку</a>
+    <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{{ _("Переглянути сторінку") }}</a>
   </div>
 </div>
 
 {% if portfolio_limit <= 0 %}
-<div class="alert error">Портфоліо доступне з тарифу Basic. <a href="/app/billing?plan=basic">Оновити тариф</a></div>
+<div class="alert error">{{ _("Портфоліо доступне з тарифу Basic.") }} <a href="/app/billing?plan=basic">{{ _("Оновити тариф") }}</a></div>
 {% endif %}
 
 <div class="card">
-  <h3>Додати роботу</h3>
-  <p class="muted">Використано {{ images|length }} з {{ portfolio_limit }} · JPG, PNG або WEBP до {{ max_image_mb }} МБ.</p>
+  <h3>{{ _("Додати роботу") }}</h3>
+  <p class="muted">{{ _("Використано {used} з {limit} · JPG, PNG або WEBP до {mb} МБ.", used=images|length, limit=portfolio_limit, mb=max_image_mb) }}</p>
   <form method="post" action="/app/portfolio" enctype="multipart/form-data">
-    <label for="image">Зображення</label>
+    <label for="image">{{ _("Зображення") }}</label>
     <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp" required {% if portfolio_limit <= 0 %}disabled{% endif %} />
-    <label for="caption">Підпис</label>
-    <input id="caption" name="caption" maxlength="255" placeholder="Наприклад: складне фарбування, 4 години" {% if portfolio_limit <= 0 %}disabled{% endif %} />
+    <label for="caption">{{ _("Підпис") }}</label>
+    <input id="caption" name="caption" maxlength="255" placeholder="{{ _('Наприклад: складне фарбування, 4 години') }}" {% if portfolio_limit <= 0 %}disabled{% endif %} />
     <div class="form-actions">
-      <button type="submit" {% if portfolio_limit <= 0 or images|length >= portfolio_limit %}disabled{% endif %}>Завантажити</button>
+      <button type="submit" {% if portfolio_limit <= 0 or images|length >= portfolio_limit %}disabled{% endif %}>{{ _("Завантажити") }}</button>
     </div>
   </form>
 </div>
 
 <div class="card">
-  <h3>Ваші роботи</h3>
+  <h3>{{ _("Ваші роботи") }}</h3>
   {% if images %}
   <div class="portfolio-grid">
     {% for img in images %}
     <figure class="portfolio-item">
-      <img src="{{ public_image_url(img.image_path) }}" alt="{{ img.caption or 'Робота' }}" loading="lazy" />
+      <img src="{{ public_image_url(img.image_path) }}" alt="{{ img.caption or _('Робота') }}" loading="lazy" />
       <figcaption>
-        <span>{{ img.caption or 'Без підпису' }}</span>
+        <span>{{ img.caption or _('Без підпису') }}</span>
         <form method="post" action="/app/portfolio/{{ img.id }}/delete">
-          <button class="btn secondary sm" type="submit">Видалити</button>
+          <button class="btn secondary sm" type="submit">{{ _("Видалити") }}</button>
         </form>
       </figcaption>
     </figure>
     {% endfor %}
   </div>
   {% else %}
-  <div class="empty"><strong>Портфоліо порожнє</strong>Додайте 3–6 найкращих робіт — це найсильніший аргумент для нового клієнта.</div>
+  <div class="empty"><strong>{{ _("Портфоліо порожнє") }}</strong>{{ _("Додайте 3–6 найкращих робіт — це найсильніший аргумент для нового клієнта.") }}</div>
   {% endif %}
 </div>
 {% endblock %}

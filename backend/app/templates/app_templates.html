@@ -1,24 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Шаблони — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Шаблони") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>Шаблони ніш</h2>
+  <h2>{{ _("Шаблони ніш") }}</h2>
   <p>
-    Готові тексти бота й підказки послуг під конкретну нішу — без зайвого.
-    Застосування не видаляє записи клієнтів.
+    {{ _("Готові тексти бота й підказки послуг під конкретну нішу — без зайвого. Застосування не видаляє записи клієнтів.") }}
   </p>
 </div>
 
 <p class="form-hint tpl-timezone-hint">
-  Часовий пояс закладу: <strong>{{ business.timezone }}</strong> — усі дати й час
-  у боті показуються за цим поясом. Змінити його можна в
-  <a href="/app/schedule">Графіку</a>.
+  {{ _("Часовий пояс закладу:") }} <strong>{{ business.timezone }}</strong> {{ _("— усі дати й час у боті показуються за цим поясом. Змінити його можна в") }}
+  <a href="/app/schedule">{{ _("Графіку") }}</a>.
 </p>
 
 {% if not can_templates and free_template %}
 <div class="alert ok tpl-plan-alert">
-  На тарифі Start доступний шаблон «{{ free_template.name }}»
-  ({{ sizes[0].label }}). Усі ніші та розміри бізнесу — у
+  {{ _("На тарифі Start доступний шаблон «{name}» ({size}). Усі ніші та розміри бізнесу — у", name=free_template.name, size=sizes[0].label) }}
   <a href="/app/billing?plan=basic">Basic</a>.
 </div>
 {% endif %}
@@ -29,9 +26,9 @@
   <input type="radio" name="sizefilter" id="f-{{ size.id }}" class="tabs-radio">
   {% endfor %}
 
-  <div class="tabs-nav" role="tablist" aria-label="Розмір бізнесу">
+  <div class="tabs-nav" role="tablist" aria-label="{{ _("Розмір бізнесу") }}">
     <label for="f-all" class="tab-btn" role="tab">
-      Усі ніші
+      {{ _("Усі ніші") }}
       <span class="tab-count">{{ templates | length }}</span>
     </label>
     {% for size in sizes %}
@@ -57,7 +54,7 @@
           <div class="template-card-head">
             <div class="template-card-badges">
               {% if applied_template_id == t.id %}
-                <span class="badge active">Застосовано</span>
+                <span class="badge active">{{ _("Застосовано") }}</span>
               {% endif %}
               <span class="badge size-badge size-{{ t.size }}">{{ size.label }}</span>
               {% if is_locked %}
@@ -72,7 +69,7 @@
           </div>
 
           <div class="tpl-preview">
-            <p class="tpl-preview-label">Привітання бота</p>
+            <p class="tpl-preview-label">{{ _("Привітання бота") }}</p>
             <blockquote class="tpl-preview-quote">
               {{ t.welcome_text.format(business_name=business.name) }}
             </blockquote>
@@ -80,12 +77,12 @@
 
           <dl class="tpl-meta">
             <div class="tpl-meta-row">
-              <dt>Кнопка в боті</dt>
+              <dt>{{ _("Кнопка в боті") }}</dt>
               <dd>{{ t.book_label }}</dd>
             </div>
             {% if t.feature_hints %}
             <div class="tpl-meta-row">
-              <dt>Підказки</dt>
+              <dt>{{ _("Підказки") }}</dt>
               <dd>{{ t.feature_hints | join(', ') }}</dd>
             </div>
             {% endif %}
@@ -93,12 +90,12 @@
 
           {% if t.suggested_services %}
           <div class="tpl-services">
-            <p class="tpl-services-label">Приклади послуг</p>
+            <p class="tpl-services-label">{{ _("Приклади послуг") }}</p>
             <ul class="tpl-services-list">
               {% for s in t.suggested_services %}
               <li>
                 <span class="tpl-service-name">{{ s.name }}</span>
-                <span class="tpl-service-meta">{{ s.price|uah }} грн · {{ s.duration_minutes }} хв</span>
+                <span class="tpl-service-meta">{{ s.price|uah }} {{ _("грн") }} · {{ s.duration_minutes }} {{ _("хв") }}</span>
               </li>
               {% endfor %}
             </ul>
@@ -111,16 +108,16 @@
               {% if t.suggested_services %}
               <label class="tpl-seed-check">
                 <input type="checkbox" name="seed_services" value="1" />
-                Додати приклади послуг (у межах ліміту тарифу)
+                {{ _("Додати приклади послуг (у межах ліміту тарифу)") }}
               </label>
               {% endif %}
               <button type="submit" class="{% if applied_template_id == t.id %}secondary{% endif %}">
-                {% if applied_template_id == t.id %}Застосувати знову{% else %}Застосувати{% endif %}
+                {% if applied_template_id == t.id %}{{ _("Застосувати знову") }}{% else %}{{ _("Застосувати") }}{% endif %}
               </button>
             </form>
             {% else %}
             <a class="btn secondary tpl-unlock-btn" href="/app/billing?plan=basic">
-              Розблокувати в Basic
+              {{ _("Розблокувати в Basic") }}
             </a>
             {% endif %}
           </div>

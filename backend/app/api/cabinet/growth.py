@@ -12,6 +12,7 @@ from app.core.access import forbid_unless
 from app.core.config import get_settings
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.templates_ctx import set_flash, set_flash_error
 from app.db.models import (
     MemberRole,
@@ -81,22 +82,22 @@ async def set_review_status(
     review = await db.get(Review, review_id)
     allowed = {s.value for s in ReviewStatus}
     if not review or review.business_id != business.id:
-        set_flash_error(request, "Відгук не знайдено")
+        set_flash_error(request, tr("Відгук не знайдено"))
     elif status not in allowed:
-        set_flash_error(request, "Невірний статус відгука")
+        set_flash_error(request, tr("Невірний статус відгука"))
     elif (
         status == ReviewStatus.published.value
         and not entitlements_for(business.subscription).reviews
     ):
-        set_flash_error(request, "Публікація відгуків доступна з тарифу Basic")
+        set_flash_error(request, tr("Публікація відгуків доступна з тарифу Basic"))
     else:
         review.status = ReviewStatus(status)
         await db.commit()
         set_flash(
             request,
-            "Відгук опубліковано"
+            tr("Відгук опубліковано")
             if status == ReviewStatus.published.value
-            else "Відгук прихований",
+            else tr("Відгук прихований"),
         )
     return RedirectResponse("/app/reviews", status_code=302)
 
@@ -112,11 +113,11 @@ async def reply_to_review(
 ):
     review = await db.get(Review, review_id)
     if not review or review.business_id != business.id:
-        set_flash_error(request, "Відгук не знайдено")
+        set_flash_error(request, tr("Відгук не знайдено"))
     else:
         review.owner_reply = owner_reply.strip()[:1000]
         await db.commit()
-        set_flash(request, "Відповідь збережено")
+        set_flash(request, tr("Відповідь збережено"))
     return RedirectResponse("/app/reviews", status_code=302)
 
 
@@ -130,11 +131,11 @@ async def delete_review(
 ):
     review = await db.get(Review, review_id)
     if not review or review.business_id != business.id:
-        set_flash_error(request, "Відгук не знайдено")
+        set_flash_error(request, tr("Відгук не знайдено"))
     else:
         await db.delete(review)
         await db.commit()
-        set_flash(request, "Відгук видалено")
+        set_flash(request, tr("Відгук видалено"))
     return RedirectResponse("/app/reviews", status_code=302)
 
 
@@ -184,7 +185,7 @@ async def upload_portfolio_image(
 ):
     ent = entitlements_for(business.subscription)
     if ent.portfolio_limit <= 0:
-        set_flash_error(request, "Портфоліо доступне з тарифу Basic")
+        set_flash_error(request, tr("Портфоліо доступне з тарифу Basic"))
         return RedirectResponse("/app/portfolio", status_code=302)
 
     count = (
@@ -197,12 +198,15 @@ async def upload_portfolio_image(
     if count >= ent.portfolio_limit:
         set_flash_error(
             request,
-            f"Ліміт портфоліо для тарифу: {ent.portfolio_limit} робіт. Оновіть план у «Підписка».",
+            tr(
+                "Ліміт портфоліо для тарифу: {n} робіт. Оновіть план у «Підписка».",
+                n=ent.portfolio_limit,
+            ),
         )
         return RedirectResponse("/app/portfolio", status_code=302)
 
     if not image or not image.filename:
-        set_flash_error(request, "Оберіть файл зображення")
+        set_flash_error(request, tr("Оберіть файл зображення"))
         return RedirectResponse("/app/portfolio", status_code=302)
 
     try:
@@ -220,7 +224,7 @@ async def upload_portfolio_image(
         )
     )
     await db.commit()
-    set_flash(request, "Роботу додано в портфоліо")
+    set_flash(request, tr("Роботу додано в портфоліо"))
     return RedirectResponse("/app/portfolio", status_code=302)
 
 
@@ -234,12 +238,12 @@ async def delete_portfolio_image(
 ):
     image = await db.get(PortfolioImage, image_id)
     if not image or image.business_id != business.id:
-        set_flash_error(request, "Зображення не знайдено")
+        set_flash_error(request, tr("Зображення не знайдено"))
     else:
         delete_service_image_file(image.image_path)
         await db.delete(image)
         await db.commit()
-        set_flash(request, "Роботу видалено")
+        set_flash(request, tr("Роботу видалено"))
     return RedirectResponse("/app/portfolio", status_code=302)
 
 
@@ -274,9 +278,9 @@ async def waitlist_page(
             entries=entries,
             can_waitlist=ent.waitlist,
             waitlist_statuses=(
-                ("open", "Очікує"),
-                ("contacted", "Звʼязались"),
-                ("closed", "Закрито"),
+                ("open", tr("Очікує")),
+                ("contacted", tr("Звʼязались")),
+                ("closed", tr("Закрито")),
             ),
         ),
     )
@@ -294,13 +298,13 @@ async def set_waitlist_status(
     entry = await db.get(WaitlistEntry, entry_id)
     allowed = {s.value for s in WaitlistStatus}
     if not entry or entry.business_id != business.id:
-        set_flash_error(request, "Заявку не знайдено")
+        set_flash_error(request, tr("Заявку не знайдено"))
     elif status not in allowed:
-        set_flash_error(request, "Невірний статус")
+        set_flash_error(request, tr("Невірний статус"))
     else:
         entry.status = WaitlistStatus(status)
         await db.commit()
-        set_flash(request, "Статус заявки оновлено")
+        set_flash(request, tr("Статус заявки оновлено"))
     return RedirectResponse("/app/waitlist", status_code=302)
 
 

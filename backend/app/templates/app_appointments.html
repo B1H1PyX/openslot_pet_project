@@ -1,51 +1,51 @@
 {% extends "base.html" %}
-{% block title %}Записи — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Записи") }} — {{ business.name }}{% endblock %}
 {% block content %}
 <div class="page-head app-home-head">
   <div>
-    <p class="app-home-eyebrow">Найближчі візити</p>
-    <h2>Записи</h2>
-    <p>Скасування, зміна статусу й перенесення — усе в одному місці.</p>
+    <p class="app-home-eyebrow">{{ _("Найближчі візити") }}</p>
+    <h2>{{ _("Записи") }}</h2>
+    <p>{{ _("Скасування, зміна статусу й перенесення — усе в одному місці.") }}</p>
   </div>
   <div class="app-home-head-actions">
-    <a class="btn secondary" href="/app/customers">Клієнти</a>
-    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Сторінка запису</a>
+    <a class="btn secondary" href="/app/customers">{{ _("Клієнти") }}</a>
+    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{{ _("Сторінка запису") }}</a>
   </div>
 </div>
 
 {% if appointments %}
-{% set wd_names = ["Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота", "Неділя"] %}
+{% set wd_names = [_("Понеділок"), _("Вівторок"), _("Середа"), _("Четвер"), _("П'ятниця"), _("Субота"), _("Неділя")] %}
 {% set first_a = appointments[0] %}
 {% set last_a = appointments[-1] %}
 
 <div class="grid-3 app-home-status-grid">
   <div class="card app-home-stat-card">
     <div class="app-home-stat-top">
-      <span class="app-home-stat-label">Найближчих записів</span>
-      <span class="app-home-stat-icon">Календар</span>
+      <span class="app-home-stat-label">{{ _("Найближчих записів") }}</span>
+      <span class="app-home-stat-icon">{{ _("Календар") }}</span>
     </div>
     <div class="app-home-stat-value">{{ appointments|length }}</div>
-    <div class="app-home-stat-meta">Показано до 200 записів наперед</div>
+    <div class="app-home-stat-meta">{{ _("Показано до 200 записів наперед") }}</div>
   </div>
 
   <div class="card app-home-stat-card">
     <div class="app-home-stat-top">
-      <span class="app-home-stat-label">Найближчий візит</span>
-      <span class="app-home-stat-icon">Далі</span>
+      <span class="app-home-stat-label">{{ _("Найближчий візит") }}</span>
+      <span class="app-home-stat-icon">{{ _("Далі") }}</span>
     </div>
     <div class="app-home-stat-value app-home-stat-value-sm">
-      {{ wd_names[first_a.starts_at.astimezone(tz).weekday()] }}, {{ first_a.starts_at.astimezone(tz).strftime('%d.%m о %H:%M') }}
+      {{ _('{day}, {date} о {time}', day=wd_names[first_a.starts_at.astimezone(tz).weekday()], date=first_a.starts_at.astimezone(tz).strftime('%d.%m'), time=first_a.starts_at.astimezone(tz).strftime('%H:%M')) }}
     </div>
     <div class="app-home-stat-meta">{{ first_a.customer.name }} · {{ first_a.service_label }}</div>
   </div>
 
   <div class="card app-home-stat-card">
     <div class="app-home-stat-top">
-      <span class="app-home-stat-label">Горизонт планування</span>
-      <span class="app-home-stat-icon">До</span>
+      <span class="app-home-stat-label">{{ _("Горизонт планування") }}</span>
+      <span class="app-home-stat-icon">{{ _("До") }}</span>
     </div>
     <div class="app-home-stat-value app-home-stat-value-sm">{{ last_a.starts_at.astimezone(tz).strftime('%d.%m.%Y') }}</div>
-    <div class="app-home-stat-meta">Дата останнього запису у списку</div>
+    <div class="app-home-stat-meta">{{ _("Дата останнього запису у списку") }}</div>
   </div>
 </div>
 {% endif %}
@@ -55,11 +55,11 @@
   <div class="table-wrap">
     <table class="table">
       <tr>
-        <th>Час</th>
-        <th>Послуга</th>
-        <th>Клієнт</th>
-        <th>Статус</th>
-        <th>Дії</th>
+        <th>{{ _("Час") }}</th>
+        <th>{{ _("Послуга") }}</th>
+        <th>{{ _("Клієнт") }}</th>
+        <th>{{ _("Статус") }}</th>
+        <th>{{ _("Дії") }}</th>
       </tr>
       {% set ns = namespace(last_date=None) %}
       {% for a in appointments %}
@@ -82,7 +82,7 @@
           {{ a.customer.name }}
           <div class="muted">{{ a.customer.phone }}</div>
           {% if not a.customer.telegram_id %}
-          <div class="muted" data-reminder-status="missing">без Telegram-нагадувань</div>
+          <div class="muted" data-reminder-status="missing">{{ _("без Telegram-нагадувань") }}</div>
           {% endif %}
         </td>
         <td>
@@ -94,16 +94,16 @@
           <div class="inline-actions">
             {% if a.status.value != 'cancelled' %}
             <form method="post" action="/app/appointments/{{ a.id }}/cancel">
-              <button class="btn danger sm" type="submit">Скасувати</button>
+              <button class="btn danger sm" type="submit">{{ _("Скасувати") }}</button>
             </form>
             {% endif %}
             <form method="post" action="/app/appointments/{{ a.id }}/status">
-              <select name="status" aria-label="Статус запису">
+              <select name="status" aria-label="{{ _('Статус запису') }}">
                 {% for value, label in status_choices %}
-                <option value="{{ value }}" {% if a.status.value == value %}selected{% endif %}>{{ label }}</option>
+                <option value="{{ value }}" {% if a.status.value == value %}selected{% endif %}>{{ _(label) }}</option>
                 {% endfor %}
               </select>
-              <button class="btn secondary sm" type="submit">Змінити</button>
+              <button class="btn secondary sm" type="submit">{{ _("Змінити") }}</button>
             </form>
             {% if a.status.value not in ('cancelled', 'completed', 'no_show') %}
             <form method="post" action="/app/appointments/{{ a.id }}/reschedule">
@@ -112,9 +112,9 @@
                 name="starts_at"
                 required
                 value="{{ a.starts_at.astimezone(tz).strftime('%Y-%m-%dT%H:%M') }}"
-                aria-label="Новий час"
+                aria-label="{{ _('Новий час') }}"
               />
-              <button class="btn secondary sm" type="submit">Перенести</button>
+              <button class="btn secondary sm" type="submit">{{ _("Перенести") }}</button>
             </form>
             {% endif %}
           </div>
@@ -125,10 +125,10 @@
   </div>
   {% else %}
   <div class="empty">
-    <strong>Немає майбутніх записів</strong>
-    Зробіть тестовий запис самі — так перевірите, що сторінка працює.
+    <strong>{{ _("Немає майбутніх записів") }}</strong>
+    {{ _("Зробіть тестовий запис самі — так перевірите, що сторінка працює.") }}
     <div class="btn-row" style="justify-content:center;margin-top:12px">
-      <a class="btn sm" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Зробити тестовий запис</a>
+      <a class="btn sm" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{{ _("Зробити тестовий запис") }}</a>
     </div>
   </div>
   {% endif %}

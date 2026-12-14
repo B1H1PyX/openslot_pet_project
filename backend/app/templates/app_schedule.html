@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Графік — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Графік") }} — {{ business.name }}{% endblock %}
 {% block head %}
 <style>
   .app-schedule-head {
@@ -100,32 +100,32 @@
 {% block content %}
 <div class="page-head app-schedule-head">
   <div>
-    <p class="app-home-eyebrow">Доступність для запису</p>
-    <h2>Робочий графік</h2>
-    <p>Налаштуйте години прийому, щоб клієнти бачили тільки реальні вільні слоти.</p>
+    <p class="app-home-eyebrow">{{ _("Доступність для запису") }}</p>
+    <h2>{{ _("Робочий графік") }}</h2>
+    <p>{{ _("Налаштуйте години прийому, щоб клієнти бачили тільки реальні вільні слоти.") }}</p>
   </div>
   <div class="app-schedule-head-actions">
-    <a class="btn secondary" href="/app/blocks">Блоки часу</a>
-    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Перевірити сторінку</a>
+    <a class="btn secondary" href="/app/blocks">{{ _("Блоки часу") }}</a>
+    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{{ _("Перевірити сторінку") }}</a>
   </div>
 </div>
 
 {% if hours %}
 <div class="grid-3 app-schedule-summary">
   <div class="card app-schedule-summary-card">
-    <span class="app-schedule-summary-label">Робочих днів</span>
+    <span class="app-schedule-summary-label">{{ _("Робочих днів") }}</span>
     <strong>{{ hours|rejectattr('is_day_off')|list|length }}</strong>
-    <span>Дні, коли клієнти можуть обрати час.</span>
+    <span>{{ _("Дні, коли клієнти можуть обрати час.") }}</span>
   </div>
   <div class="card app-schedule-summary-card">
-    <span class="app-schedule-summary-label">Вихідних</span>
+    <span class="app-schedule-summary-label">{{ _("Вихідних") }}</span>
     <strong>{{ hours|selectattr('is_day_off')|list|length }}</strong>
-    <span>Повністю закриті дні тижня.</span>
+    <span>{{ _("Повністю закриті дні тижня.") }}</span>
   </div>
   <div class="card app-schedule-summary-card">
-    <span class="app-schedule-summary-label">Порада</span>
-    <strong>Блоки</strong>
-    <span>Для обіду, відпустки або разових пауз використовуйте блоки часу.</span>
+    <span class="app-schedule-summary-label">{{ _("Порада") }}</span>
+    <strong>{{ _("Блоки") }}</strong>
+    <span>{{ _("Для обіду, відпустки або разових пауз використовуйте блоки часу.") }}</span>
   </div>
 </div>
 {% endif %}
@@ -134,8 +134,8 @@
   <div class="card app-schedule-card">
     <div class="app-home-section-head">
       <div>
-        <h3>Тижневі години</h3>
-        <p class="muted">Оновіть час початку й завершення для кожного дня.</p>
+        <h3>{{ _("Тижневі години") }}</h3>
+        <p class="muted">{{ _("Оновіть час початку й завершення для кожного дня.") }}</p>
       </div>
     </div>
     {% if hours %}
@@ -143,66 +143,66 @@
     <div class="table-wrap">
       <table class="table app-schedule-table">
         <tr>
-          <th>День</th>
-          <th>Статус</th>
-          <th>Початок</th>
-          <th>Кінець</th>
+          <th>{{ _("День") }}</th>
+          <th>{{ _("Статус") }}</th>
+          <th>{{ _("Початок") }}</th>
+          <th>{{ _("Кінець") }}</th>
         </tr>
         {% for h in hours %}
         <tr>
           <td>
             <strong>{{ days[h.weekday] }}</strong>
-            <div class="muted">День {{ h.weekday + 1 }}</div>
+            <div class="muted">{{ _("День {n}", n=h.weekday + 1) }}</div>
           </td>
           <td>
             <label class="app-schedule-off-toggle">
               <input type="checkbox" name="off_{{ h.weekday }}" {% if h.is_day_off %}checked{% endif %} />
               <span class="badge {% if h.is_day_off %}off{% else %}active{% endif %}">
-                {% if h.is_day_off %}Вихідний{% else %}Відкрито{% endif %}
+                {% if h.is_day_off %}{{ _("Вихідний") }}{% else %}{{ _("Відкрито") }}{% endif %}
               </span>
             </label>
           </td>
           <td>
-            <input type="time" name="start_{{ h.weekday }}" value="{{ h.start_time.strftime('%H:%M') }}" aria-label="Початок для {{ days[h.weekday] }}" />
+            <input type="time" name="start_{{ h.weekday }}" value="{{ h.start_time.strftime('%H:%M') }}" aria-label="{{ _('Початок для {day}', day=days[h.weekday]) }}" />
           </td>
           <td>
-            <input type="time" name="end_{{ h.weekday }}" value="{{ h.end_time.strftime('%H:%M') }}" aria-label="Кінець для {{ days[h.weekday] }}" />
+            <input type="time" name="end_{{ h.weekday }}" value="{{ h.end_time.strftime('%H:%M') }}" aria-label="{{ _('Кінець для {day}', day=days[h.weekday]) }}" />
           </td>
         </tr>
         {% endfor %}
       </table>
     </div>
     <div class="form-actions app-schedule-actions">
-      <button type="submit">Зберегти графік</button>
-      <span class="form-hint">Зміни одразу впливають на доступні слоти для клієнтів.</span>
+      <button type="submit">{{ _("Зберегти графік") }}</button>
+      <span class="form-hint">{{ _("Зміни одразу впливають на доступні слоти для клієнтів.") }}</span>
     </div>
   </form>
   {% else %}
   <div class="empty app-schedule-empty">
-    <strong>Графік ще не створено</strong>
-    Робочі години зʼявляться після онбордингу бізнесу.
+    <strong>{{ _("Графік ще не створено") }}</strong>
+    {{ _("Робочі години зʼявляться після онбордингу бізнесу.") }}
   </div>
   {% endif %}
   </div>
 
   <div class="card app-schedule-help-card">
-    <h3>Як це працює</h3>
+    <h3>{{ _("Як це працює") }}</h3>
     <ul class="feature-list">
       <li>
         <span class="dot"></span>
-        <div><strong>Робочі години</strong><br><span class="muted">Формують базову сітку слотів на публічній сторінці та в боті.</span></div>
+        <div><strong>{{ _("Робочі години") }}</strong><br><span class="muted">{{ _("Формують базову сітку слотів на публічній сторінці та в боті.") }}</span></div>
       </li>
       <li>
         <span class="dot"></span>
-        <div><strong>Вихідний день</strong><br><span class="muted">Повністю приховує всі слоти цього дня від клієнтів.</span></div>
+        <div><strong>{{ _("Вихідний день") }}</strong><br><span class="muted">{{ _("Повністю приховує всі слоти цього дня від клієнтів.") }}</span></div>
       </li>
       <li>
         <span class="dot"></span>
-        <div><strong>Блоки часу</strong><br><span class="muted">Закривають окремі періоди без зміни постійного графіка.</span></div>
+        <div><strong>{{ _("Блоки часу") }}</strong><br><span class="muted">{{ _("Закривають окремі періоди без зміни постійного графіка.") }}</span></div>
       </li>
     </ul>
     <div class="btn-row">
-      <a class="btn secondary" href="/app/blocks">Керувати блоками</a>
+      <a class="btn secondary" href="/app/blocks">{{ _("Керувати блоками") }}</a>
     </div>
   </div>
 </div>

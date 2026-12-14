@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="uk">
+<html lang="{{ current_lang() }}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="application-name" content="{{ app_name|default('OpenSlot') }}" />
   <title>{% block title %}{{ app_name|default('OpenSlot') }}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}OpenSlot — онлайн-запис у Telegram і на сайті. Клієнти бачать вільні слоти й записуються самі.{% endblock %}" />
+  <meta name="description" content="{% block meta_description %}{{ _('OpenSlot — онлайн-запис у Telegram і на сайті. Клієнти бачать вільні слоти й записуються самі.') }}{% endblock %}" />
   <script>
     (function () {
       try {
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/app.css?v=gg-flash-1" />
+  <link rel="stylesheet" href="/static/css/app.css?v=i18n-1" />
   {% block head %}{% endblock %}
 </head>
 <body class="body-marketing">
@@ -33,21 +33,22 @@
     <div class="mkt-header-inner">
       <a class="brand brand-lg" href="/">{{ brand }}</a>
       <nav class="mkt-nav">
-        <a href="/about" class="{% if path.startswith('/about') %}active{% endif %}">Про проєкт</a>
-        <a href="/use-cases" class="{% if path.startswith('/use-cases') %}active{% endif %}">Сценарії</a>
-        <a href="/pricing" class="{% if path.startswith('/pricing') %}active{% endif %}">Ціни</a>
-        <a href="/contacts" class="{% if path.startswith('/contacts') %}active{% endif %}">Контакти</a>
+        <a href="/about" class="{% if path.startswith('/about') %}active{% endif %}">{{ _("Про проєкт") }}</a>
+        <a href="/use-cases" class="{% if path.startswith('/use-cases') %}active{% endif %}">{{ _("Сценарії") }}</a>
+        <a href="/pricing" class="{% if path.startswith('/pricing') %}active{% endif %}">{{ _("Ціни") }}</a>
+        <a href="/contacts" class="{% if path.startswith('/contacts') %}active{% endif %}">{{ _("Контакти") }}</a>
         {% if support_telegram_url or contact_telegram %}
-        <a href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener" class="mkt-support-link">Написати в підтримку</a>
+        <a href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener" class="mkt-support-link">{{ _("Написати в підтримку") }}</a>
         {% endif %}
-        <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="Перемкнути тему сайту" title="Тема сайту" aria-pressed="false">
+        <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="{{ _('Перемкнути тему сайту') }}" title="{{ _('Тема сайту') }}" aria-pressed="false">
           <span class="theme-toggle-icon" aria-hidden="true"></span>
         </button>
+        {% include "_lang_switch.html" %}
         {% if user is defined and user %}
-          <a class="btn sm" href="/app">Кабінет</a>
+          <a class="btn sm" href="/app">{{ _("Кабінет") }}</a>
         {% else %}
-          <a href="/auth/login" class="{% if path.startswith('/auth/login') %}active{% endif %}">Увійти</a>
-          <a class="btn sm secondary" href="/auth/register">Спробувати</a>
+          <a href="/auth/login" class="{% if path.startswith('/auth/login') %}active{% endif %}">{{ _("Увійти") }}</a>
+          <a class="btn sm secondary" href="/auth/register">{{ _("Спробувати") }}</a>
         {% endif %}
       </nav>
     </div>
@@ -67,24 +68,24 @@
     <div class="mkt-footer-inner">
       <div class="mkt-footer-brand">
         <strong>{{ brand }}</strong>
-        <p>{{ app_tagline|default('Запис, магазин і кафе в Telegram') }}</p>
+        <p>{{ app_tagline|default(_('Запис, магазин і кафе в Telegram')) }}</p>
       </div>
       <div class="mkt-footer-links">
-        <a href="/about">Про проєкт</a>
-        <a href="/use-cases">Сценарії</a>
-        <a href="/pricing">Ціни</a>
-        <a href="/migrate">Переїзд за вечір</a>
-        <a href="/contacts">Контакти</a>
+        <a href="/about">{{ _("Про проєкт") }}</a>
+        <a href="/use-cases">{{ _("Сценарії") }}</a>
+        <a href="/pricing">{{ _("Ціни") }}</a>
+        <a href="/migrate">{{ _("Переїзд за вечір") }}</a>
+        <a href="/contacts">{{ _("Контакти") }}</a>
         {% if support_telegram_url or contact_telegram %}
-        <a href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">Написати в підтримку</a>
+        <a href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">{{ _("Написати в підтримку") }}</a>
         {% endif %}
-        <a href="/auth/login">Вхід</a>
-        <a href="/auth/register">Реєстрація</a>
+        <a href="/auth/login">{{ _("Вхід") }}</a>
+        <a href="/auth/register">{{ _("Реєстрація") }}</a>
       </div>
-      <p class="mkt-footer-copy">© {{ brand }} · запис, магазин і кафе для малого бізнесу</p>
+      <p class="mkt-footer-copy">{{ _("© {brand} · запис, магазин і кафе для малого бізнесу", brand=brand) }}</p>
     </div>
   </footer>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/app.js?v=i18n-1"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.i18n import tr
 from app.core.security import utcnow
 from app.db.models import (
     Appointment,
@@ -107,30 +108,32 @@ def activation_steps(
             _step(
                 "service",
                 done=has_service,
-                title="Додайте першу послугу",
-                hint="Назва, тривалість і ціна — далі зробите тестовий запис за пару хвилин.",
+                title=tr("Додайте першу послугу"),
+                hint=tr("Назва, тривалість і ціна — далі зробите тестовий запис за пару хвилин."),
                 href="/app/services",
-                cta="Додати послугу",
+                cta=tr("Додати послугу"),
             )
         )
         steps.append(
             _step(
                 "test_booking",
                 done=has_first_booking,
-                title="Зробіть тестовий запис",
-                hint="Відкрийте сторінку запису й запишіться самі — так перевірите, що все працює.",
+                title=tr("Зробіть тестовий запис"),
+                hint=tr(
+                    "Відкрийте сторінку запису й запишіться самі — так перевірите, що все працює."
+                ),
                 href=public,
-                cta="Відкрити сторінку запису",
+                cta=tr("Відкрити сторінку запису"),
             )
         )
         steps.append(
             _step(
                 "bot",
                 done=bot_connected,
-                title="Підключіть Telegram-бота",
-                hint="Клієнти зможуть записуватись у Telegram, а ви отримаєте сповіщення.",
+                title=tr("Підключіть Telegram-бота"),
+                hint=tr("Клієнти зможуть записуватись у Telegram, а ви отримаєте сповіщення."),
                 href="/app/bot",
-                cta="Підключити бота",
+                cta=tr("Підключити бота"),
             )
         )
         return steps
@@ -140,30 +143,30 @@ def activation_steps(
             _step(
                 "catalog",
                 done=has_products,
-                title="Додайте перший товар",
-                hint="Одна позиція з ціною — достатньо, щоб прийняти тестове замовлення.",
+                title=tr("Додайте перший товар"),
+                hint=tr("Одна позиція з ціною — достатньо, щоб прийняти тестове замовлення."),
                 href="/app/products",
-                cta="Додати товар",
+                cta=tr("Додати товар"),
             )
         )
         steps.append(
             _step(
                 "test_order",
                 done=has_first_order,
-                title="Зробіть тестове замовлення",
-                hint="Відкрийте вітрину й оформіть замовлення самі — перевірите шлях клієнта.",
+                title=tr("Зробіть тестове замовлення"),
+                hint=tr("Відкрийте вітрину й оформіть замовлення самі — перевірите шлях клієнта."),
                 href=public,
-                cta="Відкрити вітрину",
+                cta=tr("Відкрити вітрину"),
             )
         )
         steps.append(
             _step(
                 "bot",
                 done=bot_connected,
-                title="Підключіть Telegram-бота",
-                hint="Замовлення й сповіщення зручніше отримувати в Telegram.",
+                title=tr("Підключіть Telegram-бота"),
+                hint=tr("Замовлення й сповіщення зручніше отримувати в Telegram."),
                 href="/app/bot",
-                cta="Підключити бота",
+                cta=tr("Підключити бота"),
             )
         )
         return steps
@@ -173,40 +176,40 @@ def activation_steps(
         _step(
             "resource",
             done=resources_count >= 1,
-            title="Додайте столик або залу",
-            hint="Потрібен хоча б один ресурс, щоб відкрити слот для гостей.",
+            title=tr("Додайте столик або залу"),
+            hint=tr("Потрібен хоча б один ресурс, щоб відкрити слот для гостей."),
             href="/app/settings",
-            cta="Відкрити налаштування",
+            cta=tr("Відкрити налаштування"),
         )
     )
     steps.append(
         _step(
             "schedule",
             done=has_schedule,
-            title="Вкажіть години роботи",
-            hint="Гості бачать лише час, коли заклад відкритий.",
+            title=tr("Вкажіть години роботи"),
+            hint=tr("Гості бачать лише час, коли заклад відкритий."),
             href="/app/schedule",
-            cta="Відкрити графік",
+            cta=tr("Відкрити графік"),
         )
     )
     steps.append(
         _step(
             "test_slot",
             done=has_first_booking,
-            title="Зробіть тестове бронювання слота",
-            hint="Відкрийте сторінку для гостей і забронюйте слот самі.",
+            title=tr("Зробіть тестове бронювання слота"),
+            hint=tr("Відкрийте сторінку для гостей і забронюйте слот самі."),
             href=public,
-            cta="Відкрити сторінку",
+            cta=tr("Відкрити сторінку"),
         )
     )
     steps.append(
         _step(
             "bot",
             done=bot_connected,
-            title="Підключіть Telegram-бота",
-            hint="Сповіщення про бронювання прийдуть у Telegram.",
+            title=tr("Підключіть Telegram-бота"),
+            hint=tr("Сповіщення про бронювання прийдуть у Telegram."),
             href="/app/bot",
-            cta="Підключити бота",
+            cta=tr("Підключити бота"),
         )
     )
     return steps
@@ -225,15 +228,15 @@ def polish_checklist(
     """Secondary / ghost checklist — not the primary CTA."""
     steps: list[dict[str, object]] = []
     if has_catalog(business) and not is_shop(business):
-        noun = "меню" if is_hospitality(business) else "товари"
+        title = tr("Додайте меню") if is_hospitality(business) else tr("Додайте товари")
         steps.append(
             _step(
                 "catalog",
                 done=has_products,
-                title=f"Додайте {noun}",
-                hint="Вручну, шаблоном ніші або імпортом файлу.",
+                title=title,
+                hint=tr("Вручну, шаблоном ніші або імпортом файлу."),
                 href="/app/products",
-                cta="Додати позиції",
+                cta=tr("Додати позиції"),
             )
         )
     if has_bookings(business) and not is_hospitality(business):
@@ -241,30 +244,30 @@ def polish_checklist(
             _step(
                 "schedule",
                 done=has_schedule,
-                title="Перевірте графік роботи",
-                hint="Клієнт бачить лише вільний час.",
+                title=tr("Перевірте графік роботи"),
+                hint=tr("Клієнт бачить лише вільний час."),
                 href="/app/schedule",
-                cta="Відкрити графік",
+                cta=tr("Відкрити графік"),
             )
         )
         steps.append(
             _step(
                 "policy",
                 done=bool(business.cancellation_policy or business.prepay_note),
-                title="Правила скасування",
-                hint="Клієнт бачить їх перед записом — менше неявок.",
+                title=tr("Правила скасування"),
+                hint=tr("Клієнт бачить їх перед записом — менше неявок."),
                 href="/app/settings",
-                cta="Додати правила",
+                cta=tr("Додати правила"),
             )
         )
         steps.append(
             _step(
                 "portfolio",
                 done=portfolio_count > 0,
-                title="Додайте фото робіт",
-                hint="Галерея допомагає новому клієнту обрати вас.",
+                title=tr("Додайте фото робіт"),
+                hint=tr("Галерея допомагає новому клієнту обрати вас."),
                 href="/app/portfolio",
-                cta="Додати фото",
+                cta=tr("Додати фото"),
             )
         )
     elif is_shop(business):
@@ -272,10 +275,10 @@ def polish_checklist(
             _step(
                 "schedule",
                 done=has_schedule,
-                title="Вкажіть години роботи",
-                hint="Клієнт бачить, коли можна забрати замовлення.",
+                title=tr("Вкажіть години роботи"),
+                hint=tr("Клієнт бачить, коли можна забрати замовлення."),
                 href="/app/schedule",
-                cta="Відкрити графік",
+                cta=tr("Відкрити графік"),
             )
         )
     if has_bookings(business) or has_catalog(business):
@@ -283,10 +286,10 @@ def polish_checklist(
             _step(
                 "reviews",
                 done=rating_count > 0,
-                title="Зберіть перші відгуки",
-                hint="Рейтинг на сторінці допомагає новим клієнтам.",
+                title=tr("Зберіть перші відгуки"),
+                hint=tr("Рейтинг на сторінці допомагає новим клієнтам."),
                 href="/app/reviews",
-                cta="Відкрити відгуки",
+                cta=tr("Відкрити відгуки"),
             )
         )
     # Keep unused params referenced for call-site stability / future polish.

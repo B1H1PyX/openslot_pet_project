@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Конструктор підписки — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Конструктор підписки") }} — {{ business.name }}{% endblock %}
 {% block head %}
 <style>
 .builder-layout {
@@ -181,14 +181,14 @@
 {% endblock %}
 {% block content %}
 <div class="page-head app-billing-head">
-  <p class="app-home-eyebrow">Підписка</p>
-  <h2>Збери свій план</h2>
-  <p>Оберіть потрібне для бізнесу. Від {{ min_price_uah }} грн/міс — ціну рахує сервер.</p>
+  <p class="app-home-eyebrow">{{ _("Підписка") }}</p>
+  <h2>{{ _("Збери свій план") }}</h2>
+  <p>{{ _("Оберіть потрібне для бізнесу. Від {price} грн/міс — ціну рахує сервер.", price=min_price_uah) }}</p>
 </div>
 
 {% if pending_builder_config %}
 <div class="builder-pending" style="margin-bottom:16px">
-  Є збережені зміни на наступний місяць. Поточний доступ лишається до кінця оплаченого періоду.
+  {{ _("Є збережені зміни на наступний місяць. Поточний доступ лишається до кінця оплаченого періоду.") }}
 </div>
 {% endif %}
 
@@ -201,44 +201,44 @@
     <div class="card" style="margin-bottom:16px">
       <div class="app-home-section-head">
         <div>
-          <h3>Що потрібно бізнесу</h3>
-          <p class="muted">Запис клієнтів, магазин чи кафе — від цього залежать назви лімітів.</p>
+          <h3>{{ _("Що потрібно бізнесу") }}</h3>
+          <p class="muted">{{ _("Запис клієнтів, магазин чи кафе — від цього залежать назви лімітів.") }}</p>
         </div>
       </div>
-      <div class="builder-segments" role="radiogroup" aria-label="Режим">
+      <div class="builder-segments" role="radiogroup" aria-label="{{ _("Режим") }}">
         {% for m in builder.modes %}
         <label>
           <input type="radio" name="mode" value="{{ m.code }}"
             {% if builder_config.mode == m.code %}checked{% endif %} data-builder-field="mode" />
-          {{ m.label }}
+          {{ _(m.label) }}
         </label>
         {% endfor %}
       </div>
     </div>
 
     <div class="card builder-core" style="margin-bottom:16px">
-      <h3>Уже входить у план</h3>
+      <h3>{{ _("Уже входить у план") }}</h3>
       <ul>
         {% for item in builder.core_includes %}
-        <li>{{ item }}</li>
+        <li>{{ _(item) }}</li>
         {% endfor %}
       </ul>
-      <p class="muted" style="margin:10px 0 0">Це вже в мінімальній ціні {{ min_price_uah }} грн/міс.</p>
+      <p class="muted" style="margin:10px 0 0">{{ _("Це вже в мінімальній ціні {price} грн/міс.", price=min_price_uah) }}</p>
     </div>
 
     <div class="card" style="margin-bottom:16px">
       <div class="app-home-section-head">
         <div>
-          <h3>Готові набори</h3>
-          <p class="muted">Basic, Pro і Plus — швидкий старт. Далі можна змінити все нижче.</p>
+          <h3>{{ _("Готові набори") }}</h3>
+          <p class="muted">{{ _("Basic, Pro і Plus — швидкий старт. Далі можна змінити все нижче.") }}</p>
         </div>
       </div>
       <script type="application/json" id="builder-presets-json">{{ builder_presets_json | safe }}</script>
       <div class="builder-presets">
         {% for p in builder_presets %}
         <button type="button" class="builder-preset" data-preset-code="{{ p.code }}">
-          <strong>{{ p.label }}</strong>
-          <span class="muted">{{ p.hint }} · від {{ p.price_uah }} грн</span>
+          <strong>{{ _(p.label) }}</strong>
+          <span class="muted">{{ _(p.hint) }} · {{ _("від {price} грн", price=p.price_uah) }}</span>
         </button>
         {% endfor %}
       </div>
@@ -247,22 +247,22 @@
     <div class="card" style="margin-bottom:16px">
       <div class="app-home-section-head">
         <div>
-          <h3>Скільки клієнтів / товарів</h3>
-          <p class="muted">Більше за базове — додається до місячної ціни.</p>
+          <h3>{{ _("Скільки клієнтів / товарів") }}</h3>
+          <p class="muted">{{ _("Більше за базове — додається до місячної ціни.") }}</p>
         </div>
       </div>
       {% for lim in builder.limits %}
       <div class="builder-slider" data-limit="{{ lim.key }}">
         <div class="builder-slider-head">
-          <strong>{{ lim.label }}</strong>
+          <strong>{{ _(lim.label) }}</strong>
           <span><span data-limit-value>{{ builder_config.limits[lim.key] }}</span>
-            <span class="muted">· +{{ lim.price|uah }} грн / крок</span></span>
+            <span class="muted">· +{{ lim.price|uah }} {{ _("грн / крок") }}</span></span>
         </div>
         <input type="range"
                min="{{ lim.floor }}" max="{{ lim.max }}" step="{{ lim.step }}"
                value="{{ builder_config.limits[lim.key] }}"
                data-builder-limit="{{ lim.key }}"
-               aria-label="{{ lim.label }}" />
+               aria-label="{{ _(lim.label) }}" />
       </div>
       {% endfor %}
     </div>
@@ -270,8 +270,8 @@
     <div class="card" style="margin-bottom:16px">
       <div class="app-home-section-head">
         <div>
-          <h3>Бот у Telegram</h3>
-          <p class="muted">Звичайний бот уже входить. Вітрина в Telegram — за доплату.</p>
+          <h3>{{ _("Бот у Telegram") }}</h3>
+          <p class="muted">{{ _("Звичайний бот уже входить. Вітрина в Telegram — за доплату.") }}</p>
         </div>
       </div>
       <div class="builder-channel">
@@ -281,10 +281,10 @@
             <input type="radio" name="channel" value="{{ ch.code }}"
               {% if builder_config.modules.channel == ch.code %}checked{% endif %}
               data-builder-field="channel" />
-            <strong>{{ ch.label }}</strong>
-            <span class="muted"> — {{ ch.hint }}</span>
+            <strong>{{ _(ch.label) }}</strong>
+            <span class="muted"> — {{ _(ch.hint) }}</span>
           </span>
-          <span class="amt">{% if ch.included %}входить{% else %}+{{ ch.price_uah }} грн{% endif %}</span>
+          <span class="amt">{% if ch.included %}{{ _("входить") }}{% else %}+{{ ch.price_uah }} {{ _("грн") }}{% endif %}</span>
         </label>
         {% endfor %}
       </div>
@@ -293,8 +293,8 @@
     <div class="card" style="margin-bottom:16px">
       <div class="app-home-section-head">
         <div>
-          <h3>Додаткові можливості</h3>
-          <p class="muted">Увімкніть лише те, чим користуєтесь.</p>
+          <h3>{{ _("Додаткові можливості") }}</h3>
+          <p class="muted">{{ _("Увімкніть лише те, чим користуєтесь.") }}</p>
         </div>
       </div>
       <div class="builder-modules">
@@ -305,9 +305,9 @@
              {% if mod.mode_only %}data-mode-only="{{ mod.mode_only }}"{% endif %}>
           <div class="builder-module-top">
             <div>
-              <strong>{{ mod.label }}</strong>
-              {% if mod.coming_soon %}<span class="builder-soon">скоро</span>{% endif %}
-              {% if mod.hint %}<div class="form-hint">{{ mod.hint }}</div>{% endif %}
+              <strong>{{ _(mod.label) }}</strong>
+              {% if mod.coming_soon %}<span class="builder-soon">{{ _("скоро") }}</span>{% endif %}
+              {% if mod.hint %}<div class="form-hint">{{ _(mod.hint) }}</div>{% endif %}
             </div>
             {% if not mod.locked %}
             <span class="switch">
@@ -317,13 +317,13 @@
               <span class="switch-ui" aria-hidden="true"></span>
             </span>
             {% else %}
-            <span class="switch" title="Незабаром">
+            <span class="switch" title="{{ _("Незабаром") }}">
               <input type="checkbox" disabled />
               <span class="switch-ui" aria-hidden="true"></span>
             </span>
             {% endif %}
           </div>
-          <div class="muted">{% if mod.locked %}Не входить у ціну{% else %}+{{ mod.price_uah }} грн/міс{% endif %}</div>
+          <div class="muted">{% if mod.locked %}{{ _("Не входить у ціну") }}{% else %}+{{ mod.price_uah }} {{ _("грн/міс") }}{% endif %}</div>
         </div>
         {% endif %}
         {% endfor %}
@@ -331,29 +331,29 @@
     </div>
 
     <p class="muted">
-      Trial {{ trial_days|default(14) }} днів — повний пробний період вашої збірки, без картки.
-      Гаманець і оплата — у <a href="/app/billing">підписці</a>.
+      {{ _("Пробний період {days} днів — повний пробний період вашої збірки, без картки.", days=trial_days|default(14)) }}
+      {{ _("Гаманець і оплата — у") }} <a href="/app/billing">{{ _("підписці") }}</a>.
     </p>
   </div>
 
   <aside class="builder-rail">
     <div class="card">
-      <p class="muted" style="margin:0">Скільки вийде на місяць</p>
-      <p class="builder-price-hero" id="builder-price">{{ builder_price }} <span>грн</span></p>
+      <p class="muted" style="margin:0">{{ _("Скільки вийде на місяць") }}</p>
+      <p class="builder-price-hero" id="builder-price">{{ builder_price }} <span>{{ _("грн") }}</span></p>
       <ul class="builder-breakdown" id="builder-breakdown" style="margin-top:12px">
-        <li><span>База</span><span class="amt">{{ builder_breakdown.core_min }} грн</span></li>
-        <li><span>Ліміти</span><span class="amt">{{ builder_breakdown.limits }} грн</span></li>
-        <li><span>Опції</span><span class="amt">{{ builder_breakdown.modules }} грн</span></li>
+        <li><span>{{ _("База") }}</span><span class="amt">{{ builder_breakdown.core_min }} {{ _("грн") }}</span></li>
+        <li><span>{{ _("Ліміти") }}</span><span class="amt">{{ builder_breakdown.limits }} {{ _("грн") }}</span></li>
+        <li><span>{{ _("Опції") }}</span><span class="amt">{{ builder_breakdown.modules }} {{ _("грн") }}</span></li>
       </ul>
       <div class="btn-row" style="margin-top:16px;flex-direction:column">
-        <button type="button" class="btn" id="builder-save">Зберегти план</button>
-        <a class="btn secondary" href="/app/billing">Гаманець і оплата</a>
+        <button type="button" class="btn" id="builder-save">{{ _("Зберегти план") }}</button>
+        <a class="btn secondary" href="/app/billing">{{ _("Гаманець і оплата") }}</a>
       </div>
       <p class="form-hint" id="builder-status" style="margin-top:10px"></p>
     </div>
     <div class="card">
-      <h3 style="margin-top:0">Баланс</h3>
-      <p style="font-size:1.2rem;margin:0"><strong>{{ wallet_balance|default(0) }} грн</strong></p>
+      <h3 style="margin-top:0">{{ _("Баланс") }}</h3>
+      <p style="font-size:1.2rem;margin:0"><strong>{{ wallet_balance|default(0) }} {{ _("грн") }}</strong></p>
     </div>
   </aside>
 </div>
@@ -372,6 +372,12 @@
   const priceEl = document.getElementById("builder-price");
   const breakdownEl = document.getElementById("builder-breakdown");
   const statusEl = document.getElementById("builder-status");
+  const T = {
+    uah: {{ _("грн")|tojson }},
+    base: {{ _("База")|tojson }},
+    limits: {{ _("Ліміти")|tojson }},
+    options: {{ _("Опції")|tojson }},
+  };
 
   function readDomIntoConfig() {
     const mode = (root.querySelector('input[name="mode"]:checked') || {}).value || config.mode;
@@ -399,7 +405,7 @@
 
   async function recalculate() {
     const body = readDomIntoConfig();
-    statusEl.textContent = "Рахуємо…";
+    statusEl.textContent = {{ _("Рахуємо…")|tojson }};
     try {
       const res = await fetch(calcUrl, {
         method: "POST",
@@ -408,19 +414,19 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        statusEl.textContent = data.error || "Помилка розрахунку";
+        statusEl.textContent = data.error || {{ _("Помилка розрахунку")|tojson }};
         return;
       }
       config = data.config;
-      priceEl.innerHTML = data.price_uah + " <span>грн</span>";
+      priceEl.innerHTML = data.price_uah + " <span>" + T.uah + "</span>";
       const b = data.breakdown || {};
       breakdownEl.innerHTML =
-        "<li><span>База</span><span class=\"amt\">" + (b.core_min || 0) + " грн</span></li>" +
-        "<li><span>Ліміти</span><span class=\"amt\">" + (b.limits || 0) + " грн</span></li>" +
-        "<li><span>Опції</span><span class=\"amt\">" + (b.modules || 0) + " грн</span></li>";
+        "<li><span>" + T.base + "</span><span class=\"amt\">" + (b.core_min || 0) + " " + T.uah + "</span></li>" +
+        "<li><span>" + T.limits + "</span><span class=\"amt\">" + (b.limits || 0) + " " + T.uah + "</span></li>" +
+        "<li><span>" + T.options + "</span><span class=\"amt\">" + (b.modules || 0) + " " + T.uah + "</span></li>";
       statusEl.textContent = "";
     } catch (err) {
-      statusEl.textContent = "Не вдалося порахувати ціну";
+      statusEl.textContent = {{ _("Не вдалося порахувати ціну")|tojson }};
     }
   }
 
@@ -456,7 +462,7 @@
 
   document.getElementById("builder-save")?.addEventListener("click", async () => {
     const body = readDomIntoConfig();
-    statusEl.textContent = "Зберігаємо…";
+    statusEl.textContent = {{ _("Зберігаємо…")|tojson }};
     try {
       const res = await fetch(saveUrl, {
         method: "POST",
@@ -465,14 +471,14 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        statusEl.textContent = data.error || "Помилка збереження";
+        statusEl.textContent = data.error || {{ _("Помилка збереження")|tojson }};
         return;
       }
       statusEl.textContent = data.applied
-        ? ("Збережено · " + data.price_uah + " грн/міс")
-        : ("З наступного періоду · " + data.price_uah + " грн/міс");
+        ? {{ _("Збережено · {price} грн/міс")|tojson }}.replace("{price}", data.price_uah)
+        : {{ _("З наступного періоду · {price} грн/міс")|tojson }}.replace("{price}", data.price_uah);
     } catch (err) {
-      statusEl.textContent = "Не вдалося зберегти";
+      statusEl.textContent = {{ _("Не вдалося зберегти")|tojson }};
     }
   });
 

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="{{ current_lang() }}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
   <title>{{ business.name }} — Mini App</title>
-  <link rel="stylesheet" href="/static/css/app.css?v=studio-soft-1" />
+  <link rel="stylesheet" href="/static/css/app.css?v=i18n-1" />
   <style>
     .ma-shell { min-height: 100vh; background: var(--theme-bg, var(--bg)); color: var(--theme-ink, var(--ink)); padding: 16px 16px 88px; }
     .ma-top { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px; }
@@ -29,13 +29,13 @@
     {% if flash_error %}<div class="alert error">{{ flash_error }}</div>{% endif %}
     <div class="ma-top">
       <div>
-        <p class="muted" style="margin:0">{{ catalog_noun }}</p>
+        <p class="muted" style="margin:0">{{ _(catalog_noun) }}</p>
         <h1>{{ business.name }}</h1>
       </div>
-      {% if table %}<span class="badge active">Стіл {{ table }}</span>{% endif %}
+      {% if table %}<span class="badge active">{{ _("Стіл {table}", table=table) }}</span>{% endif %}
     </div>
     {% if not can_use %}
-      <div class="empty"><strong>Mini App на тарифі</strong>Власник ще не підключив канал Mini App.</div>
+      <div class="empty"><strong>{{ _("Mini App на тарифі") }}</strong>{{ _("Власник ще не підключив канал Mini App.") }}</div>
     {% else %}
     {% if layout_id == 'menu' %}
       {% for cat, groups in catalog_groups %}
@@ -50,18 +50,18 @@
             <form method="post" action="/m/{{ business.slug }}/cart">
               <select name="product_id">
                 {% for v in g.products %}
-                <option value="{{ v.id }}">{{ g.variant_label(v) }} · {{ v.price|uah }} грн</option>
+                <option value="{{ v.id }}">{{ g.variant_label(v) }} · {{ v.price|uah }} {{ _("грн") }}</option>
                 {% endfor %}
               </select>
               <input type="hidden" name="table" value="{{ table or '' }}" />
-              <button type="submit">У кошик</button>
+              <button type="submit">{{ _("У кошик") }}</button>
             </form>
             {% else %}
-            <div class="muted">{{ p.price|uah }} грн</div>
+            <div class="muted">{{ p.price|uah }} {{ _("грн") }}</div>
             <form method="post" action="/m/{{ business.slug }}/cart">
               <input type="hidden" name="product_id" value="{{ p.id }}" />
               <input type="hidden" name="table" value="{{ table or '' }}" />
-              <button type="submit">У кошик</button>
+              <button type="submit">{{ _("У кошик") }}</button>
             </form>
             {% endif %}
           </div>
@@ -76,23 +76,23 @@
         {% if p.image_path %}<img src="{{ public_image_url(p.image_path) }}" alt="" />{% endif %}
         <div>
           <strong>{{ g.name }}</strong>
-          <div class="muted">{{ p.price|uah }} грн{% if p.category %} · {{ p.category }}{% endif %}</div>
+          <div class="muted">{{ p.price|uah }} {{ _("грн") }}{% if p.category %} · {{ p.category }}{% endif %}</div>
         </div>
         {% if g.is_group %}
         <form method="post" action="/m/{{ business.slug }}/cart">
           <select name="product_id">
             {% for v in g.products %}
-            <option value="{{ v.id }}">{{ g.variant_label(v) }} · {{ v.price|uah }} грн</option>
+            <option value="{{ v.id }}">{{ g.variant_label(v) }} · {{ v.price|uah }} {{ _("грн") }}</option>
             {% endfor %}
           </select>
           <input type="hidden" name="table" value="{{ table or '' }}" />
-          <button type="submit">У кошик</button>
+          <button type="submit">{{ _("У кошик") }}</button>
         </form>
         {% else %}
         <form method="post" action="/m/{{ business.slug }}/cart">
           <input type="hidden" name="product_id" value="{{ p.id }}" />
           <input type="hidden" name="table" value="{{ table or '' }}" />
-          <button type="submit">У кошик</button>
+          <button type="submit">{{ _("У кошик") }}</button>
         </form>
         {% endif %}
       </div>
@@ -100,25 +100,25 @@
     </div>
     {% endif %}
     {% if not products %}
-      <div class="empty"><strong>Каталог порожній</strong>Зачекайте, доки заклад додасть позиції.</div>
+      <div class="empty"><strong>{{ _("Каталог порожній") }}</strong>{{ _("Зачекайте, доки заклад додасть позиції.") }}</div>
     {% endif %}
     {% if cart_count %}
     <form class="ma-checkout" method="post" action="/m/{{ business.slug }}/checkout">
-      <h3>Оформити · {{ cart_count }} шт</h3>
+      <h3>{{ _("Оформити · {count} шт", count=cart_count) }}</h3>
       <input type="hidden" name="table" value="{{ table or '' }}" />
-      <label>Імʼя</label>
+      <label>{{ _("Імʼя") }}</label>
       <input name="name" required />
-      <label>Телефон</label>
+      <label>{{ _("Телефон") }}</label>
       <input name="phone" required />
-      <label>Отримання</label>
+      <label>{{ _("Отримання") }}</label>
       <select name="fulfillment">
-        <option value="pickup">Самовивіз</option>
-        <option value="delivery">Доставка</option>
-        {% if is_hospitality %}<option value="dine_in">За столиком</option>{% endif %}
+        <option value="pickup">{{ _("Самовивіз") }}</option>
+        <option value="delivery">{{ _("Доставка") }}</option>
+        {% if is_hospitality %}<option value="dine_in">{{ _("За столиком") }}</option>{% endif %}
       </select>
-      <label>Коментар</label>
+      <label>{{ _("Коментар") }}</label>
       <textarea name="notes" rows="2"></textarea>
-      <button type="submit">Надіслати замовлення</button>
+      <button type="submit">{{ _("Надіслати замовлення") }}</button>
     </form>
     {% endif %}
     {% endif %}

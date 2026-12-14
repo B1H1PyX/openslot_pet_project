@@ -1,31 +1,31 @@
 {% extends "admin_base.html" %}
-{% block title %}Бізнеси — адмін{% endblock %}
+{% block title %}{{ _("Бізнеси — адмін") }}{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h2>Бізнеси</h2>
-  <p>Усі зареєстровані бізнеси в системі — {{ business_count }} загалом</p>
+  <h2>{{ _("Бізнеси") }}</h2>
+  <p>{{ _('Усі зареєстровані бізнеси в системі — {count} загалом', count=business_count) }}</p>
 </div>
 
 <div class="admin-filter-tabs">
-  <a href="/admin/businesses{% if plan_filter %}?plan={{ plan_filter }}{% endif %}" class="{% if not status_filter %}active{% endif %}">Усі ({{ business_count }})</a>
-  <a href="/admin/businesses?status=trialing{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'trialing' %}active{% endif %}">Пробний ({{ status_counts.trialing }})</a>
-  <a href="/admin/businesses?status=active{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'active' %}active{% endif %}">Активні ({{ status_counts.active }})</a>
-  <a href="/admin/businesses?status=past_due{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'past_due' %}active{% endif %}">Прострочені ({{ status_counts.past_due }})</a>
-  <a href="/admin/businesses?status=expired{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'expired' %}active{% endif %}">Закінчились ({{ status_counts.expired }})</a>
+  <a href="/admin/businesses{% if plan_filter %}?plan={{ plan_filter }}{% endif %}" class="{% if not status_filter %}active{% endif %}">{{ _('Усі') }} ({{ business_count }})</a>
+  <a href="/admin/businesses?status=trialing{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'trialing' %}active{% endif %}">{{ _('Пробний') }} ({{ status_counts.trialing }})</a>
+  <a href="/admin/businesses?status=active{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'active' %}active{% endif %}">{{ _('Активні') }} ({{ status_counts.active }})</a>
+  <a href="/admin/businesses?status=past_due{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'past_due' %}active{% endif %}">{{ _('Прострочені') }} ({{ status_counts.past_due }})</a>
+  <a href="/admin/businesses?status=expired{% if plan_filter %}&plan={{ plan_filter }}{% endif %}" class="{% if status_filter == 'expired' %}active{% endif %}">{{ _('Закінчились') }} ({{ status_counts.expired }})</a>
 </div>
 
 <div class="card">
   <form method="get" class="admin-search-row">
     {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}" />{% endif %}
-    <input type="search" name="q" value="{{ search }}" placeholder="Пошук за назвою, slug, email або тарифом…" />
-    <select name="plan" aria-label="Фільтр за тарифом">
-      <option value="">Усі тарифи</option>
+    <input type="search" name="q" value="{{ search }}" placeholder="{{ _('Пошук за назвою, slug, email або тарифом…') }}" />
+    <select name="plan" aria-label="{{ _('Фільтр за тарифом') }}">
+      <option value="">{{ _("Усі тарифи") }}</option>
       {% for code in plan_codes %}
         <option value="{{ code }}" {% if plan_filter == code %}selected{% endif %}>{{ status_labels.get(code, code) }}</option>
       {% endfor %}
     </select>
-    <button class="btn secondary sm" type="submit">Знайти</button>
-    {% if search or status_filter or plan_filter %}<a class="btn secondary sm" href="/admin/businesses">Скинути</a>{% endif %}
+    <button class="btn secondary sm" type="submit">{{ _("Знайти") }}</button>
+    {% if search or status_filter or plan_filter %}<a class="btn secondary sm" href="/admin/businesses">{{ _("Скинути") }}</a>{% endif %}
   </form>
 </div>
 
@@ -35,13 +35,13 @@
     <table class="table">
       <thead>
         <tr>
-          <th>Бізнес</th>
-          <th>Власник</th>
-          <th>Статус</th>
-          <th>Тариф</th>
-          <th>Підписка</th>
-          <th>Створено</th>
-          <th>Ключова дата</th>
+          <th>{{ _("Бізнес") }}</th>
+          <th>{{ _("Власник") }}</th>
+          <th>{{ _("Статус") }}</th>
+          <th>{{ _("Тариф") }}</th>
+          <th>{{ _("Підписка") }}</th>
+          <th>{{ _("Створено") }}</th>
+          <th>{{ _("Ключова дата") }}</th>
         </tr>
       </thead>
       <tbody>
@@ -61,8 +61,8 @@
           {% if owners %}{{ owners|join(', ') }}{% else %}—{% endif %}
         </td>
         <td>
-          {% if b.is_active %}<span class="badge active">активний</span>
-          {% else %}<span class="badge expired">вимкнений</span>{% endif %}
+          {% if b.is_active %}<span class="badge active">{{ _("активний") }}</span>
+          {% else %}<span class="badge expired">{{ _("вимкнений") }}</span>{% endif %}
         </td>
         <td class="mini-sub">
           {% if b.subscription %}{{ status_labels.get(b.subscription.plan_code, b.subscription.plan_code) }}{% else %}—{% endif %}
@@ -80,9 +80,9 @@
         <td class="mini-sub">
           {% if b.subscription %}
             {% if b.subscription.status.value == 'trialing' and b.subscription.trial_ends_at %}
-              до {{ b.subscription.trial_ends_at.strftime('%d.%m.%Y') }}
+              {{ _('до {date}', date=b.subscription.trial_ends_at.strftime('%d.%m.%Y')) }}
             {% elif b.subscription.current_period_end %}
-              до {{ b.subscription.current_period_end.strftime('%d.%m.%Y') }}
+              {{ _('до {date}', date=b.subscription.current_period_end.strftime('%d.%m.%Y')) }}
             {% else %}
               —
             {% endif %}
@@ -105,15 +105,14 @@
       {% endif %}
     </div>
     {% if search or status_filter or plan_filter %}
-    <strong>Нічого не знайдено</strong>
+    <strong>{{ _("Нічого не знайдено") }}</strong>
     <p>
-      {% if search %}За запитом «{{ search }}»{% if status_filter or plan_filter %} у фільтрі{% endif %}{% else %}За обраним фільтром{% endif %}
-      немає жодного бізнесу. Спробуйте змінити критерії пошуку.
+      {% if search and (status_filter or plan_filter) %}{{ _('За запитом «{search}» у фільтрі немає жодного бізнесу. Спробуйте змінити критерії пошуку.', search=search) }}{% elif search %}{{ _('За запитом «{search}» немає жодного бізнесу. Спробуйте змінити критерії пошуку.', search=search) }}{% else %}{{ _('За обраним фільтром немає жодного бізнесу. Спробуйте змінити критерії пошуку.') }}{% endif %}
     </p>
-    <a class="btn secondary sm" href="/admin/businesses">Скинути все</a>
+    <a class="btn secondary sm" href="/admin/businesses">{{ _("Скинути все") }}</a>
     {% else %}
-    <strong>Бізнесів ще немає</strong>
-    <p>Тут з'являться картки бізнесів одразу після реєстрації перших власників.</p>
+    <strong>{{ _("Бізнесів ще немає") }}</strong>
+    <p>{{ _('Тут зʼявляться картки бізнесів одразу після реєстрації перших власників.') }}</p>
     {% endif %}
   </div>
   {% endif %}

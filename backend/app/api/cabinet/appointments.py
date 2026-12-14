@@ -13,6 +13,7 @@ from sqlalchemy.orm import selectinload
 from app.api.cabinet_ctx import base_ctx
 from app.core.deps import DbSession, get_user_business, require_user
 from app.core.http import templates_for
+from app.core.i18n import tr
 from app.core.security import utcnow
 from app.core.templates_ctx import APPOINTMENT_STATUS_CHOICES, set_flash, set_flash_error
 from app.db.models import Appointment, AppointmentStatus, BlockedSlot, User
@@ -93,13 +94,13 @@ async def cancel_appointment(
 ):
     appt = await _business_appointment(db, business.id, appointment_id)
     if not appt:
-        set_flash_error(request, "Запис не знайдено")
+        set_flash_error(request, tr("Запис не знайдено"))
     elif AppointmentStatus.cancelled not in STATUS_TRANSITIONS[appt.status]:
-        set_flash_error(request, "Скасувати можна лише активний запис")
+        set_flash_error(request, tr("Скасувати можна лише активний запис"))
     else:
         appt.status = AppointmentStatus.cancelled
         await db.commit()
-        set_flash(request, "Запис скасовано")
+        set_flash(request, tr("Запис скасовано"))
     return RedirectResponse("/app/appointments", status_code=302)
 
 
@@ -115,16 +116,16 @@ async def update_appointment_status(
     appt = await _business_appointment(db, business.id, appointment_id)
     allowed = {s.value for s in AppointmentStatus}
     if not appt:
-        set_flash_error(request, "Запис не знайдено")
+        set_flash_error(request, tr("Запис не знайдено"))
     elif status not in allowed:
-        set_flash_error(request, "Невірний статус")
+        set_flash_error(request, tr("Невірний статус"))
     elif AppointmentStatus(status) not in STATUS_TRANSITIONS[appt.status]:
         # Re-opening a cancelled visit could silently double-book a re-sold slot.
-        set_flash_error(request, "Такий перехід статусу недоступний")
+        set_flash_error(request, tr("Такий перехід статусу недоступний"))
     else:
         appt.status = AppointmentStatus(status)
         await db.commit()
-        set_flash(request, "Статус оновлено")
+        set_flash(request, tr("Статус оновлено"))
     return RedirectResponse("/app/appointments", status_code=302)
 
 
@@ -139,7 +140,7 @@ async def reschedule_appointment(
 ):
     appt = await _business_appointment(db, business.id, appointment_id)
     if not appt:
-        set_flash_error(request, "Запис не знайдено")
+        set_flash_error(request, tr("Запис не знайдено"))
         return RedirectResponse("/app/appointments", status_code=302)
 
     if appt.status in (
@@ -147,14 +148,14 @@ async def reschedule_appointment(
         AppointmentStatus.completed,
         AppointmentStatus.no_show,
     ):
-        set_flash_error(request, "Цей запис не можна перенести")
+        set_flash_error(request, tr("Цей запис не можна перенести"))
         return RedirectResponse("/app/appointments", status_code=302)
 
     tz = ZoneInfo(business.timezone)
     try:
         naive = datetime.strptime(starts_at.strip(), "%Y-%m-%dT%H:%M")
     except ValueError:
-        set_flash_error(request, "Невірний формат дати/часу")
+        set_flash_error(request, tr("Невірний формат дати/часу"))
         return RedirectResponse("/app/appointments", status_code=302)
 
     new_start = naive.replace(tzinfo=tz)
@@ -178,7 +179,7 @@ async def reschedule_appointment(
         .first()
     )
     if clash:
-        set_flash_error(request, "Цей час уже зайнятий")
+        set_flash_error(request, tr("Цей час уже зайнятий"))
         return RedirectResponse("/app/appointments", status_code=302)
 
     block_clash = (
@@ -195,7 +196,7 @@ async def reschedule_appointment(
         .first()
     )
     if block_clash:
-        set_flash_error(request, "Цей час заблоковано")
+        set_flash_error(request, tr("Цей час заблоковано"))
         return RedirectResponse("/app/appointments", status_code=302)
 
     appt.starts_at = new_start
@@ -204,5 +205,5 @@ async def reschedule_appointment(
     if appt.status == AppointmentStatus.pending:
         appt.status = AppointmentStatus.confirmed
     await db.commit()
-    set_flash(request, "Запис перенесено")
+    set_flash(request, tr("Запис перенесено"))
     return RedirectResponse("/app/appointments", status_code=302)

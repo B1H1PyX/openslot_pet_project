@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Послуги — {{ business.name }}{% endblock %}
+{% block title %}{{ _("Послуги") }} — {{ business.name }}{% endblock %}
 {% block head %}
 <style>
 .app-svc-head {
@@ -132,12 +132,12 @@
 {% set svc_count = services|length %}
 <div class="page-head app-svc-head">
   <div>
-    <p class="app-home-eyebrow">Каталог для клієнтів</p>
-    <h2>Послуги</h2>
-    <p>Ці позиції бачать клієнти в боті та на сторінці запису. Назва, ціна й тривалість — основа онлайн-запису.</p>
+    <p class="app-home-eyebrow">{{ _("Каталог для клієнтів") }}</p>
+    <h2>{{ _("Послуги") }}</h2>
+    <p>{{ _("Ці позиції бачать клієнти в боті та на сторінці запису. Назва, ціна й тривалість — основа онлайн-запису.") }}</p>
   </div>
-  <div class="app-svc-limit" title="Ліміт тарифу">
-    <span class="app-svc-limit-label">Ліміт тарифу</span>
+  <div class="app-svc-limit" title="{{ _('Ліміт тарифу') }}">
+    <span class="app-svc-limit-label">{{ _("Ліміт тарифу") }}</span>
     <strong>{{ svc_count }} / {{ max_services }}</strong>
   </div>
 </div>
@@ -146,8 +146,8 @@
   <div class="card app-svc-list-card">
     <div class="app-svc-section-head">
       <div>
-        <h3>Список</h3>
-        <p class="muted">{% if svc_count %}У каталозі: {{ svc_count }}{% else %}Поки порожньо — додайте першу справа{% endif %}</p>
+        <h3>{{ _("Список") }}</h3>
+        <p class="muted">{% if svc_count %}{{ _("У каталозі: {n}", n=svc_count) }}{% else %}{{ _("Поки порожньо — додайте першу справа") }}{% endif %}</p>
       </div>
     </div>
 
@@ -157,11 +157,11 @@
         <thead>
           <tr>
             <th class="app-svc-col-thumb"></th>
-            <th>Назва</th>
-            <th>Ціна</th>
-            <th>Хв</th>
-            <th>Статус</th>
-            <th>Дії</th>
+            <th>{{ _("Назва") }}</th>
+            <th>{{ _("Ціна") }}</th>
+            <th>{{ _("Хв") }}</th>
+            <th>{{ _("Статус") }}</th>
+            <th>{{ _("Дії") }}</th>
           </tr>
         </thead>
         <tbody>
@@ -178,25 +178,25 @@
               <strong class="app-svc-name">{{ s.name }}</strong>
               {% if s.description %}<div class="app-svc-desc">{{ s.description }}</div>{% endif %}
             </td>
-            <td class="app-svc-num">{{ s.price|uah }}&nbsp;грн</td>
+            <td class="app-svc-num">{{ s.price|uah }}&nbsp;{{ _("грн") }}</td>
             <td class="app-svc-num">{{ s.duration_minutes }}</td>
             <td>
               {% if s.is_active %}
-                <span class="badge active">Активна</span>
+                <span class="badge active">{{ _("Активна") }}</span>
               {% else %}
-                <span class="badge off">Вимкнена</span>
+                <span class="badge off">{{ _("Вимкнена") }}</span>
               {% endif %}
             </td>
             <td>
               <div class="inline-actions app-svc-actions">
-                <a class="btn secondary sm" href="/app/services?edit={{ s.id }}">Редагувати</a>
+                <a class="btn secondary sm" href="/app/services?edit={{ s.id }}">{{ _("Редагувати") }}</a>
                 <form method="post" action="/app/services/{{ s.id }}/toggle">
                   <button class="btn secondary sm" type="submit">
-                    {% if s.is_active %}Вимкнути{% else %}Увімкнути{% endif %}
+                    {% if s.is_active %}{{ _("Вимкнути") }}{% else %}{{ _("Увімкнути") }}{% endif %}
                   </button>
                 </form>
-                <form method="post" action="/app/services/{{ s.id }}/delete" onsubmit="return confirm('Видалити послугу «{{ s.name }}»? Історія записів збережеться.');">
-                  <button class="btn danger sm" type="submit">Видалити</button>
+                <form method="post" action="/app/services/{{ s.id }}/delete" onsubmit="return confirm({{ _('Видалити послугу «{name}»? Історія записів збережеться.', name=s.name)|tojson|forceescape }});">
+                  <button class="btn danger sm" type="submit">{{ _("Видалити") }}</button>
                 </form>
               </div>
             </td>
@@ -207,8 +207,8 @@
     </div>
     {% else %}
     <div class="empty app-svc-empty">
-      <strong>Ще немає послуг</strong>
-      Додайте першу послугу в формі поруч — далі зможете зробити тестовий запис.
+      <strong>{{ _("Ще немає послуг") }}</strong>
+      {{ _("Додайте першу послугу в формі поруч — далі зможете зробити тестовий запис.") }}
     </div>
     {% endif %}
   </div>
@@ -217,86 +217,86 @@
     {% if edit_service %}
     <div class="app-svc-section-head">
       <div>
-        <h3>Редагувати послугу</h3>
+        <h3>{{ _("Редагувати послугу") }}</h3>
         <p class="muted">{{ edit_service.name }}</p>
       </div>
     </div>
     <form method="post" action="/app/services/{{ edit_service.id }}/edit" enctype="multipart/form-data" class="app-svc-form">
-      <label for="name">Назва</label>
+      <label for="name">{{ _("Назва") }}</label>
       <input id="name" name="name" required value="{{ edit_service.name }}" />
 
       <div class="app-svc-field-row">
         <div>
-          <label for="price">Ціна (грн)</label>
+          <label for="price">{{ _("Ціна (грн)") }}</label>
           <input id="price" name="price" value="{{ edit_service.price }}" inputmode="decimal" />
         </div>
         <div>
-          <label for="duration_minutes">Тривалість (хв)</label>
+          <label for="duration_minutes">{{ _("Тривалість (хв)") }}</label>
           <input id="duration_minutes" name="duration_minutes" type="number" min="5" step="5" value="{{ edit_service.duration_minutes }}" />
         </div>
       </div>
 
-      <label for="description">Опис (опційно)</label>
+      <label for="description">{{ _("Опис (опційно)") }}</label>
       <textarea id="description" name="description" rows="3">{{ edit_service.description }}</textarea>
 
       {% if can_photos %}
-      <label for="image">Фото (JPG/PNG/WEBP, до {{ max_image_mb }} МБ)</label>
+      <label for="image">{{ _("Фото (JPG/PNG/WEBP, до {mb} МБ)", mb=max_image_mb) }}</label>
       {% if edit_service.image_path %}
         <div class="app-svc-photo-preview">
           <img class="svc-thumb svc-thumb-lg" src="{{ public_image_url(edit_service.image_path) }}" alt="" />
           <label class="app-svc-remove-photo">
             <input type="checkbox" name="remove_image" value="1" />
-            <span>Видалити поточне фото</span>
+            <span>{{ _("Видалити поточне фото") }}</span>
           </label>
         </div>
       {% endif %}
       <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
       {% else %}
-      <p class="form-hint app-svc-upgrade-hint">Фото послуг — у тарифах <a href="/app/billing?plan=pro">Pro</a> і Business.</p>
+      <p class="form-hint app-svc-upgrade-hint">{{ _("Фото послуг — у тарифах") }} <a href="/app/billing?plan=pro">Pro</a> {{ _("і Business.") }}</p>
       {% endif %}
 
       <div class="form-actions btn-row">
-        <button type="submit">Зберегти</button>
-        <a class="btn secondary" href="/app/services">Скасувати</a>
+        <button type="submit">{{ _("Зберегти") }}</button>
+        <a class="btn secondary" href="/app/services">{{ _("Скасувати") }}</a>
       </div>
     </form>
     {% else %}
     <div class="app-svc-section-head">
       <div>
-        <h3>Додати послугу</h3>
-        <p class="muted">Коротка картка, яку клієнт побачить перед вибором часу.</p>
+        <h3>{{ _("Додати послугу") }}</h3>
+        <p class="muted">{{ _("Коротка картка, яку клієнт побачить перед вибором часу.") }}</p>
       </div>
     </div>
     <form method="post" action="/app/services" enctype="multipart/form-data" class="app-svc-form">
-      <label for="name">Назва</label>
-      <input id="name" name="name" required placeholder="Наприклад, Стрижка" />
+      <label for="name">{{ _("Назва") }}</label>
+      <input id="name" name="name" required placeholder="{{ _('Наприклад, Стрижка') }}" />
 
       <div class="app-svc-field-row">
         <div>
-          <label for="price">Ціна (грн)</label>
+          <label for="price">{{ _("Ціна (грн)") }}</label>
           <input id="price" name="price" value="500" inputmode="decimal" />
         </div>
         <div>
-          <label for="duration_minutes">Тривалість (хв)</label>
+          <label for="duration_minutes">{{ _("Тривалість (хв)") }}</label>
           <input id="duration_minutes" name="duration_minutes" type="number" min="5" step="5" value="60" />
         </div>
       </div>
 
-      <label for="description">Опис (опційно)</label>
-      <textarea id="description" name="description" rows="3" placeholder="Коротко про послугу"></textarea>
+      <label for="description">{{ _("Опис (опційно)") }}</label>
+      <textarea id="description" name="description" rows="3" placeholder="{{ _('Коротко про послугу') }}"></textarea>
 
       {% if can_photos %}
-      <label for="image">Фото (JPG/PNG/WEBP, до {{ max_image_mb }} МБ)</label>
+      <label for="image">{{ _("Фото (JPG/PNG/WEBP, до {mb} МБ)", mb=max_image_mb) }}</label>
       <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
       {% else %}
-      <p class="form-hint app-svc-upgrade-hint">Фото послуг — у тарифах <a href="/app/billing?plan=pro">Pro</a> і Business.</p>
+      <p class="form-hint app-svc-upgrade-hint">{{ _("Фото послуг — у тарифах") }} <a href="/app/billing?plan=pro">Pro</a> {{ _("і Business.") }}</p>
       {% endif %}
 
       <div class="form-actions">
-        <button type="submit"{% if svc_count >= max_services %} disabled title="Досягнуто ліміт тарифу"{% endif %}>Додати послугу</button>
+        <button type="submit"{% if svc_count >= max_services %} disabled title="{{ _('Досягнуто ліміт тарифу') }}"{% endif %}>{{ _("Додати послугу") }}</button>
       </div>
       {% if svc_count >= max_services %}
-      <p class="form-hint">Ліміт тарифу вичерпано. <a href="/app/billing">Оновіть план</a>, щоб додати більше послуг.</p>
+      <p class="form-hint">{{ _("Ліміт тарифу вичерпано.") }} <a href="/app/billing">{{ _("Оновіть план") }}</a>{{ _(", щоб додати більше послуг.") }}</p>
       {% endif %}
     </form>
     {% endif %}

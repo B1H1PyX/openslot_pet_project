@@ -1,5 +1,5 @@
 ﻿{% extends "marketing_base.html" %}
-{% block title %}Помилка {{ status_code }} — {{ app_name|default('OpenSlot') }}{% endblock %}
+{% block title %}{{ _("Помилка {code}", code=status_code) }} — {{ app_name|default('OpenSlot') }}{% endblock %}
 {% block main_class %}wrap{% endblock %}
 {% block content %}
 <div class="card error-page">
@@ -7,8 +7,8 @@
   <h2>{{ title }}</h2>
   <p>{{ message }}</p>
   <div class="btn-row" style="justify-content:center">
-    <a class="btn" href="/">На головну</a>
-    <a class="btn secondary" href="/app">Кабінет</a>
+    <a class="btn" href="/">{{ _("На головну") }}</a>
+    <a class="btn secondary" href="/app">{{ _("Кабінет") }}</a>
   </div>
 </div>
 {% endblock %}

@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.i18n import tr
 from app.db.models import (
     Business,
     BusinessInvite,
@@ -124,9 +125,12 @@ async def can_create_project(db: AsyncSession, user_id: int) -> tuple[bool, str]
     if count >= plan.max_projects:
         return (
             False,
-            f"Зараз доступно {plan.max_projects} "
-            f"{'проєкт' if plan.max_projects == 1 else 'проєкти'}. "
-            "Додайте аддон «Додатковий проєкт» у «Підписка».",
+            tr(
+                "Зараз доступний 1 проєкт. Додайте аддон «Додатковий проєкт» у «Підписка»."
+                if plan.max_projects == 1
+                else "Зараз доступно проєктів: {n}. Додайте аддон «Додатковий проєкт» у «Підписка».",
+                n=plan.max_projects,
+            ),
         )
     return True, ""
 
@@ -140,7 +144,7 @@ async def create_project(
 ) -> Business:
     clean = (name or "").strip()
     if not clean:
-        raise WorkspaceError("Вкажіть назву проєкту")
+        raise WorkspaceError(tr("Вкажіть назву проєкту"))
     ok, message = await can_create_project(db, user.id)
     if not ok:
         raise WorkspaceError(message)
@@ -188,26 +192,30 @@ async def invite_member(
 ) -> str:
     address = (email or "").strip().lower()
     if not address or "@" not in address:
-        raise WorkspaceError("Вкажіть email колеги")
+        raise WorkspaceError(tr("Вкажіть email колеги"))
     if address == (invited_by.email or "").strip().lower():
-        raise WorkspaceError("Це вже ваш акаунт")
+        raise WorkspaceError(tr("Це вже ваш акаунт"))
     try:
         chosen = MemberRole(role)
     except ValueError as exc:
-        raise WorkspaceError("Оберіть роль: адміністратор або співробітник") from exc
+        raise WorkspaceError(tr("Оберіть роль: адміністратор або співробітник")) from exc
     if chosen not in INVITE_ROLES:
-        raise WorkspaceError("Власника не запрошують — він створює проєкт")
+        raise WorkspaceError(tr("Власника не запрошують — він створює проєкт"))
 
     ent = entitlements_for(business.subscription)
     if ent.max_members <= 1:
         raise WorkspaceError(
-            "Команда недоступна на безкоштовній збірці. "
-            "Додайте аддон «Місце в команді» у «Підписка»."
+            tr(
+                "Команда недоступна на безкоштовній збірці. "
+                "Додайте аддон «Місце в команді» у «Підписка»."
+            )
         )
     if await seat_count(db, business.id) >= ent.max_members:
         raise WorkspaceError(
-            f"Ліміт команди: {ent.max_members} людей. "
-            "Додайте ще місця в «Підписка» або приберіть когось."
+            tr(
+                "Ліміт команди: {n} людей. Додайте ще місця в «Підписка» або приберіть когось.",
+                n=ent.max_members,
+            )
         )
 
     existing_user = (
@@ -223,7 +231,7 @@ async def invite_member(
             )
         ).scalar_one_or_none()
         if already:
-            raise WorkspaceError("Ця людина вже в проєкті")
+            raise WorkspaceError(tr("Ця людина вже в проєкті"))
         db.add(
             BusinessMember(
                 business_id=business.id,
@@ -273,9 +281,9 @@ async def get_invite_by_token(db: AsyncSession, token: str) -> BusinessInvite | 
 async def accept_invite(db: AsyncSession, *, token: str, user: User) -> Business:
     invite = await get_invite_by_token(db, token)
     if not invite:
-        raise WorkspaceError("Запрошення недійсне або вже використане")
+        raise WorkspaceError(tr("Запрошення недійсне або вже використане"))
     if invite.email != (user.email or "").strip().lower():
-        raise WorkspaceError("Це запрошення надіслане на іншу пошту")
+        raise WorkspaceError(tr("Це запрошення надіслане на іншу пошту"))
     already = (
         await db.execute(
             select(BusinessMember).where(
@@ -297,7 +305,7 @@ async def accept_invite(db: AsyncSession, *, token: str, user: User) -> Business
     await db.flush()
     business = await db.get(Business, business_id)
     if not business:
-        raise WorkspaceError("Проєкт не знайдено")
+        raise WorkspaceError(tr("Проєкт не знайдено"))
     return business
 
 
@@ -333,8 +341,8 @@ async def list_invites(db: AsyncSession, business_id: int) -> list[BusinessInvit
 async def remove_member(db: AsyncSession, *, business_id: int, member_id: int) -> None:
     member = await db.get(BusinessMember, member_id)
     if not member or member.business_id != business_id:
-        raise WorkspaceError("Учасника не знайдено")
+        raise WorkspaceError(tr("Учасника не знайдено"))
     if member.role == MemberRole.owner:
-        raise WorkspaceError("Власника не можна прибрати")
+        raise WorkspaceError(tr("Власника не можна прибрати"))
     await db.delete(member)
     await db.flush()

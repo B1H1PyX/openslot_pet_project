@@ -1,0 +1,4 @@
+{# UA/EN switch: static/js/app.js saves the choice (cookie for the server, localStorage for React) and reloads. #}
+{% set other = 'uk' if current_lang() == 'en' else 'en' %}
+<button type="button" class="lang-switch" data-set-lang="{{ other }}" lang="{{ other }}"
+        {% set label = 'English' if other == 'en' else 'Ukrainian' %}aria-label="{{ label }}" title="{{ label }}">{{ 'UA' if other == 'uk' else 'EN' }}</button>
