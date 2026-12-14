@@ -1,0 +1,117 @@
+# Production stack for a single VPS (project name → volumes openslot_*).
+#   cp .env.example .env   # fill secrets below — never commit .env
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Put Caddy/nginx/Traefik in front of api (127.0.0.1:8000).
+#
+# Hard stops (see docs/RELEASE.md § VPS smoke gate) — fill in .env, no secrets here:
+#   DEBUG=false          (compose also forces false on api/bot/reminders)
+#   SECRET_KEY           ≥32 random chars (not the .env.example placeholder)
+#   POSTGRES_PASSWORD    required — compose fails without it (?Set …)
+#   BASE_URL             https://your-domain (public HTTPS origin)
+#   ADMIN_EMAILS         real operator emails (comma-separated)
+#   SUPPORT_BOT_TOKEN + SUPPORT_BOT_USERNAME   platform support bot
+# Never --scale api=2 / --scale bot=2 (one api + one bot supervisor).
+
+name: openslot
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-openslot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-openslot}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-openslot} -d ${POSTGRES_DB:-openslot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    command: >
+      uvicorn app.main:app --host 0.0.0.0 --port 8000
+      --proxy-headers --forwarded-allow-ips=*
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-openslot}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-openslot}
+      REDIS_URL: redis://redis:6379/0
+      EMBED_BOT_POLLING: "false"
+      DEBUG: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - uploads:/app/app/static/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request,sys;
+          sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Operator-run bot supervisor. With public https BASE_URL it reconciles Telegram
+  # webhooks (api serves updates); otherwise it long-polls. Never --scale bot=2.
+  bot:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    command: python -m app.bot.run
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-openslot}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-openslot}
+      REDIS_URL: redis://redis:6379/0
+      DEBUG: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+  reminders:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    command: python -m app.workers.reminders
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-openslot}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-openslot}
+      REDIS_URL: redis://redis:6379/0
+      DEBUG: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+    name: openslot_pgdata
+  uploads:
+    name: openslot_uploads

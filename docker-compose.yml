@@ -1,0 +1,72 @@
+# Local development stack. For production use docker-compose.prod.yml.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bookbot
+      POSTGRES_PASSWORD: bookbot
+      POSTGRES_DB: bookbot
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookbot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://bookbot:bookbot@db:5432/bookbot
+      REDIS_URL: redis://redis:6379/0
+      EMBED_BOT_POLLING: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Hosts every tenant bot. Locally BASE_URL is not public, so this long-polls.
+  bot:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: python -m app.bot.run
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://bookbot:bookbot@db:5432/bookbot
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+
+# SPA cutover (phase 4+6): npm run build in frontend/ → FastAPI serves dist for
+# React /app slices + /auth login|register. Shop/CRM/builder Jinja until migrated.
+# /admin and public /b remain Jinja in SPA v1.
