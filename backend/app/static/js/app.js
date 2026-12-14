@@ -1,4 +1,12 @@
 document.addEventListener("click", (e) => {
+  // Mobile cabinet menu: the sidebar collapses to a header bar under 900px.
+  const menuToggle = e.target.closest("[data-app-menu-toggle]");
+  if (menuToggle) {
+    const sidebar = menuToggle.closest("[data-app-sidebar]");
+    const open = sidebar ? sidebar.classList.toggle("is-open") : false;
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    return;
+  }
   const toggle = e.target.closest("[data-theme-toggle]");
   if (toggle) {
     const root = document.documentElement;

@@ -36,10 +36,18 @@ export default function App() {
         <Route path="/auth/register" element={<RegisterPage />} />
         <Route path="/app" element={<AppShell />}>
           <Route index element={<AppHome />} />
-          <Route path="appointments" element={<AppAppointments title="Записи" />} />
+          <Route path="appointments" element={<AppAppointments />} />
           <Route path="services" element={<AppServices />} />
-          <Route path="schedule" element={<AppAppointments title="Розклад" />} />
-          <Route path="customers" element={<PlaceholderPage title="Клієнти" />} />
+          <Route path="schedule" element={<AppAppointments title="nav.schedule" />} />
+          <Route
+            path="customers"
+            element={
+              <PlaceholderPage
+                title="nav.customers"
+                hint={DEMO ? 'placeholder.customersDemo' : undefined}
+              />
+            }
+          />
           <Route path="bot" element={<AppBot />} />
           <Route path="billing" element={<AppBilling />} />
           <Route path="settings" element={<AppSettings />} />

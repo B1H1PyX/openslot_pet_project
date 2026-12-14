@@ -4982,3 +4982,27 @@ html[data-theme="dark"] .pb-reviews-card .rating-stars:only-child,
 html[data-theme="dark"] .empty .rating-stars {
   display: none;
 }
+
+/* ==========================================================================
+   Cabinet sidebar: layout fixes. Kept last on purpose: the theme overrides
+   above re-set grid columns and borders without a media query, which used to
+   keep a 260px sidebar on phones and squeeze the page to ~110px.
+   ========================================================================== */
+.app-sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.app-menu-toggle { display: none; }
+.app-side-menu { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; }
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .app-sidebar {
+    position: sticky; top: 0; z-index: 30;
+    height: auto; max-height: 100vh; overflow: auto;
+    padding: 8px 14px;
+    border-right: 0; border-bottom: 1px solid var(--line);
+  }
+  .app-brand { padding: 6px 4px; margin: 0; }
+  .app-menu-toggle { display: inline-flex; }
+  .app-side-menu { display: none; padding-bottom: 12px; }
+  .app-sidebar.is-open .app-side-menu { display: flex; }
+  .app-side-nav { flex-direction: row; flex-wrap: wrap; }
+  .app-main { max-width: none; }
+}

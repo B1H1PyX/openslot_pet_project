@@ -3,14 +3,17 @@ import { Link, useOutletContext } from 'react-router-dom'
 import type { AuthSession } from '../../api/auth'
 import { fetchHome } from '../../api/cabinet'
 import type { HomeSummary } from '../../api/cabinet'
+import { useI18n } from '../../i18n'
 
 export function AppHome() {
   const { session } = useOutletContext<{ session: AuthSession }>()
+  const { t, lang } = useI18n()
   const [home, setHome] = useState<HomeSummary | null>(null)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
-  const name = session.user?.full_name || session.user?.email || 'майстре'
+  const name = session.user?.full_name || session.user?.email || t('home.defaultName')
 
+  // Refetch on language change: the demo API localises its activation steps.
   useEffect(() => {
     let cancelled = false
     ;(async () => {
@@ -18,13 +21,13 @@ export function AppHome() {
         const data = await fetchHome()
         if (!cancelled) setHome(data)
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Помилка завантаження')
+        if (!cancelled) setError(err instanceof Error ? err.message : t('home.loadError'))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [t, lang])
 
   const step = home?.next_step
 
@@ -37,19 +40,17 @@ export function AppHome() {
   return (
     <div className="stack">
       <header>
-        <h1>Кабінет записів</h1>
-        <p className="muted">
-          Вітаємо, {name}. Додайте послугу й відкрийте слоти — клієнти запишуться самі.
-        </p>
+        <h1>{t('home.title')}</h1>
+        <p className="muted">{t('home.welcome', { name })}</p>
       </header>
 
       {error ? <div className="error">{error}</div> : null}
 
-      {!home && !error ? <p className="muted">Завантаження огляду…</p> : null}
+      {!home && !error ? <p className="muted">{t('home.loading')}</p> : null}
 
       {home && step ? (
         <div className="card" data-activation-next>
-          <p className="chip">Наступний крок · {home.setup_percent}%</p>
+          <p className="chip">{t('home.nextStep', { percent: home.setup_percent })}</p>
           <h2>{step.title}</h2>
           <p className="muted">{step.hint}</p>
           {step.external ? (
@@ -66,14 +67,14 @@ export function AppHome() {
 
       {home && !step ? (
         <div className="card">
-          <h2>Готово до записів</h2>
-          <p className="muted">Базовий шлях активації пройдено. Поділіться сторінкою запису з клієнтами.</p>
+          <h2>{t('home.ready')}</h2>
+          <p className="muted">{t('home.readyLead')}</p>
           <div className="btn-row">
             <a className="btn" href={home.public_url} target="_blank" rel="noreferrer">
-              Відкрити сторінку запису
+              {t('home.openPage')}
             </a>
             <button className="btn secondary" type="button" onClick={copyPublicUrl}>
-              {copied ? 'Посилання скопійовано' : 'Копіювати посилання'}
+              {copied ? t('home.copied') : t('home.copy')}
             </button>
           </div>
         </div>
@@ -82,12 +83,12 @@ export function AppHome() {
       {home ? (
         <div className="card card-soft" data-home-stats>
           <p className="muted small">
-            Сьогодні записів: <strong>{home.today_appointments_count}</strong>
+            {t('home.today')} <strong>{home.today_appointments_count}</strong>
             {' · '}
-            Послуг: <strong>{home.services_count}</strong>
+            {t('home.servicesCount')} <strong>{home.services_count}</strong>
           </p>
           <p className="muted small">
-            Публічне посилання:{' '}
+            {t('home.publicLink')}{' '}
             <a href={home.public_url} target="_blank" rel="noreferrer">
               {home.public_path}
             </a>

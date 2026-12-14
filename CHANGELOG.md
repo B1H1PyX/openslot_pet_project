@@ -3,6 +3,29 @@
 All notable changes to OpenSlot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-14
+
+### Added
+- English version of the React cabinet, sign-in pages and the live demo (UI copy, dates, statuses,
+  plans and the demo API's messages and seeded services). Language switch in the sidebar, on the
+  sign-in pages and in Settings; the default follows the browser and is shared with the showcase site.
+- Dark theme switch in the cabinet sidebar and on the sign-in pages; the theme follows the system by
+  default, is applied before first paint and is shared with the Jinja pages (`openslot-theme`).
+- Dark theme for the GitHub Pages showcase site.
+
+### Fixed
+- Jinja cabinet on phones: a later style rule kept the 260px sidebar next to the page, squeezing the
+  content to about 110px. The sidebar now collapses to a header bar with a "Menu" button under 900px.
+- React cabinet sidebar scrolled away with long pages, hiding Settings and Log out; it is now sticky
+  and full height. On phones it collapses to a header bar with a "Menu" button instead of taking half
+  the first screen.
+- "Customers" and "Settings" in the React sidebar opened a placeholder with the real server, although
+  the server has full pages there; they now load the real pages.
+- The Jinja settings page put its theme card inside the `<title>` block, so the tab title showed HTML
+  and the card was missing from the page.
+- A new cabinet section opens at the top instead of at the previous page's scroll position.
+- The demo banner kept white text on a light teal background in dark mode.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
@@ -114,5 +137,6 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - First MVP: businesses, services, working hours, free-slot calculation, public booking page,
   owner cabinet, Telegram booking bot and reminder worker on FastAPI with SQLAlchemy 2 async.
 
+[1.2.0]: https://github.com/B1H1PyX/openslot_pet_project/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/B1H1PyX/openslot_pet_project/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/B1H1PyX/openslot_pet_project/releases/tag/v1.0.0

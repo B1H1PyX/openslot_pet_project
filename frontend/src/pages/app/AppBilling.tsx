@@ -2,23 +2,13 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { fetchBilling, startCheckout } from '../../api/cabinet'
 import type { BillingSummary, CheckoutRequest } from '../../api/cabinet'
-
-const PAYMENT_STATUS: Record<string, string> = {
-  pending: 'очікує',
-  confirmed: 'оплачено',
-  rejected: 'відхилено',
-}
-
-function formatMoney(v: number | null | undefined) {
-  if (v == null) return 'за домовленістю'
-  return `${Number(v).toLocaleString('uk-UA')} ₴`
-}
-
-function formatPeriod(period: string) {
-  return period === 'annual' ? 'Щорічно' : 'Щомісяця'
-}
+import { useI18n } from '../../i18n'
 
 export function AppBilling() {
+  const { t, tm, locale } = useI18n()
+  const formatMoney = (v: number | null | undefined) =>
+    v == null ? t('common.byAgreement') : `${Number(v).toLocaleString(locale)} ₴`
+  const formatDate = (iso: string) => new Date(iso).toLocaleDateString(locale)
   const [data, setData] = useState<BillingSummary | null>(null)
   const [error, setError] = useState('')
   const [plan, setPlan] = useState('')
@@ -38,13 +28,13 @@ export function AppBilling() {
         setPlan((current ?? paid[0])?.code ?? '')
         setPeriod(billing.period === 'annual' ? 'annual' : 'monthly')
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Помилка')
+        if (!cancelled) setError(err instanceof Error ? err.message : t('common.error'))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [t])
 
   async function pay(payload: CheckoutRequest) {
     setBusy(true)
@@ -54,7 +44,7 @@ export function AppBilling() {
       // Hosted payment page is a full page, like a real PSP redirect.
       window.location.assign(res.redirect)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не вдалося почати оплату')
+      setError(err instanceof Error ? err.message : t('billing.startFailed'))
       setBusy(false)
     }
   }
@@ -78,76 +68,74 @@ export function AppBilling() {
   return (
     <div className="stack">
       <header>
-        <h1>Підписка</h1>
-        <p className="muted">Тариф, статус і оплата кабінету записів.</p>
+        <h1>{t('billing.title')}</h1>
+        <p className="muted">{t('billing.lead')}</p>
       </header>
 
       {error ? <div className="error" role="alert">{error}</div> : null}
-      {!data && !error ? <p className="muted">Завантаження…</p> : null}
+      {!data && !error ? <p className="muted">{t('common.loading')}</p> : null}
 
       {data ? (
         <>
           <div className="card">
-            <p className="chip">{data.status_label}</p>
+            <p className="chip">{tm(`subStatus.${data.status}`) ?? data.status_label}</p>
             <h2 style={{ marginTop: '0.5rem' }}>{data.plan_name}</h2>
             <p className="muted">
-              {formatPeriod(data.period)}
+              {data.period === 'annual' ? t('billing.annual') : t('billing.monthly')}
               {data.channel_label ? ` · ${data.channel_label}` : ''}
             </p>
             {data.status === 'trialing' && data.trial_ends_at ? (
-              <p className="muted">
-                Пробний період до {new Date(data.trial_ends_at).toLocaleDateString('uk-UA')}
-              </p>
+              <p className="muted">{t('billing.trialUntil', { date: formatDate(data.trial_ends_at) })}</p>
             ) : null}
             {data.current_period_end ? (
               <p className="muted">
-                Оплачено до {new Date(data.current_period_end).toLocaleDateString('uk-UA')}
+                {t('billing.paidUntil', { date: formatDate(data.current_period_end) })}
               </p>
             ) : null}
-            <p className="muted">Баланс рахунку: {formatMoney(data.wallet_balance_uah)}</p>
+            <p className="muted">{t('billing.wallet', { amount: formatMoney(data.wallet_balance_uah) })}</p>
           </div>
 
           {data.card_checkout && paidPlans.length > 0 ? (
             <div className="card">
-              <h2>Оплатити карткою</h2>
+              <h2>{t('billing.payByCard')}</h2>
               <form onSubmit={onPayPlan}>
                 <div className="field-row">
                   <div className="field">
-                    <label htmlFor="pay-plan">Тариф</label>
+                    <label htmlFor="pay-plan">{t('billing.plan')}</label>
                     <select id="pay-plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
                       {paidPlans.map((p) => (
                         <option key={p.code} value={p.code}>
-                          {p.name} — {formatMoney(p.price_uah)}/міс
+                          {p.name} — {formatMoney(p.price_uah)}
+                          {t('common.perMonth')}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div className="field">
-                    <label htmlFor="pay-period">Період</label>
+                    <label htmlFor="pay-period">{t('billing.period')}</label>
                     <select
                       id="pay-period"
                       value={period}
                       onChange={(e) => setPeriod(e.target.value === 'annual' ? 'annual' : 'monthly')}
                     >
-                      <option value="monthly">Місяць</option>
-                      <option value="annual">Рік (вигідніше)</option>
+                      <option value="monthly">{t('billing.periodMonth')}</option>
+                      <option value="annual">{t('billing.periodYear')}</option>
                     </select>
                   </div>
                 </div>
                 <button className="btn" type="submit" disabled={busy || !plan}>
                   {busy
-                    ? 'Відкриваємо оплату…'
-                    : `Оплатити${selectedPrice ? ` ${formatMoney(selectedPrice)}` : ''}`}
+                    ? t('billing.opening')
+                    : `${t('billing.pay')}${selectedPrice ? ` ${formatMoney(selectedPrice)}` : ''}`}
                 </button>
                 <p className="muted" style={{ marginTop: '0.6rem' }}>
-                  Сума включає аддони вашої збірки та знижки. Тестовий шлюз:
-                  реальні гроші не списуються.
+                  {t('billing.payNote')}
                 </p>
               </form>
 
               <form onSubmit={onTopup} style={{ marginTop: '1.25rem' }}>
                 <div className="field">
-                  <label htmlFor="pay-topup">Поповнити баланс, ₴</label>
+                  <label htmlFor="pay-topup">{t('billing.topupLabel')}</label>
                   <input
                     id="pay-topup"
                     type="number"
@@ -158,19 +146,19 @@ export function AppBilling() {
                   />
                 </div>
                 <button className="btn secondary" type="submit" disabled={busy}>
-                  Поповнити
+                  {t('billing.topup')}
                 </button>
               </form>
             </div>
           ) : data.payment_instructions ? (
             <div className="card">
-              <h2>Як оплатити</h2>
+              <h2>{t('billing.howToPay')}</h2>
               <p style={{ whiteSpace: 'pre-wrap' }}>{data.payment_instructions}</p>
             </div>
           ) : null}
 
           <div className="card">
-            <h2>Тарифи</h2>
+            <h2>{t('billing.plans')}</h2>
             <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: '0.75rem' }}>
               {data.plans.map((p) => (
                 <li
@@ -178,10 +166,14 @@ export function AppBilling() {
                   style={{ padding: '0.75rem 0', borderBottom: '1px solid var(--line, #ddd5c8)' }}
                 >
                   <strong>{p.name}</strong>
-                  <span className="muted"> · {formatMoney(p.price_uah)}/міс</span>
+                  <span className="muted">
+                    {' '}
+                    · {formatMoney(p.price_uah)}
+                    {t('common.perMonth')}
+                  </span>
                   {p.tagline ? (
                     <p className="muted" style={{ margin: '0.25rem 0 0' }}>
-                      {p.tagline}
+                      {tm(`plan.${p.code}`) ?? p.tagline}
                     </p>
                   ) : null}
                 </li>
@@ -191,13 +183,13 @@ export function AppBilling() {
 
           {data.recent_payments.length > 0 ? (
             <div className="card">
-              <h2>Останні платежі</h2>
+              <h2>{t('billing.recent')}</h2>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {data.recent_payments.map((p) => (
                   <li key={p.id} className="muted" style={{ padding: '0.4rem 0' }}>
-                    {formatMoney(p.amount_uah)} · {PAYMENT_STATUS[p.status] ?? p.status}
-                    {p.kind === 'topup' ? ' · поповнення' : ` · ${p.plan_code}`}
-                    {p.card_last4 ? ` · картка •••• ${p.card_last4}` : ''}
+                    {formatMoney(p.amount_uah)} · {tm(`payment.${p.status}`) ?? p.status}
+                    {p.kind === 'topup' ? ` · ${t('billing.kindTopup')}` : ` · ${p.plan_code}`}
+                    {p.card_last4 ? ` · ${t('billing.card', { last4: p.card_last4 })}` : ''}
                     {p.status === 'rejected' && p.reject_reason ? ` · ${p.reject_reason}` : ''}
                   </li>
                 ))}
