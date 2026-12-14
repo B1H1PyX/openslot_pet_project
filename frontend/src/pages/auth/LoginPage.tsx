@@ -3,10 +3,15 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../../api/auth'
 
+// Public demo account (same as scripts/seed_demo.py); empty outside demo builds.
+const DEMO = import.meta.env.VITE_DEMO === '1'
+const DEMO_LOGIN = DEMO ? 'demo@openslot.local' : ''
+const DEMO_PASSWORD = DEMO ? 'demo-password' : ''
+
 export function LoginPage() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState(DEMO_LOGIN)
+  const [password, setPassword] = useState(DEMO_PASSWORD)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -34,6 +39,12 @@ export function LoginPage() {
         <p className="chip">Онлайн-запис · OpenSlot</p>
         <h1>Вхід до кабінету</h1>
         <p className="muted">Керуйте записами клієнтів.</p>
+        {DEMO ? (
+          <p className="demo-hint small">
+            Демо-акаунт уже підставлено: <strong>{DEMO_LOGIN}</strong> / <strong>{DEMO_PASSWORD}</strong>.
+            Просто натисніть «Увійти».
+          </p>
+        ) : null}
         {error ? <div className="error">{error}</div> : null}
         <div className="field">
           <label htmlFor="email">Email</label>

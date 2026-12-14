@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 type Props = { title: string; hint?: string }
 
 export function PlaceholderPage({ title, hint }: Props) {
@@ -8,9 +10,9 @@ export function PlaceholderPage({ title, hint }: Props) {
         <p className="muted">
           {hint || 'Сторінка в розробці. Зараз доступний онлайн-запис для майстрів.'}
         </p>
-        <a className="btn" href="/app/services">
+        <Link className="btn" to="/app/services">
           До послуг
-        </a>
+        </Link>
       </div>
     </div>
   )

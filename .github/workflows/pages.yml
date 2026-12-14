@@ -1,9 +1,11 @@
 name: Pages
 
+# Showcase site (site/) plus the live demo: the React cabinet built in demo mode,
+# with the API mocked in the browser, published under /<repo>/demo/.
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "frontend/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,16 +18,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the demo cabinet
+        working-directory: frontend
+        env:
+          DEMO_BASE: /${{ github.event.repository.name }}/demo/
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:demo
+      - name: Assemble site + demo
+        run: |
+          mkdir -p _site
+          cp -R site/. _site/
+          cp -R frontend/dist-demo _site/demo
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@v4

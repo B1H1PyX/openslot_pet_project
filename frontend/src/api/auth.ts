@@ -62,11 +62,13 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     headers['X-CSRF-Token'] = csrfToken
   }
 
-  const res = await fetch(path, {
-    credentials: 'include',
-    ...init,
-    headers,
-  })
+  const request: RequestInit = { credentials: 'include', ...init, headers }
+  // VITE_DEMO is replaced at build time, so production bundles drop this branch
+  // and never include the mock (see vite.config.ts and the CI bundle check).
+  const res =
+    import.meta.env.VITE_DEMO === '1'
+      ? await (await import('../demo/mockApi')).demoFetch(path, request)
+      : await fetch(path, request)
   const data = (await res.json().catch(() => ({}))) as T & {
     error?: string
     csrf_token?: string | null

@@ -47,3 +47,14 @@ npm run build   # → dist/
 
 Пізніше (фаза 6 cutover): FastAPI віддає `frontend/dist` для `/app/*`.
 Див. коментар у кореневому `docker-compose.yml` і `docs/SPA_CUTOVER.md`.
+
+## Live demo build (GitHub Pages)
+
+```bash
+npm run dev:demo     # http://127.0.0.1:5173/openslot_pet_project/demo/ — no backend needed
+npm run build:demo   # → dist-demo/, base /openslot_pet_project/demo/ (override with DEMO_BASE)
+```
+
+`--mode demo` loads `.env.demo` (`VITE_DEMO=1`): `api()` sends requests to the in-browser mock in
+`src/demo/` instead of the server, and the router adds `/pay/:orderId` and `/b/:slug`. Production
+`npm run build` never includes it; `npm run check:bundle` proves that on `dist/`.

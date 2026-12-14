@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>OpenSlot</title>
+  <script>
+    // GitHub Pages has no SPA fallback. Deep links into the demo cabinet
+    // (/<repo>/demo/app/billing) land here; send them to the demo's index.html
+    // with the path in ?p=, and frontend/src/main.tsx restores it before routing.
+    (function () {
+      var l = window.location;
+      var base = '/' + l.pathname.split('/')[1] + '/demo/';
+      if (l.pathname.indexOf(base) === 0) {
+        var rest = l.pathname.slice(base.length) + l.search;
+        l.replace(base + '?p=' + encodeURIComponent(rest) + l.hash);
+      }
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; color: #1c1917; background: #faf7f2; }
+    a { color: #0f6b5c; }
+  </style>
+</head>
+<body>
+  <p>Page not found · Сторінку не знайдено. <a href="./">OpenSlot</a></p>
+</body>
+</html>
