@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block title %}Послуги — {{ business.name }}{% endblock %}
+{% block head %}
+<style>
+.app-svc-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+  max-width: none;
+}
+.app-svc-head > div:first-child { max-width: 46rem; }
+.app-svc-limit {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(145deg, rgba(15, 118, 110, 0.06), transparent 70%),
+    var(--card);
+  box-shadow: var(--shadow-xs);
+  min-width: 7.5rem;
+  text-align: right;
+}
+.app-svc-limit-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.app-svc-limit strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.app-svc-grid { align-items: start; }
+.app-svc-section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.app-svc-section-head h3 { margin: 0 0 4px; }
+.app-svc-section-head p { margin: 0; font-size: 0.92rem; }
+
+.app-svc-table .app-svc-col-thumb { width: 56px; }
+.app-svc-table td { vertical-align: top; padding-top: 14px; padding-bottom: 14px; }
+.app-svc-table tr.is-editing td {
+  background: rgba(15, 118, 110, 0.055);
+}
+.app-svc-table tr.is-off td { opacity: 0.72; }
+.app-svc-name { display: block; margin-bottom: 2px; }
+.app-svc-desc {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  max-width: 28rem;
+}
+.app-svc-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+.app-svc-actions { flex-wrap: nowrap; }
+.app-svc-empty { margin-top: 4px; }
+
+.app-svc-form-card.is-editing {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 1px var(--accent-line), var(--shadow);
+}
+.app-svc-form-card {
+  position: sticky;
+  top: 16px;
+}
+.app-svc-form .app-svc-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.app-svc-form .app-svc-field-row label { margin-top: 14px; }
+.app-svc-photo-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card-soft);
+}
+.app-svc-photo-preview .svc-thumb-lg { margin-bottom: 0; }
+.app-svc-remove-photo {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+.app-svc-upgrade-hint {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  border: 1px solid #bfdbfe;
+  color: var(--info);
+}
+.app-svc-upgrade-hint a { font-weight: 700; }
+
+@media (max-width: 900px) {
+  .app-svc-head { flex-direction: column; }
+  .app-svc-limit { text-align: left; align-self: flex-start; }
+  .app-svc-form-card { position: static; }
+  .app-svc-actions { flex-wrap: wrap; }
+}
+@media (max-width: 520px) {
+  .app-svc-form .app-svc-field-row { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+{% block content %}
+{% set svc_count = services|length %}
+<div class="page-head app-svc-head">
+  <div>
+    <p class="app-home-eyebrow">Каталог для клієнтів</p>
+    <h2>Послуги</h2>
+    <p>Ці позиції бачать клієнти в боті та на сторінці запису. Назва, ціна й тривалість — основа онлайн-запису.</p>
+  </div>
+  <div class="app-svc-limit" title="Ліміт тарифу">
+    <span class="app-svc-limit-label">Ліміт тарифу</span>
+    <strong>{{ svc_count }} / {{ max_services }}</strong>
+  </div>
+</div>
+
+<div class="grid-2 app-svc-grid">
+  <div class="card app-svc-list-card">
+    <div class="app-svc-section-head">
+      <div>
+        <h3>Список</h3>
+        <p class="muted">{% if svc_count %}У каталозі: {{ svc_count }}{% else %}Поки порожньо — додайте першу справа{% endif %}</p>
+      </div>
+    </div>
+
+    {% if services %}
+    <div class="table-wrap">
+      <table class="table app-svc-table">
+        <thead>
+          <tr>
+            <th class="app-svc-col-thumb"></th>
+            <th>Назва</th>
+            <th>Ціна</th>
+            <th>Хв</th>
+            <th>Статус</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in services %}
+          <tr class="{% if edit_service and edit_service.id == s.id %}is-editing{% endif %}{% if not s.is_active %} is-off{% endif %}">
+            <td class="app-svc-col-thumb">
+              {% if s.image_path %}
+                <img class="svc-thumb" src="{{ public_image_url(s.image_path) }}" alt="" />
+              {% else %}
+                <div class="svc-thumb svc-thumb-empty" aria-hidden="true"></div>
+              {% endif %}
+            </td>
+            <td>
+              <strong class="app-svc-name">{{ s.name }}</strong>
+              {% if s.description %}<div class="app-svc-desc">{{ s.description }}</div>{% endif %}
+            </td>
+            <td class="app-svc-num">{{ s.price|uah }}&nbsp;грн</td>
+            <td class="app-svc-num">{{ s.duration_minutes }}</td>
+            <td>
+              {% if s.is_active %}
+                <span class="badge active">Активна</span>
+              {% else %}
+                <span class="badge off">Вимкнена</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="inline-actions app-svc-actions">
+                <a class="btn secondary sm" href="/app/services?edit={{ s.id }}">Редагувати</a>
+                <form method="post" action="/app/services/{{ s.id }}/toggle">
+                  <button class="btn secondary sm" type="submit">
+                    {% if s.is_active %}Вимкнути{% else %}Увімкнути{% endif %}
+                  </button>
+                </form>
+                <form method="post" action="/app/services/{{ s.id }}/delete" onsubmit="return confirm('Видалити послугу «{{ s.name }}»? Історія записів збережеться.');">
+                  <button class="btn danger sm" type="submit">Видалити</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty app-svc-empty">
+      <strong>Ще немає послуг</strong>
+      Додайте першу послугу в формі поруч — далі зможете зробити тестовий запис.
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card app-svc-form-card{% if edit_service %} is-editing{% endif %}">
+    {% if edit_service %}
+    <div class="app-svc-section-head">
+      <div>
+        <h3>Редагувати послугу</h3>
+        <p class="muted">{{ edit_service.name }}</p>
+      </div>
+    </div>
+    <form method="post" action="/app/services/{{ edit_service.id }}/edit" enctype="multipart/form-data" class="app-svc-form">
+      <label for="name">Назва</label>
+      <input id="name" name="name" required value="{{ edit_service.name }}" />
+
+      <div class="app-svc-field-row">
+        <div>
+          <label for="price">Ціна (грн)</label>
+          <input id="price" name="price" value="{{ edit_service.price }}" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="duration_minutes">Тривалість (хв)</label>
+          <input id="duration_minutes" name="duration_minutes" type="number" min="5" step="5" value="{{ edit_service.duration_minutes }}" />
+        </div>
+      </div>
+
+      <label for="description">Опис (опційно)</label>
+      <textarea id="description" name="description" rows="3">{{ edit_service.description }}</textarea>
+
+      {% if can_photos %}
+      <label for="image">Фото (JPG/PNG/WEBP, до {{ max_image_mb }} МБ)</label>
+      {% if edit_service.image_path %}
+        <div class="app-svc-photo-preview">
+          <img class="svc-thumb svc-thumb-lg" src="{{ public_image_url(edit_service.image_path) }}" alt="" />
+          <label class="app-svc-remove-photo">
+            <input type="checkbox" name="remove_image" value="1" />
+            <span>Видалити поточне фото</span>
+          </label>
+        </div>
+      {% endif %}
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+      {% else %}
+      <p class="form-hint app-svc-upgrade-hint">Фото послуг — у тарифах <a href="/app/billing?plan=pro">Pro</a> і Business.</p>
+      {% endif %}
+
+      <div class="form-actions btn-row">
+        <button type="submit">Зберегти</button>
+        <a class="btn secondary" href="/app/services">Скасувати</a>
+      </div>
+    </form>
+    {% else %}
+    <div class="app-svc-section-head">
+      <div>
+        <h3>Додати послугу</h3>
+        <p class="muted">Коротка картка, яку клієнт побачить перед вибором часу.</p>
+      </div>
+    </div>
+    <form method="post" action="/app/services" enctype="multipart/form-data" class="app-svc-form">
+      <label for="name">Назва</label>
+      <input id="name" name="name" required placeholder="Наприклад, Стрижка" />
+
+      <div class="app-svc-field-row">
+        <div>
+          <label for="price">Ціна (грн)</label>
+          <input id="price" name="price" value="500" inputmode="decimal" />
+        </div>
+        <div>
+          <label for="duration_minutes">Тривалість (хв)</label>
+          <input id="duration_minutes" name="duration_minutes" type="number" min="5" step="5" value="60" />
+        </div>
+      </div>
+
+      <label for="description">Опис (опційно)</label>
+      <textarea id="description" name="description" rows="3" placeholder="Коротко про послугу"></textarea>
+
+      {% if can_photos %}
+      <label for="image">Фото (JPG/PNG/WEBP, до {{ max_image_mb }} МБ)</label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+      {% else %}
+      <p class="form-hint app-svc-upgrade-hint">Фото послуг — у тарифах <a href="/app/billing?plan=pro">Pro</a> і Business.</p>
+      {% endif %}
+
+      <div class="form-actions">
+        <button type="submit"{% if svc_count >= max_services %} disabled title="Досягнуто ліміт тарифу"{% endif %}>Додати послугу</button>
+      </div>
+      {% if svc_count >= max_services %}
+      <p class="form-hint">Ліміт тарифу вичерпано. <a href="/app/billing">Оновіть план</a>, щоб додати більше послуг.</p>
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

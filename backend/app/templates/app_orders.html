@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Замовлення — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Замовлення</h2>
+  <p>Робочий стіл: нові замовлення, фільтр, друк чека й контакт клієнта.</p>
+</div>
+
+<div class="orders-desk" data-new-count="{{ new_count }}">
+  <div class="orders-desk-bar">
+    <span id="orders-new-count" class="badge {% if new_count %}active{% else %}off{% endif %}">Нових: {{ new_count }}</span>
+    <nav class="orders-filters">
+      <a class="{% if not current_status %}active{% endif %}" href="/app/orders">Усі</a>
+      {% for code, label in status_choices %}
+      <a class="{% if current_status == code %}active{% endif %}" href="/app/orders?status={{ code }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <div class="card">
+    {% if orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Клієнт</th>
+            <th>Склад</th>
+            <th>Сума</th>
+            <th>Статус</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for o in orders %}
+          <tr>
+            <td>#{{ o.id }}</td>
+            <td>
+              <strong>{{ o.customer.name if o.customer else '—' }}</strong>
+              <div class="muted">{{ o.customer.phone if o.customer else '' }}{% if o.table_label %} · стіл {{ o.table_label }}{% endif %}</div>
+            </td>
+            <td>
+              {% for item in o.items %}
+                {{ item.name }} ×{{ item.qty }}{% if not loop.last %}<br>{% endif %}
+              {% endfor %}
+            </td>
+            <td>{{ o.total }} грн</td>
+            <td>
+              <form method="post" action="/app/orders/{{ o.id }}/status">
+                <input type="hidden" name="return_status" value="{{ current_status }}" />
+                <select name="status" onchange="this.form.submit()">
+                  {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if o.status.value == code %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+            </td>
+            <td>
+              <div class="inline-actions">
+                {% if o.customer and o.customer.phone %}
+                <a class="btn sm" href="tel:{{ o.customer.phone }}">Написати</a>
+                {% endif %}
+                <a class="btn sm secondary" href="/app/orders/{{ o.id }}/print" target="_blank">Друк</a>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <strong>Немає замовлень</strong>
+      Зробіть тестове замовлення на вітрині — так перевірите шлях клієнта.
+      <div class="btn-row" style="justify-content:center;margin-top:12px">
+        <a class="btn sm" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Відкрити вітрину</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var desk = document.querySelector(".orders-desk");
+  if (!desk) return;
+  var n = parseInt(desk.getAttribute("data-new-count") || "0", 10);
+  if (!n || !window.AudioContext) return;
+  try {
+    var ctx = new AudioContext();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.frequency.value = 880;
+    gain.gain.value = 0.04;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(function () { osc.stop(); ctx.close(); }, 180);
+  } catch (e) {}
+})();
+</script>
+{% endblock %}

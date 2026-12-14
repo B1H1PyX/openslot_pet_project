@@ -1,0 +1,45 @@
+document.addEventListener("click", (e) => {
+  const toggle = e.target.closest("[data-theme-toggle]");
+  if (toggle) {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("openslot-theme", next); } catch (_) {}
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", next === "dark" ? "#1a1714" : "#0f6b5c");
+    toggle.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+    return;
+  }
+  const btn = e.target.closest("[data-copy]");
+  if (!btn) return;
+  const sel = btn.getAttribute("data-copy");
+  const el = sel ? document.querySelector(sel) : null;
+  const text = el ? (el.value || el.textContent || "") : btn.getAttribute("data-copy-text") || "";
+  if (!text) return;
+  const original = btn.textContent;
+  const done = () => {
+    btn.textContent = "Скопійовано";
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text.trim()).then(done).catch(() => {
+      fallbackCopy(text.trim());
+      done();
+    });
+  } else {
+    fallbackCopy(text.trim());
+    done();
+  }
+});
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "absolute";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (_) {}
+  document.body.removeChild(ta);
+}

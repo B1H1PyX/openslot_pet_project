@@ -1,0 +1,24 @@
+{% extends "admin_base.html" %}
+{% block title %}Налаштування — Адмін — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Налаштування платформи</h2>
+  <p>Контакти на маркетингових сторінках і запасна інструкція оплати.</p>
+</div>
+<form method="post" action="/admin/settings" class="card">
+  <label>Email підтримки</label>
+  <input name="contact_email" value="{{ cfg.contact_email }}" />
+  <label>Telegram підтримки (username без @)</label>
+  <input name="support_telegram_username" value="{{ cfg.support_telegram_username or '' }}" placeholder="OpenSlotSupport" />
+  <p class="muted" style="margin-top:6px">
+    На сайті буде посилання
+    <strong>https://t.me/{{ cfg.support_telegram_username or '…' }}</strong>
+    з текстом «Написати в підтримку».
+  </p>
+  <label>Інструкція оплати</label>
+  <textarea name="payment_instructions" rows="4">{{ cfg.payment_instructions }}</textarea>
+  <div class="form-actions btn-row">
+    <button type="submit">Зберегти</button>
+  </div>
+</form>
+{% endblock %}

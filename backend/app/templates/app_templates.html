@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Шаблони — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Шаблони ніш</h2>
+  <p>
+    Готові тексти бота й підказки послуг під конкретну нішу — без зайвого.
+    Застосування не видаляє записи клієнтів.
+  </p>
+</div>
+
+<p class="form-hint tpl-timezone-hint">
+  Часовий пояс закладу: <strong>{{ business.timezone }}</strong> — усі дати й час
+  у боті показуються за цим поясом. Змінити його можна в
+  <a href="/app/schedule">Графіку</a>.
+</p>
+
+{% if not can_templates and free_template %}
+<div class="alert ok tpl-plan-alert">
+  На тарифі Start доступний шаблон «{{ free_template.name }}»
+  ({{ sizes[0].label }}). Усі ніші та розміри бізнесу — у
+  <a href="/app/billing?plan=basic">Basic</a>.
+</div>
+{% endif %}
+
+<div class="tabs-filter">
+  <input type="radio" name="sizefilter" id="f-all" class="tabs-radio" checked>
+  {% for size in sizes %}
+  <input type="radio" name="sizefilter" id="f-{{ size.id }}" class="tabs-radio">
+  {% endfor %}
+
+  <div class="tabs-nav" role="tablist" aria-label="Розмір бізнесу">
+    <label for="f-all" class="tab-btn" role="tab">
+      Усі ніші
+      <span class="tab-count">{{ templates | length }}</span>
+    </label>
+    {% for size in sizes %}
+    {% set size_count = templates | selectattr('size', 'equalto', size.id) | list | length %}
+    <label for="f-{{ size.id }}" class="tab-btn" role="tab">
+      {{ size.label }}
+      <span class="tab-count">{{ size_count }}</span>
+    </label>
+    {% endfor %}
+  </div>
+
+  <div class="tabs-body">
+    {% for size in sizes %}
+    <section class="size-section size-{{ size.id }}">
+      <div class="size-section-head">
+        <h3>{{ size.label }} <span class="muted">— {{ size.sublabel }}</span></h3>
+        <p class="muted">{{ size.description }}</p>
+      </div>
+      <div class="template-grid">
+        {% for t in templates if t.size == size.id %}
+        {% set is_locked = not can_templates and t.id != free_template.id %}
+        <article class="card template-card {% if applied_template_id == t.id %}is-applied{% endif %}{% if is_locked %}is-locked{% endif %}">
+          <div class="template-card-head">
+            <div class="template-card-badges">
+              {% if applied_template_id == t.id %}
+                <span class="badge active">Застосовано</span>
+              {% endif %}
+              <span class="badge size-badge size-{{ t.size }}">{{ size.label }}</span>
+              {% if is_locked %}
+                <span class="badge off">Basic+</span>
+              {% endif %}
+            </div>
+            <h3 class="template-card-title">{{ t.name }}</h3>
+            <p class="muted template-card-desc">{{ t.description }}</p>
+            {% if packs_by_mode and packs_by_mode.get(t.mode) %}
+            <p class="tpl-pack">{{ packs_by_mode[t.mode].label }}</p>
+            {% endif %}
+          </div>
+
+          <div class="tpl-preview">
+            <p class="tpl-preview-label">Привітання бота</p>
+            <blockquote class="tpl-preview-quote">
+              {{ t.welcome_text.format(business_name=business.name) }}
+            </blockquote>
+          </div>
+
+          <dl class="tpl-meta">
+            <div class="tpl-meta-row">
+              <dt>Кнопка в боті</dt>
+              <dd>{{ t.book_label }}</dd>
+            </div>
+            {% if t.feature_hints %}
+            <div class="tpl-meta-row">
+              <dt>Підказки</dt>
+              <dd>{{ t.feature_hints | join(', ') }}</dd>
+            </div>
+            {% endif %}
+          </dl>
+
+          {% if t.suggested_services %}
+          <div class="tpl-services">
+            <p class="tpl-services-label">Приклади послуг</p>
+            <ul class="tpl-services-list">
+              {% for s in t.suggested_services %}
+              <li>
+                <span class="tpl-service-name">{{ s.name }}</span>
+                <span class="tpl-service-meta">{{ s.price|uah }} грн · {{ s.duration_minutes }} хв</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          <div class="template-card-foot">
+            {% if can_templates or t.id == free_template.id %}
+            <form method="post" action="/app/templates/{{ t.id }}/apply" class="template-apply-form">
+              {% if t.suggested_services %}
+              <label class="tpl-seed-check">
+                <input type="checkbox" name="seed_services" value="1" />
+                Додати приклади послуг (у межах ліміту тарифу)
+              </label>
+              {% endif %}
+              <button type="submit" class="{% if applied_template_id == t.id %}secondary{% endif %}">
+                {% if applied_template_id == t.id %}Застосувати знову{% else %}Застосувати{% endif %}
+              </button>
+            </form>
+            {% else %}
+            <a class="btn secondary tpl-unlock-btn" href="/app/billing?plan=basic">
+              Розблокувати в Basic
+            </a>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

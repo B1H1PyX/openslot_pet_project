@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Підписка — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head app-billing-head">
+  <p class="app-home-eyebrow">Підписка</p>
+  <h2>Доступ</h2>
+  <p>Основний шлях — <a href="/app/billing/builder">збери свій план</a>. Нижче: баланс і стара збірка.</p>
+</div>
+<div class="card app-billing-builder-primary" style="margin-bottom:16px;border-color:var(--accent-line);background:var(--accent-soft)">
+  <div class="app-home-section-head">
+    <div>
+      <h3>Збери свій план</h3>
+      <p class="muted">Від 199 грн/міс — оберіть запис, магазин чи кафе та потрібні опції.</p>
+    </div>
+    <a class="btn" href="/app/billing/builder">Відкрити конструктор</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="app-home-section-head">
+    <div>
+      <h3>Баланс</h3>
+      <p class="muted">Бонуси після реєстрації та рефералів.</p>
+    </div>
+  </div>
+  <p style="font-size:1.4rem;margin:0 0 12px"><strong>{{ wallet_balance|default(0) }} грн</strong></p>
+  <form method="post" action="/app/billing/topup" class="btn-row">
+    <input name="amount_uah" type="number" min="50" step="50" value="200" aria-label="Сума поповнення" />
+    <button type="submit">Поповнити</button>
+  </form>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="app-home-section-head">
+    <div>
+      <h3>Зібрати з аддонів</h3>
+      <p class="muted">Так/ні — перемикач. Ліміти — кількість пакетів.</p>
+    </div>
+  </div>
+  <form method="post" action="/app/billing/pay">
+    <input type="hidden" name="period" value="{{ selected_period }}" />
+    <div class="addon-list">
+    {% for sku in catalog_skus %}
+    <label class="addon-row">
+      <span class="addon-copy">
+        <strong>{{ sku.title }}</strong>
+        <span class="form-hint">{{ sku.hint }}{% if sku.kind == 'capacity' %} · +{{ sku.unit_size }}{% endif %} · {{ sku.price_uah }} грн/міс</span>
+      </span>
+      {% if sku.kind == 'feature' %}
+      <span class="switch">
+        <input name="qty_{{ sku.code }}" type="checkbox" value="1" {% if selected_qty.get(sku.code, 0) %}checked{% endif %} />
+        <span class="switch-ui" aria-hidden="true"></span>
+      </span>
+      {% else %}
+      <input class="addon-qty" name="qty_{{ sku.code }}" type="number" min="0" max="{{ sku.max_qty }}" value="{{ selected_qty.get(sku.code, 0) }}" />
+      {% endif %}
+    </label>
+    {% endfor %}
+    </div>
+    <p class="app-billing-price-box" style="margin-top:16px">
+      Збірка зараз: <strong>{{ assembly_amount }} грн</strong>
+      {% if selected_period == 'annual' %} за рік{% else %} / міс{% endif %}
+    </p>
+    <div class="form-actions btn-row">
+      <button type="submit" name="pay_source" value="wallet">Оплатити з балансу</button>
+      <button type="submit" name="pay_source" value="invoice" class="btn secondary">Рахунок</button>
+    </div>
+  </form>
+</div>
+
+<div class="grid-2 app-billing-grid">
+  <div class="card app-billing-status-card">
+    <div class="app-home-section-head">
+      <div>
+        <h3>Поточний доступ</h3>
+        <p class="muted">Статус підписки, тариф і доступні знижкові місяці.</p>
+      </div>
+    </div>
+    {% if subscription %}
+    <div class="status-row app-billing-badges">
+      <span class="badge {{ subscription.status.value }}">
+        {{ status_labels.get(subscription.status.value, subscription.status.value) }}
+      </span>
+      <span class="badge active">
+        {{ status_labels.get(subscription.plan_code, subscription.plan_code or 'pro') }}
+      </span>
+    </div>
+
+    <div class="app-billing-summary">
+      <div class="app-billing-summary-row">
+        <span>Період</span>
+        <strong>
+          {% if subscription.status.value == 'trialing' %}
+            Trial до {{ (subscription.trial_ends_at|local(business.timezone)).strftime('%d.%m.%Y %H:%M') }}
+          {% elif subscription.plan_code == 'start' and subscription.status.value == 'active' %}
+            План Start активний
+          {% elif subscription.current_period_end %}
+            Оплачено до {{ subscription.current_period_end.strftime('%d.%m.%Y') }}
+          {% else %}
+            Потрібна перевірка
+          {% endif %}
+        </strong>
+      </div>
+      <div class="app-billing-summary-row">
+        <span>Знижкові місяці</span>
+        <strong>{{ subscription.referral_discount_months_bank }} · −{{ discount_percent if discount_percent else 20 }}%</strong>
+      </div>
+      {% if subscription.addon_codes %}
+      <div class="app-billing-summary-row">
+        <span>Аддони</span>
+        <strong>{{ (subscription.addon_codes or []) | join(', ') }}</strong>
+      </div>
+      {% endif %}
+    </div>
+    {% if latest_rejected %}
+    <div class="flash error" style="margin-top:12px" role="status">
+      <strong>Платіж #{{ latest_rejected.id }} відхилено.</strong>
+      Причина: {{ latest_rejected.reject_reason }}
+      <span class="muted">Можете надіслати заявку на оплату знову.</span>
+      {% if support_telegram_url or contact_telegram %}
+      <a href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">{{ support_telegram_label|default('Написати в підтримку') }}</a>
+      {% else %}
+      <a href="/contacts">{{ support_telegram_label|default('Написати в підтримку') }}</a>
+      {% endif %}
+    </div>
+    {% endif %}
+    <p class="form-hint">Під час trial вашої збірки діють її ліміти й функції.</p>
+    {% else %}
+    <div class="empty"><strong>Немає підписки</strong>Зверніться до підтримки.</div>
+    {% endif %}
+  </div>
+
+  <div class="card app-billing-choice-card app-billing-presets-secondary">
+    <div class="app-home-section-head">
+      <div>
+        <h3>Готові набори</h3>
+        <p class="muted">Другий шлях після конструктора. Основний CTA — <a href="/app/billing/builder">збери свій план</a>.</p>
+      </div>
+    </div>
+    <div class="plan-pick">
+      {% for p in plans %}
+      <a class="plan-pick-item {% if selected_plan == p.code %}active{% endif %}" href="/app/billing?plan={{ p.code }}&period={{ selected_period }}&channel={{ selected_channel }}{{ addon_qs }}">
+        <strong>{{ p.name }}</strong>
+        <span>
+          {% if p.price_uah is none %}Індивідуально
+          {% elif p.price_uah == 0 %}лімітований
+          {% elif selected_period == 'annual' %}{{ p.price_annual_uah }} грн/рік
+          {% else %}{{ p.price_uah }} грн/міс{% endif %}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <p class="muted" style="margin-top:16px">Канал Telegram — доплата до тарифу</p>
+    <div class="plan-pick">
+      {% for ch in channel_addons %}
+      <a class="plan-pick-item {% if selected_channel == ch.code %}active{% endif %}" href="/app/billing?plan={{ selected_plan }}&period={{ selected_period }}&channel={{ ch.code }}{{ addon_qs }}">
+        <strong>{{ ch.name }}</strong>
+        <span>{% if ch.price_uah %} +{{ ch.price_uah }} грн/міс{% else %}включено{% endif %}</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <p class="muted" style="margin-top:16px">Аддони кабінету — доплата до тарифу</p>
+    <div class="plan-pick">
+      {% for fa in feature_addons %}
+      <a class="plan-pick-item {% if fa.code in selected_addons %}active{% endif %}" href="/app/billing?plan={{ selected_plan }}&period={{ selected_period }}&channel={{ selected_channel }}{{ feature_addon_toggles[fa.code] }}">
+        <strong>{{ fa.name }}</strong>
+        <span>+{{ fa.price_uah }} грн/міс</span>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="period-toggle" role="group" aria-label="Період оплати">
+      <a class="period-option {% if selected_period == 'monthly' %}active{% endif %}" href="/app/billing?plan={{ selected_plan }}&period=monthly&channel={{ selected_channel }}{{ addon_qs }}">Щомісяця</a>
+      <a class="period-option {% if selected_period == 'annual' %}active{% endif %}" href="/app/billing?plan={{ selected_plan }}&period=annual&channel={{ selected_channel }}{{ addon_qs }}">Рік · {{ annual_months_free }} місяці в подарунок</a>
+    </div>
+
+    {% set plan = plans | selectattr('code', 'equalto', selected_plan) | first %}
+    {% if plan %}
+    <div class="app-billing-selected-plan">
+      <p class="app-billing-plan-title"><strong>{{ plan.name }}</strong> — {{ plan.tagline }}</p>
+      <p class="muted">{{ plan.description }}</p>
+    </div>
+    <ul class="app-billing-feature-list">
+      {% for f in plan.features_yes %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if plan and plan.price_uah is none %}
+    <div class="app-billing-price-box">
+      <p>Вартість</p>
+      <strong>Індивідуально — за запитом</strong>
+    </div>
+    <p class="muted">
+      Тариф Business не має фіксованої ціни. Напишіть нам — обговоримо ліміти
+      й умови.
+    </p>
+    <div class="form-actions btn-row">
+      <a class="btn" href="/contacts">Зв'язатися з нами</a>
+      <a class="btn secondary" href="/pricing">Дивитись збірку</a>
+      <a class="btn secondary" href="/app/referrals">Реферали</a>
+    </div>
+    {% else %}
+    <div class="app-billing-price-box">
+      <p>До сплати зараз{% if amount and amount > 0 %} · {% if selected_period == 'annual' %}за рік{% else %}за місяць{% endif %}{% endif %}</p>
+      <strong>
+        {{ amount }} грн
+        {% if discount_percent %}<span class="badge trialing app-billing-discount">−{{ discount_percent }}%</span>{% endif %}
+      </strong>
+      {% if plan and plan.price_uah and selected_period == 'annual' %}
+      <p class="muted">Це {{ plan.price_annual_per_month_uah }} грн/міс — економія {{ plan.annual_savings_uah }} грн проти щомісячної оплати.</p>
+      {% elif plan and plan.price_uah %}
+      <p class="muted">Річна оплата: {{ plan.price_annual_uah }} грн — на {{ plan.annual_savings_uah }} грн дешевше.</p>
+      {% endif %}
+    </div>
+
+    {% if amount and amount > 0 %}
+    <p class="muted app-billing-payment-note">{{ payment_instructions }}</p>
+    {% endif %}
+
+    {% if subscription %}
+    {% if liqpay %}
+    <p class="muted">Оплата карткою через LiqPay або рахунок у кабінеті.</p>
+    <form method="post" action="{{ liqpay.action }}" accept-charset="utf-8" style="margin-bottom:12px">
+      <input type="hidden" name="data" value="{{ liqpay.data }}" />
+      <input type="hidden" name="signature" value="{{ liqpay.signature }}" />
+      <button type="submit">Оплатити карткою (LiqPay)</button>
+    </form>
+    {% endif %}
+    <form method="post" action="/app/billing/pay">
+      <input type="hidden" name="plan_code" value="{{ selected_plan }}" />
+      <input type="hidden" name="period" value="{{ selected_period }}" />
+      <input type="hidden" name="bot_channel" value="{{ selected_channel }}" />
+      {% for code in selected_addons %}
+      <input type="hidden" name="addon" value="{{ code }}" />
+      {% endfor %}
+      <div class="form-actions btn-row">
+        {% if amount and amount > 0 %}
+          <button type="submit">Оплатити {{ amount }} грн · {{ status_labels.get(selected_plan, selected_plan) }}</button>
+        {% else %}
+          <button type="submit">Активувати {{ status_labels.get(selected_plan, selected_plan) }}</button>
+        {% endif %}
+        <a class="btn secondary" href="/pricing">Дивитись збірку</a>
+        <a class="btn secondary" href="/app/referrals">Реферали</a>
+      </div>
+    </form>
+    <p class="form-hint">Основний шлях — конструктор. Business — після звернення.</p>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

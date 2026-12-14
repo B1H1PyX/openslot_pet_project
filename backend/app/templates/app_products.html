@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{% if is_hospitality %}Меню{% else %}Товари{% endif %} — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>{% if is_hospitality %}Меню{% else %}Товари{% endif %}</h2>
+  <p>Завантажте {{ catalog_noun }} з фото й цінами — клієнти замовляють у боті, Mini App або на сторінці.</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>{% if edit_product %}Редагувати{% else %}Додати {{ item_noun }}{% endif %}</h3>
+    <form method="post" action="{% if edit_product %}/app/products/{{ edit_product.id }}/edit{% else %}/app/products{% endif %}" enctype="multipart/form-data">
+      <label for="name">Назва</label>
+      <input id="name" name="name" required value="{{ edit_product.name if edit_product else '' }}" />
+      <label for="price">Ціна, грн</label>
+      <input id="price" name="price" value="{{ edit_product.price if edit_product else '0' }}" />
+      <label for="category">Категорія</label>
+      <input id="category" name="category" placeholder="Напої / Одяг / …" value="{{ edit_product.category if edit_product else '' }}" />
+      <label for="description">Опис</label>
+      <textarea id="description" name="description" rows="3">{{ edit_product.description if edit_product else '' }}</textarea>
+      <label for="sku">Артикул</label>
+      <input id="sku" name="sku" value="{{ edit_product.sku if edit_product else '' }}" />
+      <label for="variant_group">Група різновидів</label>
+      <input id="variant_group" name="variant_group" placeholder="наприклад tee-1" value="{{ edit_product.variant_group if edit_product else '' }}" />
+      <label for="color">Колір</label>
+      <input id="color" name="color" value="{{ edit_product.color if edit_product else '' }}" />
+      <label for="modification">Модифікація / розмір</label>
+      <input id="modification" name="modification" value="{{ edit_product.modification if edit_product else '' }}" />
+      <label for="stock">Залишок</label>
+      <input id="stock" name="stock" type="number" min="0" value="{{ edit_product.stock if edit_product else 0 }}" />
+      <label class="check">
+        <input type="checkbox" name="track_stock" {% if edit_product and edit_product.track_stock %}checked{% endif %} />
+        Стежити за залишком
+      </label>
+      {% if can_photos %}
+      <label for="image">Фото</label>
+      {% if edit_product and edit_product.image_path %}
+        <div class="product-photo-preview">
+          <img src="{{ public_image_url(edit_product.image_path) }}" alt="" />
+          <label class="check"><input type="checkbox" name="remove_image" value="1" /> Прибрати фото</label>
+        </div>
+      {% endif %}
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+      <p class="form-hint">JPG, PNG, WEBP · до {{ max_image_mb }} МБ. Клієнти бачать фото на сайті й у Mini App.</p>
+      {% else %}
+      <p class="form-hint">Фото товарів доступні з тарифу Basic. <a href="/app/billing">Оновити план</a></p>
+      {% endif %}
+      <div class="form-actions btn-row">
+        <button type="submit">{% if edit_product %}Зберегти{% else %}Додати{% endif %}</button>
+        {% if edit_product %}<a class="btn secondary" href="/app/products">Скасувати</a>{% endif %}
+      </div>
+    </form>
+    <p class="form-hint">Ліміт тарифу: {{ max_products }} позицій.</p>
+  </div>
+  <div class="card">
+    <h3>Імпорт каталогу</h3>
+    <p class="muted">XML (OpenSlot, YML Prom/Rozetka, CommerceML 1С, Google RSS), CSV / TSV, JSON або Excel .xlsx. Різновиди з <code>group_id</code>, кольором і модифікацією згортаються в одну картку. Також можна підтягнути файл за посиланням.</p>
+    <form method="post" action="/app/products/import" enctype="multipart/form-data">
+      <label for="catalog_file">Файл</label>
+      <input id="catalog_file" name="catalog_file" type="file" accept=".xml,.yml,.csv,.tsv,.txt,.json,.xlsx,.xls,text/xml,application/json,text/csv" required />
+      <label class="check">
+        <input type="checkbox" name="update_by_sku" checked />
+        Оновлювати наявні позиції за артикулом
+      </label>
+      <div class="form-actions btn-row">
+        <button type="submit">Імпортувати файл</button>
+      </div>
+    </form>
+    <form method="post" action="/app/products/import-url" style="margin-top:16px">
+      <label for="catalog_url">Або URL прайса / YML</label>
+      <input id="catalog_url" name="catalog_url" placeholder="https://shop.example/export.yml" />
+      <label class="check">
+        <input type="checkbox" name="update_by_sku" checked />
+        Оновлювати за артикулом
+      </label>
+      <div class="form-actions btn-row">
+        <button type="submit">Імпортувати з URL</button>
+      </div>
+    </form>
+    <p class="form-hint">
+      Зразки:
+      <a href="/app/products/xml-sample">XML</a> ·
+      <a href="/app/products/csv-sample">CSV</a> ·
+      <a href="/app/products/json-sample">JSON</a>
+      {% if products %}
+      · експорт:
+      <a href="/app/products/export.csv">CSV</a> ·
+      <a href="/app/products/export.xml">XML</a> ·
+      <a href="/app/products/export.json">JSON</a>
+      {% endif %}
+    </p>
+  </div>
+</div>
+<div class="card">
+    <h3>Каталог</h3>
+    {% if products %}
+    {% for cat, groups in catalog_groups %}
+      {% if catalog_groups|length > 1 %}<p class="pb-cat">{{ cat }}</p>{% endif %}
+      {% for g in groups %}
+        {% if g.is_group %}
+        <div class="product-variant-group">
+          <h4>{{ g.name }} <span class="muted">{{ g.products|length }} різновиди</span></h4>
+          <div class="product-grid">
+            {% for p in g.products %}
+            <article class="product-card{% if not p.is_active %} is-off{% endif %}{% if edit_product and edit_product.id == p.id %} is-editing{% endif %}">
+              {% if p.image_path %}
+                <img class="product-card-img" src="{{ public_image_url(p.image_path) }}" alt="" />
+              {% else %}
+                <div class="product-card-img product-card-img-empty" aria-hidden="true">{{ p.name[0] }}</div>
+              {% endif %}
+              <div class="product-card-body">
+                <strong>{{ p.name }}</strong>
+                {% if variant_label(p) %}<span class="badge">{{ variant_label(p) }}</span>{% endif %}
+                {% if not p.is_active %}<span class="badge off">вимкнено</span>{% endif %}
+                {% if p.description %}<p class="muted product-card-desc">{{ p.description }}</p>{% endif %}
+                <p class="product-card-meta">
+                  <span class="product-card-price">{{ p.price|uah }} грн</span>
+                  {% if p.category %}<span class="badge">{{ p.category }}</span>{% endif %}
+                  {% if p.sku %}<span class="muted">{{ p.sku }}</span>{% endif %}
+                  {% if p.track_stock %}<span class="muted">залишок {{ p.stock }}</span>{% endif %}
+                </p>
+                <div class="inline-actions">
+                  <a class="btn sm secondary" href="/app/products?edit={{ p.id }}">Редаг.</a>
+                  <form method="post" action="/app/products/{{ p.id }}/toggle">
+                    <button class="btn sm secondary" type="submit">{% if p.is_active %}Вимкнути{% else %}Увімкнути{% endif %}</button>
+                  </form>
+                  <form method="post" action="/app/products/{{ p.id }}/delete" onsubmit="return confirm('Видалити «{{ p.name }}» з каталогу? Замовлення збережуть назву.');">
+                    <button class="btn sm danger" type="submit">Видалити</button>
+                  </form>
+                </div>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </div>
+        {% else %}
+        {% set p = g.primary %}
+        <div class="product-grid" style="margin-bottom:14px">
+          <article class="product-card{% if not p.is_active %} is-off{% endif %}{% if edit_product and edit_product.id == p.id %} is-editing{% endif %}">
+            {% if p.image_path %}
+              <img class="product-card-img" src="{{ public_image_url(p.image_path) }}" alt="" />
+            {% else %}
+              <div class="product-card-img product-card-img-empty" aria-hidden="true">{{ p.name[0] }}</div>
+            {% endif %}
+            <div class="product-card-body">
+              <strong>{{ p.name }}</strong>
+              {% if not p.is_active %}<span class="badge off">вимкнено</span>{% endif %}
+              {% if p.description %}<p class="muted product-card-desc">{{ p.description }}</p>{% endif %}
+              <p class="product-card-meta">
+                <span class="product-card-price">{{ p.price|uah }} грн</span>
+                {% if p.category %}<span class="badge">{{ p.category }}</span>{% endif %}
+                {% if p.sku %}<span class="muted">{{ p.sku }}</span>{% endif %}
+                {% if p.track_stock %}<span class="muted">залишок {{ p.stock }}</span>{% endif %}
+              </p>
+              <div class="inline-actions">
+                <a class="btn sm secondary" href="/app/products?edit={{ p.id }}">Редаг.</a>
+                <form method="post" action="/app/products/{{ p.id }}/toggle">
+                  <button class="btn sm secondary" type="submit">{% if p.is_active %}Вимкнути{% else %}Увімкнути{% endif %}</button>
+                </form>
+                <form method="post" action="/app/products/{{ p.id }}/delete" onsubmit="return confirm('Видалити «{{ p.name }}» з каталогу? Замовлення збережуть назву.');">
+                  <button class="btn sm danger" type="submit">Видалити</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        </div>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+    {% else %}
+    <div class="empty">
+      <strong>Порожньо</strong>
+      Додайте перший товар — далі зможете зробити тестове замовлення.
+    </div>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "marketing_base.html" %}
+{% block title %}Переїзд у {{ app_name }} за вечір{% endblock %}
+{% block meta_description %}Як перейти з DIKIDI, Altegio або Notion у OpenSlot за один вечір: що скопіювати вручну, без фейкового автоімпорту.{% endblock %}
+{% block main_class %}mkt-v2{% endblock %}
+{% block content %}
+<section class="mkt-v2-section mkt-v2-pricing-hero">
+  <div class="mkt-v2-head mkt-v2-head-wide">
+    <p class="mkt-v2-eyebrow">Переїзд за вечір</p>
+    <h1>Переїзд у {{ app_name }} за вечір</h1>
+    <p class="mkt-v2-lead">
+      Йдете з DIKIDI, Altegio чи Notion? Автоімпорту немає — і це добре:
+      ви переносите лише те, що реально потрібно, без сміття зі старого кабінету.
+    </p>
+    <div class="mkt-v2-actions">
+      <a class="btn" href="/auth/register">Створити запис</a>
+      <a class="btn secondary" href="/pricing">Тарифи</a>
+    </div>
+  </div>
+</section>
+
+<section class="mkt-v2-section" id="copy">
+  <div class="mkt-v2-head">
+    <h2>Що скопіювати вручну</h2>
+    <p>Чотири пункти — і робочий запис уже можна відкривати клієнтам.</p>
+  </div>
+  <ul class="mkt-v2-trust">
+    <li>
+      <strong>Послуги</strong>
+      <span>Назва, тривалість, ціна → <a href="/auth/register">кабінет → Послуги</a></span>
+    </li>
+    <li>
+      <strong>Графік</strong>
+      <span>Дні й години роботи → Розклад</span>
+    </li>
+    <li>
+      <strong>Правила</strong>
+      <span>Скасування / передоплата → Налаштування</span>
+    </li>
+    <li>
+      <strong>Клієнти</strong>
+      <span>Імʼя + телефон (за бажанням) → Клієнти</span>
+    </li>
+  </ul>
+  <p class="mkt-v2-note mkt-v2-note-after">
+    Історію старих записів, склад і касу тягнути не треба. {{ app_name }} — про запис і клієнтів, не про POS.
+  </p>
+</section>
+
+<section class="mkt-v2-section" id="plan">
+  <div class="mkt-v2-head">
+    <h2>План на вечір</h2>
+    <p>Шість простих кроків. Решту — завтра.</p>
+  </div>
+  <ol class="mkt-v2-steps mkt-v2-steps-migrate">
+    <li class="mkt-v2-step">
+      <span class="mkt-v2-step-num">1</span>
+      <h3>Акаунт і бізнес</h3>
+      <p>Зареєструйтесь і створіть бізнес у режимі «запис».</p>
+    </li>
+    <li class="mkt-v2-step">
+      <span class="mkt-v2-step-num">2</span>
+      <h3>Послуги й графік</h3>
+      <p>Додайте 3–7 основних послуг і виставте години роботи.</p>
+    </li>
+    <li class="mkt-v2-step">
+      <span class="mkt-v2-step-num">3</span>
+      <h3>Бот і посилання</h3>
+      <p>Підключіть Telegram-бота, додайте правила, поширте посилання або QR.</p>
+    </li>
+  </ol>
+  <p class="mkt-v2-note mkt-v2-note-after">
+    Нові записи йдуть у {{ app_name }}. Старий сервіс можна залишити «на читання» ще тиждень.
+  </p>
+</section>
+
+<section class="mkt-v2-section" id="from">
+  <div class="mkt-v2-head">
+    <h2>Звідки переходите</h2>
+    <p>Коротко по джерелу — без зайвих кнопок і обіцянок.</p>
+  </div>
+  <div class="mkt-v2-doors mkt-v2-doors-3">
+    <div class="mkt-v2-door">
+      <h3>З DIKIDI</h3>
+      <p>Перепишіть прайс і графік. Маркетплейс і комісії з нових клієнтів не потрібні — у нас клієнти лишаються вашими. Депозит → текстова інструкція передоплати.</p>
+    </div>
+    <div class="mkt-v2-door">
+      <h3>З Altegio</h3>
+      <p>Візьміть послуги й години майстрів — без складу, каси й зарплат. На старті достатньо одного ресурсу; команду додасте пізніше.</p>
+    </div>
+    <div class="mkt-v2-door">
+      <h3>З Notion / Excel</h3>
+      <p>Таблиця послуг → Послуги. Колонка графіка → Розклад. База клієнтів — за бажанням; нові зʼявляться з перших записів.</p>
+    </div>
+  </div>
+</section>
+
+<section class="mkt-v2-section" id="nope">
+  <div class="mkt-v2-head">
+    <h2>Чого свідомо немає</h2>
+    <p>Щоб не витрачати вечір на зайве.</p>
+  </div>
+  <ul class="mkt-v2-trust">
+    <li>
+      <strong>Немає автоімпорту</strong>
+      <span>Немає кнопки «імпортувати все з DIKIDI / Altegio».</span>
+    </li>
+    <li>
+      <strong>Немає каси й складу</strong>
+      <span>Немає перенесення каси, складу й зарплат.</span>
+    </li>
+    <li>
+      <strong>Немає старої історії</strong>
+      <span>Немає автопідтягування історії візитів за роки.</span>
+    </li>
+    <li>
+      <strong>Менше кліків</strong>
+      <span>За вечір піднімаєте робочий запис; тонке налаштування — наступного дня.</span>
+    </li>
+  </ul>
+</section>
+
+<section class="mkt-v2-cta" id="cta">
+  <div class="mkt-v2-cta-inner">
+    <h2>Готові переїхати сьогодні?</h2>
+    <p>Створіть акаунт, додайте кілька послуг і відкрийте запис клієнтам.</p>
+    <div class="mkt-v2-actions mkt-v2-actions-center">
+      <a class="btn" href="/auth/register">Створити запис</a>
+      <a class="btn secondary" href="/contacts">Контакти</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

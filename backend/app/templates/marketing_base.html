@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f6b5c" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="application-name" content="{{ app_name|default('OpenSlot') }}" />
+  <title>{% block title %}{{ app_name|default('OpenSlot') }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}OpenSlot — онлайн-запис у Telegram і на сайті. Клієнти бачать вільні слоти й записуються самі.{% endblock %}" />
+  <script>
+    (function () {
+      try {
+        var key = "openslot-theme";
+        var t = localStorage.getItem(key);
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=gg-flash-1" />
+  {% block head %}{% endblock %}
+</head>
+<body class="body-marketing">
+  {% set path = request.url.path %}
+  {% set brand = app_name|default('OpenSlot') %}
+  <header class="mkt-header">
+    <div class="mkt-header-inner">
+      <a class="brand brand-lg" href="/">{{ brand }}</a>
+      <nav class="mkt-nav">
+        <a href="/about" class="{% if path.startswith('/about') %}active{% endif %}">Про проєкт</a>
+        <a href="/use-cases" class="{% if path.startswith('/use-cases') %}active{% endif %}">Сценарії</a>
+        <a href="/pricing" class="{% if path.startswith('/pricing') %}active{% endif %}">Ціни</a>
+        <a href="/contacts" class="{% if path.startswith('/contacts') %}active{% endif %}">Контакти</a>
+        {% if support_telegram_url or contact_telegram %}
+        <a href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener" class="mkt-support-link">Написати в підтримку</a>
+        {% endif %}
+        <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="Перемкнути тему сайту" title="Тема сайту" aria-pressed="false">
+          <span class="theme-toggle-icon" aria-hidden="true"></span>
+        </button>
+        {% if user is defined and user %}
+          <a class="btn sm" href="/app">Кабінет</a>
+        {% else %}
+          <a href="/auth/login" class="{% if path.startswith('/auth/login') %}active{% endif %}">Увійти</a>
+          <a class="btn sm secondary" href="/auth/register">Спробувати</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="mkt-main {% block main_class %}{% endblock %}">
+    {% if flash %}
+      <div class="wrap narrow"><div class="alert ok">{{ flash }}</div></div>
+    {% endif %}
+    {% if flash_error %}
+      <div class="wrap narrow"><div class="alert error">{{ flash_error }}</div></div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mkt-footer">
+    <div class="mkt-footer-inner">
+      <div class="mkt-footer-brand">
+        <strong>{{ brand }}</strong>
+        <p>{{ app_tagline|default('Запис, магазин і кафе в Telegram') }}</p>
+      </div>
+      <div class="mkt-footer-links">
+        <a href="/about">Про проєкт</a>
+        <a href="/use-cases">Сценарії</a>
+        <a href="/pricing">Ціни</a>
+        <a href="/migrate">Переїзд за вечір</a>
+        <a href="/contacts">Контакти</a>
+        {% if support_telegram_url or contact_telegram %}
+        <a href="{{ support_telegram_url or contact_telegram }}" target="_blank" rel="noopener">Написати в підтримку</a>
+        {% endif %}
+        <a href="/auth/login">Вхід</a>
+        <a href="/auth/register">Реєстрація</a>
+      </div>
+      <p class="mkt-footer-copy">© {{ brand }} · запис, магазин і кафе для малого бізнесу</p>
+    </div>
+  </footer>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

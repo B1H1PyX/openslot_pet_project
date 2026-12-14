@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Портфоліо — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="app-home-eyebrow">Галерея робіт</p>
+    <h2>Портфоліо</h2>
+    <p>Фото робіт показуються на сторінці запису перед вибором послуги — клієнт бачить результат, а не лише прайс.</p>
+  </div>
+  <div class="app-home-head-actions">
+    <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Переглянути сторінку</a>
+  </div>
+</div>
+
+{% if portfolio_limit <= 0 %}
+<div class="alert error">Портфоліо доступне з тарифу Basic. <a href="/app/billing?plan=basic">Оновити тариф</a></div>
+{% endif %}
+
+<div class="card">
+  <h3>Додати роботу</h3>
+  <p class="muted">Використано {{ images|length }} з {{ portfolio_limit }} · JPG, PNG або WEBP до {{ max_image_mb }} МБ.</p>
+  <form method="post" action="/app/portfolio" enctype="multipart/form-data">
+    <label for="image">Зображення</label>
+    <input id="image" type="file" name="image" accept="image/jpeg,image/png,image/webp" required {% if portfolio_limit <= 0 %}disabled{% endif %} />
+    <label for="caption">Підпис</label>
+    <input id="caption" name="caption" maxlength="255" placeholder="Наприклад: складне фарбування, 4 години" {% if portfolio_limit <= 0 %}disabled{% endif %} />
+    <div class="form-actions">
+      <button type="submit" {% if portfolio_limit <= 0 or images|length >= portfolio_limit %}disabled{% endif %}>Завантажити</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Ваші роботи</h3>
+  {% if images %}
+  <div class="portfolio-grid">
+    {% for img in images %}
+    <figure class="portfolio-item">
+      <img src="{{ public_image_url(img.image_path) }}" alt="{{ img.caption or 'Робота' }}" loading="lazy" />
+      <figcaption>
+        <span>{{ img.caption or 'Без підпису' }}</span>
+        <form method="post" action="/app/portfolio/{{ img.id }}/delete">
+          <button class="btn secondary sm" type="submit">Видалити</button>
+        </form>
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><strong>Портфоліо порожнє</strong>Додайте 3–6 найкращих робіт — це найсильніший аргумент для нового клієнта.</div>
+  {% endif %}
+</div>
+{% endblock %}

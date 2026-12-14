@@ -1,0 +1,122 @@
+{% extends "admin_base.html" %}
+{% block title %}Платежі — адмін{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Платежі</h2>
+  <p>Оплати карткою та перекази власників бізнесів</p>
+</div>
+
+<div class="admin-stats-grid admin-stats-grid-sm">
+  <div class="admin-stat accent-amber">
+    <div class="stat-label">Очікують підтвердження</div>
+    <div class="stat-value">{{ pending_count }}</div>
+    <div class="stat-sub">{% if pending_sum %}на {{ pending_sum }} грн{% else %}Немає заявок{% endif %}</div>
+  </div>
+  <div class="admin-stat accent-teal">
+    <div class="stat-label">Підтверджено цього місяця</div>
+    <div class="stat-value">{{ confirmed_count_month }}</div>
+    <div class="stat-sub">{{ revenue_month }} грн доходу</div>
+  </div>
+</div>
+
+<div class="admin-filter-tabs">
+  <a href="/admin/payments" class="{% if not status_filter %}active{% endif %}">Усі</a>
+  <a href="/admin/payments?status=pending" class="{% if status_filter == 'pending' %}active{% endif %}">Очікують</a>
+  <a href="/admin/payments?status=confirmed" class="{% if status_filter == 'confirmed' %}active{% endif %}">Підтверджені</a>
+  <a href="/admin/payments?status=rejected" class="{% if status_filter == 'rejected' %}active{% endif %}">Відхилені</a>
+</div>
+
+<div class="card">
+  {% if payments %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Бізнес</th>
+          <th>Тариф</th>
+          <th>Сума</th>
+          <th>Знижка</th>
+          <th>Створено</th>
+          <th>Статус</th>
+          <th>Причина</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in payments %}
+      <tr>
+        <td class="mini-sub">#{{ p.id }}</td>
+        <td>
+          {% if p.business %}
+            <div class="biz-cell">
+              <div class="biz-avatar">{{ p.business.name[:1]|upper }}</div>
+              <div>
+                <strong>{{ p.business.name }}</strong>
+                <div class="mini-sub">{{ p.business.slug }}</div>
+              </div>
+            </div>
+          {% else %}
+            #{{ p.business_id }}
+          {% endif %}
+        </td>
+        <td>{{ status_labels.get(p.plan_code, p.plan_code or 'pro') }}</td>
+        <td><strong>{{ p.amount_uah }} грн</strong>
+          <div class="mini-sub">{% if p.card_last4 %}картка •••• {{ p.card_last4 }}{% elif (p.provider or 'manual') != 'manual' %}картка{% else %}переказ{% endif %}</div></td>
+        <td>{% if p.discount_percent %}−{{ p.discount_percent }}%{% else %}—{% endif %}</td>
+        <td class="mini-sub">{{ p.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td>
+          <span class="badge {{ p.status.value }}">
+            {{ status_labels.get(p.status.value, p.status.value) }}
+          </span>
+        </td>
+        <td class="mini-sub">
+          {% if p.reject_reason %}{{ p.reject_reason }}{% else %}—{% endif %}
+        </td>
+        <td>
+          {% if p.status.value == 'pending' and (p.provider or 'manual') != 'manual' %}
+          <form method="post" action="/admin/payments/{{ p.id }}/reject" class="admin-reject-form" onsubmit="return confirm('Скасувати це карткове замовлення?');">
+            <input type="hidden" name="reason" value="Скасовано адміністратором" />
+            <button class="btn sm secondary" type="submit">Скасувати</button>
+          </form>
+          {% elif p.status.value == 'pending' %}
+          <div class="admin-actions-inline" style="flex-direction:column;align-items:stretch;gap:6px;min-width:220px">
+            <form method="post" action="/admin/payments/{{ p.id }}/confirm">
+              <button class="btn sm" type="submit">Підтвердити</button>
+            </form>
+            <form method="post" action="/admin/payments/{{ p.id }}/reject" class="admin-reject-form" onsubmit="return confirm('Відхилити цей платіж?');">
+              <label class="sr-only" for="reject-reason-{{ p.id }}">Причина відхилення</label>
+              <input id="reject-reason-{{ p.id }}" name="reason" type="text" required maxlength="2000" placeholder="Причина відхилення" style="width:100%;margin-bottom:4px" />
+              <button class="btn sm danger" type="submit">Відхилити</button>
+            </form>
+          </div>
+          {% else %}
+          <span class="muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-empty">
+    <div class="admin-empty-icon">
+      {% if status_filter %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      {% else %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+      {% endif %}
+    </div>
+    {% if status_filter %}
+    <strong>Нічого не знайдено</strong>
+    <p>За фільтром «{{ status_labels.get(status_filter, status_filter) }}» немає жодного платежу.</p>
+    <a class="btn secondary sm" href="/admin/payments">Скинути фільтр</a>
+    {% else %}
+    <strong>Поки немає платежів</strong>
+    <p>Заявки з'являться тут, коли власники бізнесів натиснуть «Я оплатив» на сторінці підписки.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

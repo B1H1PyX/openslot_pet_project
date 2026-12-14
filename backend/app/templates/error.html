@@ -1,0 +1,14 @@
+﻿{% extends "marketing_base.html" %}
+{% block title %}Помилка {{ status_code }} — {{ app_name|default('OpenSlot') }}{% endblock %}
+{% block main_class %}wrap{% endblock %}
+{% block content %}
+<div class="card error-page">
+  <div class="error-page-code">{{ status_code }}</div>
+  <h2>{{ title }}</h2>
+  <p>{{ message }}</p>
+  <div class="btn-row" style="justify-content:center">
+    <a class="btn" href="/">На головну</a>
+    <a class="btn secondary" href="/app">Кабінет</a>
+  </div>
+</div>
+{% endblock %}

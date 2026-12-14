@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Запис створено — {{ business.name }}{% endblock %}
+{% block body_class %}body-public{% endblock %}
+{% block wrap_class %} pb-wrap{% endblock %}
+{% block site_nav %}
+<header class="pb-header pb-header-min">
+  <div class="pb-header-inner">
+    <p class="pb-eyebrow">Онлайн-запис</p>
+    <h1 class="pb-business">{{ business.name }}</h1>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+<div class="public-shell">
+  <div class="card pb-card pb-success">
+    <div class="success-icon pb-success-icon" aria-hidden="true">✓</div>
+    <h2 class="pb-success-title">Запис підтверджено</h2>
+    <p class="pb-success-lead">До зустрічі в <strong>{{ business.name }}</strong></p>
+
+    <dl class="pb-detail-card">
+      <div class="pb-detail-row">
+        <dt>Варіант</dt>
+        <dd>{{ service.name }}</dd>
+      </div>
+      <div class="pb-detail-row pb-detail-highlight">
+        <dt>Дата й час</dt>
+        <dd>{{ (appointment.starts_at|local(business.timezone)).strftime('%d.%m.%Y о %H:%M') }}</dd>
+      </div>
+      {% if service.duration_minutes %}
+      <div class="pb-detail-row">
+        <dt>Тривалість</dt>
+        <dd>{{ service.duration_minutes }} хв</dd>
+      </div>
+      {% endif %}
+    </dl>
+
+    <p class="muted pb-success-hint">Збережіть цей час або додайте нагадування в календарі телефону.</p>
+
+    {% if reminder_opt_in_url %}
+    <div class="pb-reminder-optin card" data-reminder-optin>
+      <p class="pb-reminder-optin-title">Отримувати нагадування в Telegram?</p>
+      <p class="muted pb-reminder-optin-lead">За день до візиту бот надішле коротке нагадування — менше шансів забути запис.</p>
+      <a class="btn" href="{{ reminder_opt_in_url }}" target="_blank" rel="noopener">Підключити нагадування в Telegram</a>
+    </div>
+    {% elif reminder_opt_in_blocked == 'no_bot' %}
+    <p class="muted pb-success-hint" data-reminder-optin-missing>Нагадування в Telegram зʼявляться, коли заклад підключить бота.</p>
+    {% endif %}
+
+    {% if business.cancellation_policy or business.prepay_note %}
+    <div class="pb-policy">
+      {% if business.cancellation_policy %}
+      <div class="pb-policy-item">
+        <strong>Скасування та перенесення</strong>
+        <p>{{ business.cancellation_policy }}</p>
+      </div>
+      {% endif %}
+      {% if business.prepay_note %}
+      <div class="pb-policy-item">
+        <strong>Передоплата</strong>
+        <p>{{ business.prepay_note }}</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="btn-row pb-form-actions pb-success-actions">
+      <a class="btn secondary pb-submit-secondary" href="/b/{{ business.slug }}">Новий запис</a>
+      {% if business.phone %}<a class="btn secondary pb-submit-secondary" href="tel:{{ business.phone }}">Звʼязатися</a>{% endif %}
+    </div>
+  </div>
+
+  {% if can_review %}
+  <div class="card pb-card pb-success-review">
+    <h3>Були тут раніше?</h3>
+    <p class="muted">Ваш відгук допомагає іншим клієнтам обрати майстра — і закладу стати кращим.</p>
+    <a class="btn secondary" href="/b/{{ business.slug }}#reviews">Залишити відгук</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

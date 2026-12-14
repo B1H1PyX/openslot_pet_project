@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Графік — {{ business.name }}{% endblock %}
+{% block head %}
+<style>
+  .app-schedule-head {
+    max-width: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .app-schedule-head h2 { margin-bottom: 8px; }
+  .app-schedule-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+  .app-schedule-summary { margin-bottom: 8px; }
+  .app-schedule-summary-card {
+    min-height: 142px;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background:
+      linear-gradient(145deg, rgba(15, 118, 110, 0.07), transparent 60%),
+      var(--card);
+  }
+  .app-schedule-summary-label {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .app-schedule-summary-card strong {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .app-schedule-summary-card span:last-child {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: auto;
+  }
+  .app-schedule-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.55fr);
+    align-items: start;
+  }
+  .app-schedule-card { overflow: hidden; }
+  .app-schedule-table { min-width: 680px; }
+  .app-schedule-table td:first-child strong { display: block; }
+  .app-schedule-table td:first-child .muted { font-size: 0.82rem; }
+  .app-schedule-table input[type="time"] {
+    max-width: 132px;
+    font-variant-numeric: tabular-nums;
+  }
+  .app-schedule-off-toggle {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .app-schedule-off-toggle input { flex-shrink: 0; }
+  .app-schedule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  .app-schedule-actions .form-hint { margin: 0; }
+  .app-schedule-help-card {
+    background:
+      linear-gradient(155deg, rgba(15, 118, 110, 0.09), rgba(255, 255, 255, 0) 52%),
+      var(--card);
+  }
+  .app-schedule-help-card .feature-list li { gap: 14px; }
+  .app-schedule-help-card .feature-list strong { color: var(--ink); }
+  .app-schedule-empty {
+    min-height: 220px;
+    display: grid;
+    place-content: center;
+  }
+  @media (max-width: 900px) {
+    .app-schedule-head {
+      flex-direction: column;
+    }
+    .app-schedule-head-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-head app-schedule-head">
+  <div>
+    <p class="app-home-eyebrow">Доступність для запису</p>
+    <h2>Робочий графік</h2>
+    <p>Налаштуйте години прийому, щоб клієнти бачили тільки реальні вільні слоти.</p>
+  </div>
+  <div class="app-schedule-head-actions">
+    <a class="btn secondary" href="/app/blocks">Блоки часу</a>
+    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Перевірити сторінку</a>
+  </div>
+</div>
+
+{% if hours %}
+<div class="grid-3 app-schedule-summary">
+  <div class="card app-schedule-summary-card">
+    <span class="app-schedule-summary-label">Робочих днів</span>
+    <strong>{{ hours|rejectattr('is_day_off')|list|length }}</strong>
+    <span>Дні, коли клієнти можуть обрати час.</span>
+  </div>
+  <div class="card app-schedule-summary-card">
+    <span class="app-schedule-summary-label">Вихідних</span>
+    <strong>{{ hours|selectattr('is_day_off')|list|length }}</strong>
+    <span>Повністю закриті дні тижня.</span>
+  </div>
+  <div class="card app-schedule-summary-card">
+    <span class="app-schedule-summary-label">Порада</span>
+    <strong>Блоки</strong>
+    <span>Для обіду, відпустки або разових пауз використовуйте блоки часу.</span>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-2 app-schedule-grid">
+  <div class="card app-schedule-card">
+    <div class="app-home-section-head">
+      <div>
+        <h3>Тижневі години</h3>
+        <p class="muted">Оновіть час початку й завершення для кожного дня.</p>
+      </div>
+    </div>
+    {% if hours %}
+  <form method="post" action="/app/schedule">
+    <div class="table-wrap">
+      <table class="table app-schedule-table">
+        <tr>
+          <th>День</th>
+          <th>Статус</th>
+          <th>Початок</th>
+          <th>Кінець</th>
+        </tr>
+        {% for h in hours %}
+        <tr>
+          <td>
+            <strong>{{ days[h.weekday] }}</strong>
+            <div class="muted">День {{ h.weekday + 1 }}</div>
+          </td>
+          <td>
+            <label class="app-schedule-off-toggle">
+              <input type="checkbox" name="off_{{ h.weekday }}" {% if h.is_day_off %}checked{% endif %} />
+              <span class="badge {% if h.is_day_off %}off{% else %}active{% endif %}">
+                {% if h.is_day_off %}Вихідний{% else %}Відкрито{% endif %}
+              </span>
+            </label>
+          </td>
+          <td>
+            <input type="time" name="start_{{ h.weekday }}" value="{{ h.start_time.strftime('%H:%M') }}" aria-label="Початок для {{ days[h.weekday] }}" />
+          </td>
+          <td>
+            <input type="time" name="end_{{ h.weekday }}" value="{{ h.end_time.strftime('%H:%M') }}" aria-label="Кінець для {{ days[h.weekday] }}" />
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="form-actions app-schedule-actions">
+      <button type="submit">Зберегти графік</button>
+      <span class="form-hint">Зміни одразу впливають на доступні слоти для клієнтів.</span>
+    </div>
+  </form>
+  {% else %}
+  <div class="empty app-schedule-empty">
+    <strong>Графік ще не створено</strong>
+    Робочі години зʼявляться після онбордингу бізнесу.
+  </div>
+  {% endif %}
+  </div>
+
+  <div class="card app-schedule-help-card">
+    <h3>Як це працює</h3>
+    <ul class="feature-list">
+      <li>
+        <span class="dot"></span>
+        <div><strong>Робочі години</strong><br><span class="muted">Формують базову сітку слотів на публічній сторінці та в боті.</span></div>
+      </li>
+      <li>
+        <span class="dot"></span>
+        <div><strong>Вихідний день</strong><br><span class="muted">Повністю приховує всі слоти цього дня від клієнтів.</span></div>
+      </li>
+      <li>
+        <span class="dot"></span>
+        <div><strong>Блоки часу</strong><br><span class="muted">Закривають окремі періоди без зміни постійного графіка.</span></div>
+      </li>
+    </ul>
+    <div class="btn-row">
+      <a class="btn secondary" href="/app/blocks">Керувати блоками</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

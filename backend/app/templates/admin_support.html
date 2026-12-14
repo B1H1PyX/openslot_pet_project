@@ -1,0 +1,71 @@
+{% extends "admin_base.html" %}
+{% block title %}Підтримка — Адмін — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Inbox підтримки</h2>
+  <p>
+    Повідомлення з бота
+    {% if support_bot.username %}@{{ support_bot.username }}{% else %}підтримки{% endif %}.
+    Лише для адміністраторів платформи.
+  </p>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <p class="muted" style="margin:0">
+    Статус бота:
+    <strong>
+      {% if support_bot.state == 'online' %}online
+      {% elif support_bot.state == 'error' %}error
+      {% else %}offline{% endif %}
+    </strong>
+    — {{ support_bot.detail }}
+  </p>
+</div>
+
+{% if messages %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Від</th>
+          <th>Текст</th>
+          <th>Тип</th>
+          <th>Коли</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for m in messages %}
+        <tr {% if not m.is_read %}style="font-weight:600"{% endif %}>
+          <td>
+            <div class="mini-name">{{ m.full_name or '—' }}</div>
+            <div class="mini-sub">
+              {% if m.telegram_username %}@{{ m.telegram_username }}{% endif %}
+              {% if m.telegram_user_id %} · id {{ m.telegram_user_id }}{% endif %}
+            </div>
+          </td>
+          <td style="max-width:420px;white-space:pre-wrap">{{ m.text }}</td>
+          <td><span class="badge">{{ m.kind }}</span></td>
+          <td class="mini-sub">{{ m.created_at.strftime('%d.%m.%Y %H:%M') if m.created_at else '' }}</td>
+          <td>
+            {% if not m.is_read %}
+            <form method="post" action="/admin/support/{{ m.id }}/read">
+              <button class="btn secondary sm" type="submit">Прочитано</button>
+            </form>
+            {% else %}
+            <span class="muted">ok</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty"><strong>Порожньо</strong>Повідомлення зʼявляться, коли хтось напише в бота підтримки.</div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "admin_base.html" %}
+{% block title %}Користувачі — Адмін — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="admin-page-eyebrow">Платформа</p>
+  <h2>Користувачі</h2>
+  <p>Усі акаунти: пошук, деталі, активація, права адміна та участь у бізнесах.</p>
+</div>
+
+<div class="card">
+  <form method="get" class="admin-search-row">
+    <input type="search" name="q" value="{{ search }}" placeholder="email або імʼя…" />
+    <button class="btn secondary sm" type="submit">Шукати</button>
+    {% if search %}<a class="btn secondary sm" href="/admin/users">Скинути</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  {% if users %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Імʼя</th>
+          <th>Роль</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td><strong><a href="/admin/users/{{ u.id }}">{{ u.email }}</a></strong></td>
+          <td>{{ u.full_name|utf8 or '—' }}</td>
+          <td>
+            {% if u.is_platform_admin %}
+              <span class="badge active">platform admin</span>
+            {% else %}
+              <span class="badge off">користувач</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge active">активний</span>
+            {% else %}
+              <span class="badge expired">вимкнено</span>
+            {% endif %}
+          </td>
+          <td><a class="btn sm secondary" href="/admin/users/{{ u.id }}">Відкрити</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-empty">
+    <strong>Нікого не знайдено</strong>
+    <p>{% if search %}За запитом «{{ search }}» немає користувачів.{% else %}Користувачів ще немає.{% endif %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

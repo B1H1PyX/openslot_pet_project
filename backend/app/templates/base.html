@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f6b5c" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="application-name" content="{{ app_name|default('OpenSlot') }}" />
+  <title>{% block title %}{{ app_name|default('OpenSlot') }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ app_tagline|default('Клієнти бачать вільні слоти й записуються самі') }}{% endblock %}" />
+  <script>
+    (function () {
+      try {
+        var key = "openslot-theme";
+        var t = localStorage.getItem(key);
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=gg-flash-1" />
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}{% if user is defined and user and request.url.path.startswith('/app') %} body-app{% endif %}" style="{% block body_style %}{% endblock %}">
+  {% set path = request.url.path %}
+  {% set brand = app_name|default('OpenSlot') %}
+  {% set in_app = user is defined and user and path.startswith('/app') %}
+  {% if in_app %}
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a class="app-brand" href="/app">
+        <span class="app-brand-mark">{{ brand[:1]|upper }}</span>
+        <span>
+          <span class="app-brand-name">{{ brand }}</span>
+          {% if business is defined and business %}
+            <span class="app-brand-sub">{{ business.name }}</span>
+          {% endif %}
+        </span>
+      </a>
+      {% if user_projects is defined and user_projects %}
+      <form class="project-switcher" method="post" action="/app/projects/switch">
+        <label class="visually-hidden" for="project-switch">Проєкт</label>
+        <select id="project-switch" name="business_id" onchange="this.form.submit()" aria-label="Проєкт">
+          {% for p in user_projects %}
+          <option value="{{ p.id }}" {% if p.is_current %}selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+        {% if member_role_label is defined %}
+        <span class="project-role">{{ member_role_label }}</span>
+        {% endif %}
+      </form>
+      {% endif %}
+      {% if nav_groups is defined %}
+        {% for group in nav_groups %}
+          <p class="app-side-label">{{ group.label }}</p>
+          <nav class="app-side-nav">
+            {% for item in group.links %}
+              <a href="{{ item[1] }}" class="{% if item[2] %}active{% endif %}" {% if item[2] %}aria-current="page"{% endif %}>{{ item[0] }}</a>
+            {% endfor %}
+          </nav>
+        {% endfor %}
+      {% endif %}
+      <div class="app-side-foot">
+        {% if wallet_balance is not none %}
+          <a class="app-admin-link" href="/app/billing">Баланс: {{ wallet_balance }} грн</a>
+        {% endif %}
+        {% if is_admin is defined and is_admin %}
+          <a class="app-admin-link" href="/admin">Адмін-панель</a>
+        {% endif %}
+        <div class="app-profile-menu" data-app-profile-menu>
+          <a class="app-profile-link" href="/app/settings">Налаштування профілю</a>
+          <div class="app-profile-theme">
+            <span class="app-profile-theme-label">Тема сайту</span>
+            <button type="button" class="theme-toggle theme-toggle-ghost" data-theme-toggle aria-label="Перемкнути тему сайту" title="Тема сайту" aria-pressed="false">
+              <span class="theme-toggle-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <form action="/auth/logout" method="post">
+            <button class="btn secondary sm" type="submit">Вийти</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+    <div class="app-main">
+  {% else %}
+  <div class="wrap{% block wrap_class %}{% endblock %}">
+    {% block site_nav %}
+    <nav class="nav nav-app">
+      <div class="nav-meta">
+        <a class="brand" href="/">{{ brand }}</a>
+      </div>
+      <div class="nav-links">
+        {% if user is defined and user %}
+          <a class="btn sm" href="/app">Кабінет</a>
+          <form action="/auth/logout" method="post" style="display:inline">
+            <button class="btn secondary sm" type="submit">Вийти</button>
+          </form>
+        {% else %}
+          <a href="/">Головна</a>
+          <a href="/auth/login">Увійти</a>
+          <a class="btn sm" href="/auth/register">Почати</a>
+        {% endif %}
+      </div>
+    </nav>
+    {% endblock %}
+  {% endif %}
+      {% if flash %}
+        <div class="alert ok">{{ flash }}</div>
+      {% endif %}
+      {% if flash_error %}
+        <div class="alert error">{{ flash_error }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+  {% if in_app %}
+    </div>
+  </div>
+  {% else %}
+  </div>
+  {% endif %}
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

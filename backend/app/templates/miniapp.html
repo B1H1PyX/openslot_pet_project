@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>{{ business.name }} — Mini App</title>
+  <link rel="stylesheet" href="/static/css/app.css?v=studio-soft-1" />
+  <style>
+    .ma-shell { min-height: 100vh; background: var(--theme-bg, var(--bg)); color: var(--theme-ink, var(--ink)); padding: 16px 16px 88px; }
+    .ma-top { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:16px; }
+    .ma-top h1 { margin:0; font-size:1.25rem; }
+    .ma-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .ma-item { background: var(--theme-card, var(--card)); border:1px solid var(--line); border-radius:8px; padding:12px; }
+    .ma-item button { width:100%; margin-top:8px; }
+    .ma-item img { width:100%; height:96px; object-fit:cover; border-radius:8px; margin-bottom:8px; background: var(--chip); }
+    .ma-checkout { margin-top:18px; background: var(--theme-card, var(--card)); border-radius:10px; padding:16px; border:1px solid var(--line); }
+    .ma-layout-list .ma-grid { grid-template-columns:1fr; }
+    .ma-layout-list .ma-item { display:flex; gap:12px; align-items:center; }
+    .ma-layout-list .ma-item img { width:72px; height:72px; margin:0; }
+    .ma-layout-list .ma-item button { width:auto; margin:0 0 0 auto; }
+    .ma-layout-tiles .ma-grid { grid-template-columns:1fr; }
+    .ma-layout-tiles .ma-item img { height:160px; }
+    .ma-cat { font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color: var(--theme-muted, var(--muted)); margin:16px 0 8px; }
+  </style>
+</head>
+<body class="ma-page" style="{{ theme_style }}">
+  <div class="ma-shell ma-layout-{{ layout_id }}">
+    {% if flash %}<div class="alert ok">{{ flash }}</div>{% endif %}
+    {% if flash_error %}<div class="alert error">{{ flash_error }}</div>{% endif %}
+    <div class="ma-top">
+      <div>
+        <p class="muted" style="margin:0">{{ catalog_noun }}</p>
+        <h1>{{ business.name }}</h1>
+      </div>
+      {% if table %}<span class="badge active">Стіл {{ table }}</span>{% endif %}
+    </div>
+    {% if not can_use %}
+      <div class="empty"><strong>Mini App на тарифі</strong>Власник ще не підключив канал Mini App.</div>
+    {% else %}
+    {% if layout_id == 'menu' %}
+      {% for cat, groups in catalog_groups %}
+        <p class="ma-cat">{{ cat }}</p>
+        <div class="ma-grid">
+          {% for g in groups %}
+          {% set p = g.primary %}
+          <div class="ma-item">
+            {% if p.image_path %}<img src="{{ public_image_url(p.image_path) }}" alt="" />{% endif %}
+            <strong>{{ g.name }}</strong>
+            {% if g.is_group %}
+            <form method="post" action="/m/{{ business.slug }}/cart">
+              <select name="product_id">
+                {% for v in g.products %}
+                <option value="{{ v.id }}">{{ g.variant_label(v) }} · {{ v.price|uah }} грн</option>
+                {% endfor %}
+              </select>
+              <input type="hidden" name="table" value="{{ table or '' }}" />
+              <button type="submit">У кошик</button>
+            </form>
+            {% else %}
+            <div class="muted">{{ p.price|uah }} грн</div>
+            <form method="post" action="/m/{{ business.slug }}/cart">
+              <input type="hidden" name="product_id" value="{{ p.id }}" />
+              <input type="hidden" name="table" value="{{ table or '' }}" />
+              <button type="submit">У кошик</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    {% else %}
+    <div class="ma-grid">
+      {% for g in catalog_clusters %}
+      {% set p = g.primary %}
+      <div class="ma-item">
+        {% if p.image_path %}<img src="{{ public_image_url(p.image_path) }}" alt="" />{% endif %}
+        <div>
+          <strong>{{ g.name }}</strong>
+          <div class="muted">{{ p.price|uah }} грн{% if p.category %} · {{ p.category }}{% endif %}</div>
+        </div>
+        {% if g.is_group %}
+        <form method="post" action="/m/{{ business.slug }}/cart">
+          <select name="product_id">
+            {% for v in g.products %}
+            <option value="{{ v.id }}">{{ g.variant_label(v) }} · {{ v.price|uah }} грн</option>
+            {% endfor %}
+          </select>
+          <input type="hidden" name="table" value="{{ table or '' }}" />
+          <button type="submit">У кошик</button>
+        </form>
+        {% else %}
+        <form method="post" action="/m/{{ business.slug }}/cart">
+          <input type="hidden" name="product_id" value="{{ p.id }}" />
+          <input type="hidden" name="table" value="{{ table or '' }}" />
+          <button type="submit">У кошик</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if not products %}
+      <div class="empty"><strong>Каталог порожній</strong>Зачекайте, доки заклад додасть позиції.</div>
+    {% endif %}
+    {% if cart_count %}
+    <form class="ma-checkout" method="post" action="/m/{{ business.slug }}/checkout">
+      <h3>Оформити · {{ cart_count }} шт</h3>
+      <input type="hidden" name="table" value="{{ table or '' }}" />
+      <label>Імʼя</label>
+      <input name="name" required />
+      <label>Телефон</label>
+      <input name="phone" required />
+      <label>Отримання</label>
+      <select name="fulfillment">
+        <option value="pickup">Самовивіз</option>
+        <option value="delivery">Доставка</option>
+        {% if is_hospitality %}<option value="dine_in">За столиком</option>{% endif %}
+      </select>
+      <label>Коментар</label>
+      <textarea name="notes" rows="2"></textarea>
+      <button type="submit">Надіслати замовлення</button>
+    </form>
+    {% endif %}
+    {% endif %}
+    {% if show_branding %}<p class="muted" style="margin-top:24px">{{ app_name }} Mini App</p>{% endif %}
+  </div>
+</body>
+</html>

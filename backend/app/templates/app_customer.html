@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }} — CRM{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="app-home-eyebrow"><a href="/app/customers">← Воронка</a></p>
+  <h2>{{ customer.name }}</h2>
+  <p>Картка клієнта: контакт, історія й задачі.</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Контакт</h3>
+    <p><strong>{{ customer.phone }}</strong></p>
+    {% if customer.email %}<p>{{ customer.email }}</p>{% endif %}
+    <p class="muted">Джерело: {{ customer.source or '—' }}</p>
+
+    <div class="crm-reminder-status" style="margin-top:12px">
+      {% if customer.telegram_id %}
+      <p class="muted" data-reminder-status="connected">Нагадування в Telegram: <strong>підключено</strong></p>
+      {% else %}
+      <p class="muted" data-reminder-status="missing">Нагадування в Telegram: <strong>не підключено</strong> — клієнт записався з сайту без бота. Попросіть відкрити бота закладу або надішліть посилання зі сторінки успіху запису.</p>
+      {% endif %}
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="tel:{{ customer.phone }}">Написати / зателефонувати</a>
+      {% if customer.telegram_id %}
+      <a class="btn secondary" href="https://t.me/{{ customer.telegram_id }}" target="_blank" rel="noopener">Telegram</a>
+      {% endif %}
+    </div>
+    <form method="post" action="/app/customers/{{ customer.id }}/stage">
+      <label for="stage">Етап</label>
+      <select id="stage" name="stage">
+        {% for code, label in crm_stages %}
+        <option value="{{ code }}" {% if customer.stage == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-actions"><button type="submit">Зберегти етап</button></div>
+    </form>
+    <form method="post" action="/app/customers/{{ customer.id }}/notes" class="crm-note-form">
+      <label>Email</label>
+      <input name="email" value="{{ customer.email }}" />
+      <label>Теги</label>
+      <input name="tags" value="{{ customer.tags }}" />
+      <label>Нотатки</label>
+      <textarea name="notes" rows="3">{{ customer.notes }}</textarea>
+      <button class="btn sm" type="submit">Зберегти картку</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Задачі</h3>
+    <form method="post" action="/app/customers/{{ customer.id }}/tasks">
+      <label for="title">Нова задача</label>
+      <input id="title" name="title" required placeholder="Передзвонити" />
+      <label for="due_at">Термін</label>
+      <input id="due_at" name="due_at" type="date" />
+      <div class="form-actions"><button type="submit">Додати</button></div>
+    </form>
+    {% if tasks %}
+    <ul class="crm-tasks">
+      {% for t in tasks %}
+      <li class="{% if t.is_done %}is-done{% endif %}">
+        <span>{{ t.title }}{% if t.due_at %} · {{ t.due_at }}{% endif %}</span>
+        {% if not t.is_done %}
+        <form method="post" action="/app/customers/{{ customer.id }}/tasks/{{ t.id }}/done">
+          <button class="btn sm" type="submit">Готово</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Записи</h3>
+    {% if appointments %}
+    <div class="table-wrap">
+      <table class="table">
+        <tr><th>Коли</th><th>Послуга</th><th>Статус</th></tr>
+        {% for a in appointments %}
+        <tr>
+          <td>{{ (a.starts_at|local(business.timezone)).strftime('%d.%m %H:%M') }}</td>
+          <td>{{ a.service_label }}</td>
+          <td>{{ a.status.value }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Ще немає записів.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Замовлення</h3>
+    {% if customer_orders %}
+    <div class="table-wrap">
+      <table class="table">
+        <tr><th>№</th><th>Сума</th><th>Статус</th></tr>
+        {% for o in customer_orders %}
+        <tr>
+          <td>#{{ o.id }}</td>
+          <td>{{ o.total }} грн</td>
+          <td>{{ o.status.value }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Ще немає замовлень.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

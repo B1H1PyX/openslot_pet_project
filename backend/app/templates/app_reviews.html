@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Відгуки — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="app-home-eyebrow">Соціальний доказ</p>
+    <h2>Відгуки клієнтів</h2>
+    <p>Кожен відгук спочатку потрапляє на модерацію. Публікуються лише ті, які ви схвалили.</p>
+  </div>
+  <div class="app-home-head-actions">
+    <a class="btn secondary" href="/b/{{ business.slug }}#reviews" target="_blank" rel="noopener">Як це бачить клієнт</a>
+  </div>
+</div>
+
+{% if not can_reviews %}
+<div class="alert error">Публікація відгуків доступна з тарифу Basic. <a href="/app/billing?plan=basic">Оновити тариф</a></div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Рейтинг на сторінці запису</h3>
+    {% if rating and rating.count %}
+      <div class="rating-summary">
+        <span class="rating-value">{{ rating.average }}</span>
+        <span class="rating-stars" aria-hidden="true">{{ rating.stars }}</span>
+        <span class="muted">{{ rating.count }} опублікованих</span>
+      </div>
+    {% else %}
+      <div class="empty"><strong>Ще немає опублікованих відгуків</strong>Попросіть 3–5 постійних клієнтів залишити відгук — це найшвидший спосіб підняти конверсію сторінки.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Зібрати відгуки</h3>
+    <p class="muted">Надішліть це посилання клієнту після візиту — форма відгуку відкриється внизу сторінки запису.</p>
+    <div class="copy-row">
+      <input id="review-url" type="text" readonly value="{{ review_link }}" aria-label="Посилання на форму відгуку" />
+      <button type="button" class="btn secondary" data-copy="#review-url">Копіювати</button>
+    </div>
+    <p class="form-hint">Найкращий момент — за 1–2 години після візиту, поки враження свіже.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Усі відгуки</h3>
+  {% if reviews %}
+  <div class="review-admin-list">
+    {% for r in reviews %}
+    <div class="review-admin-item">
+      <div class="review-admin-head">
+        <div>
+          <strong>{{ r.author_name }}</strong>
+          <span class="rating-stars" aria-label="Оцінка {{ r.rating }} з 5">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+        </div>
+        <span class="badge {% if r.status.value == 'published' %}active{% elif r.status.value == 'hidden' %}off{% else %}trialing{% endif %}">
+          {% if r.status.value == 'published' %}Опубліковано{% elif r.status.value == 'hidden' %}Приховано{% else %}На модерації{% endif %}
+        </span>
+      </div>
+      {% if r.comment %}<p class="review-admin-text">{{ r.comment }}</p>{% endif %}
+
+      <form method="post" action="/app/reviews/{{ r.id }}/reply" class="review-reply-form">
+        <label for="reply-{{ r.id }}">Відповідь власника</label>
+        <input id="reply-{{ r.id }}" name="owner_reply" value="{{ r.owner_reply }}" maxlength="1000" placeholder="Дякуємо! Чекаємо знову" />
+        <button class="btn secondary sm" type="submit">Зберегти</button>
+      </form>
+
+      <div class="btn-row review-admin-actions">
+        {% if r.status.value != 'published' %}
+        <form method="post" action="/app/reviews/{{ r.id }}/status">
+          <input type="hidden" name="status" value="published" />
+          <button class="btn sm" type="submit">Опублікувати</button>
+        </form>
+        {% endif %}
+        {% if r.status.value != 'hidden' %}
+        <form method="post" action="/app/reviews/{{ r.id }}/status">
+          <input type="hidden" name="status" value="hidden" />
+          <button class="btn secondary sm" type="submit">Приховати</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/app/reviews/{{ r.id }}/delete">
+          <button class="btn secondary sm" type="submit">Видалити</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><strong>Відгуків ще немає</strong>Коли клієнт залишить відгук, він зʼявиться тут на модерації.</div>
+  {% endif %}
+</div>
+{% endblock %}

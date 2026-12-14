@@ -1,0 +1,564 @@
+{% extends "base.html" %}
+{% block title %}Запис — {{ business.name }}{% endblock %}
+{% block body_class %}body-public pb-layout-{{ layout_id|default('grid') }}{% if selected and not day %} pd-body{% endif %}{% endblock %}
+{% block body_style %}{{ theme_style }}{% endblock %}
+{% block wrap_class %} pb-wrap{% if selected and not day %} pd-wrap{% endif %}{% endblock %}
+{% block site_nav %}
+<header class="pb-header">
+  <div class="pb-header-inner">
+    <p class="pb-eyebrow">{% if has_catalog and not has_bookings %}Онлайн-магазин{% elif is_hospitality %}Меню та столик{% else %}Онлайн-запис{% endif %}</p>
+    <h1 class="pb-business">{{ business.name }}</h1>
+    {% if rating and rating.count %}
+    <p class="pb-rating">
+      <span class="rating-stars" aria-hidden="true">{{ rating.stars }}</span>
+      <span class="pb-rating-value">{{ rating.average }}</span>
+      <a href="#reviews">{{ rating.count }} відгуків</a>
+    </p>
+    {% endif %}
+    {% if business.address or business.phone %}
+    <p class="pb-contact-line">
+      {% if business.address %}<span>{{ business.address }}</span>{% endif %}
+      {% if business.phone %}<a href="tel:{{ business.phone }}">{{ business.phone }}</a>{% endif %}
+      {% if business.instagram_url and business.instagram_url.startswith(('https://', 'http://')) %}<a href="{{ business.instagram_url }}" target="_blank" rel="noopener nofollow">Instagram</a>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+{% set step = 3 if day else (2 if selected else 1) %}
+{% if has_catalog and not has_bookings %}
+  {% set cta_book_label = 'Замовити' %}
+{% elif is_hospitality %}
+  {% set cta_book_label = 'Забронювати' %}
+{% else %}
+  {% set cta_book_label = 'Записатись' %}
+{% endif %}
+
+{% if has_bookings %}
+<nav class="pb-steps" aria-label="Кроки запису">
+  <span class="pb-step {% if step >= 1 %}done{% endif %}{% if step == 1 %} current{% endif %}">
+    <span class="pb-step-num">1</span>
+    <span class="pb-step-label">Послуга</span>
+  </span>
+  <span class="pb-step-line" aria-hidden="true"></span>
+  <span class="pb-step {% if step >= 2 %}done{% endif %}{% if step == 2 %} current{% endif %}">
+    <span class="pb-step-num">2</span>
+    <span class="pb-step-label">Час</span>
+  </span>
+  <span class="pb-step-line" aria-hidden="true"></span>
+  <span class="pb-step {% if step >= 3 %}done{% endif %}{% if step == 3 %} current{% endif %}">
+    <span class="pb-step-num">3</span>
+    <span class="pb-step-label">Підтвердження</span>
+  </span>
+</nav>
+{% endif %}
+
+<div class="public-shell">
+  {% if channel_note %}
+  <div class="alert ok pb-alert">{{ channel_note }}</div>
+  {% endif %}
+
+  <div class="card pb-card">
+    {% if not can_book %}
+      <div class="empty pb-empty">
+        <strong>{% if has_catalog and not has_bookings %}Замовлення тимчасово недоступні{% else %}Запис тимчасово недоступний{% endif %}</strong>
+        <p>Підписка бізнесу неактивна. Спробуйте пізніше або звʼяжіться з закладом.</p>
+        {% if business.phone %}
+        <div class="pb-empty-action">
+          <a class="btn pb-submit" href="tel:{{ business.phone }}">Подзвонити {{ business.phone }}</a>
+        </div>
+        {% endif %}
+      </div>
+    {% else %}
+      {% if error %}<div class="alert error pb-alert">{{ error }}</div>{% endif %}
+
+      {% if not selected %}
+        {% if business.about %}<p class="pb-about">{{ business.about }}</p>{% endif %}
+        {% if has_bookings %}
+        <div class="pb-section-head">
+          <h2>Оберіть послугу</h2>
+          <p class="muted">Далі — зручний час і підтвердження. Без акаунта.</p>
+        </div>
+        {% if services %}
+          <div class="pb-service-list">
+          {% for s in services %}
+            <a class="pb-service" href="/b/{{ business.slug }}?service_id={{ s.id }}">
+              {% if s.image_path %}
+                <img class="pb-service-img" src="{{ public_image_url(s.image_path) }}" alt="" loading="lazy" />
+              {% else %}
+                <span class="pb-service-placeholder" aria-hidden="true">{{ s.name[0] }}</span>
+              {% endif %}
+              <span class="pb-service-body">
+                <strong>{{ s.name }}</strong>
+                {% if s.description %}<span class="pb-service-desc">{{ s.description }}</span>{% endif %}
+                <span class="pb-meta">
+                  {% if s.price and s.price > 0 %}
+                    <span class="pb-chip">{{ s.price|uah }} грн</span>
+                  {% endif %}
+                  <span class="pb-chip">{{ s.duration_minutes }} хв</span>
+                </span>
+              </span>
+              <span class="pb-service-chevron" aria-hidden="true">›</span>
+            </a>
+          {% endfor %}
+          </div>
+        {% else %}
+          {% if not has_catalog %}
+          <div class="empty pb-empty">
+            <strong>Послуг ще немає</strong>
+            <p>Заклад ще не додав варіанти для онлайн-запису.</p>
+            {% if business.phone %}
+            <div class="pb-empty-action">
+              <a class="btn pb-submit" href="tel:{{ business.phone }}">Подзвонити {{ business.phone }}</a>
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+        {% endif %}
+        {% endif %}
+
+        {% if has_catalog and products %}
+        <div class="pb-section-head" style="margin-top:{% if services %}28px{% else %}0{% endif %}">
+          <h2>{% if is_hospitality %}Меню{% else %}Каталог{% endif %}</h2>
+          <p class="muted">{% if table %}Стіл {{ table }} · {% endif %}Оберіть позиції, кількість і залиште контакт</p>
+        </div>
+        <form method="post" action="/b/{{ business.slug }}/order" class="pb-order-form" id="pb-order-form">
+          <input type="hidden" name="table" value="{{ table or '' }}" />
+          {% for cat, groups in catalog_groups %}
+            {% if catalog_groups|length > 1 %}<p class="pb-cat">{{ cat }}</p>{% endif %}
+            <div class="pb-catalog-grid">
+              {% for g in groups %}
+              {% if g.is_group %}
+              <article class="pb-product-card pb-variant-group" data-price="{{ g.primary.price }}" data-variant-group="{{ g.key }}">
+                {% set p0 = g.primary %}
+                {% if p0.image_path %}
+                  <img class="pb-product-img" src="{{ public_image_url(p0.image_path) }}" alt="" loading="lazy" />
+                {% else %}
+                  <div class="pb-product-img pb-product-img-empty" aria-hidden="true">{{ g.name[0] }}</div>
+                {% endif %}
+                <div class="pb-product-body">
+                  <strong><a href="/b/{{ business.slug }}/p/{{ p0.id }}">{{ g.name }}</a></strong>
+                  {% if p0.description %}<span class="pb-service-desc">{{ p0.description }}</span>{% endif %}
+                  <span class="pb-meta">
+                    <span class="pb-chip pb-variant-price">{{ p0.price|uah }} грн</span>
+                    {% if p0.category %}<span class="pb-chip">{{ p0.category }}</span>{% endif %}
+                  </span>
+                  <div class="pb-variant-picks" role="list">
+                    {% for p in g.products %}
+                    <button type="button" class="pb-chip pb-variant-chip{% if loop.first %} is-on{% endif %}" data-variant-pick="{{ p.id }}" data-price="{{ p.price }}" data-href="/b/{{ business.slug }}/p/{{ p.id }}">
+                      {{ g.variant_label(p) }}
+                    </button>
+                    {% endfor %}
+                  </div>
+                  {% for p in g.products %}
+                  <div class="pb-qty" data-qty {% if not loop.first %}hidden{% endif %} data-variant-qty-wrap="{{ p.id }}">
+                    <button type="button" class="pb-qty-btn" data-qty-delta="-1" aria-label="Менше">−</button>
+                    <input type="number" name="qty_{{ p.id }}" min="0" value="{{ cart_qty(cart, p.id) if cart is defined else 0 }}" inputmode="numeric" data-price="{{ p.price }}" aria-label="Кількість {{ g.variant_label(p) }}" />
+                    <button type="button" class="pb-qty-btn" data-qty-delta="1" aria-label="Більше">+</button>
+                  </div>
+                  {% endfor %}
+                </div>
+              </article>
+              {% else %}
+              {% set p = g.primary %}
+              <article class="pb-product-card" data-price="{{ p.price }}">
+                {% if p.image_path %}
+                  <img class="pb-product-img" src="{{ public_image_url(p.image_path) }}" alt="" loading="lazy" />
+                {% else %}
+                  <div class="pb-product-img pb-product-img-empty" aria-hidden="true">{{ p.name[0] }}</div>
+                {% endif %}
+                <div class="pb-product-body">
+                  <strong><a href="/b/{{ business.slug }}/p/{{ p.id }}">{{ p.name }}</a></strong>
+                  {% if p.description %}<span class="pb-service-desc">{{ p.description }}</span>{% endif %}
+                  <span class="pb-meta">
+                    <span class="pb-chip">{{ p.price|uah }} грн</span>
+                    {% if p.category %}<span class="pb-chip">{{ p.category }}</span>{% endif %}
+                  </span>
+                  <div class="pb-qty" data-qty>
+                    <button type="button" class="pb-qty-btn" data-qty-delta="-1" aria-label="Менше">−</button>
+                    <input type="number" name="qty_{{ p.id }}" min="0" value="{{ cart_qty(cart, p.id) if cart is defined else 0 }}" inputmode="numeric" aria-label="Кількість {{ p.name }}" />
+                    <button type="button" class="pb-qty-btn" data-qty-delta="1" aria-label="Більше">+</button>
+                  </div>
+                </div>
+              </article>
+              {% endif %}
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <div class="pb-checkout">
+            <h3 class="pb-contact-title">Оформлення</h3>
+            <label for="order_name">Імʼя</label>
+            <input id="order_name" name="name" required autocomplete="name" />
+            <label for="order_phone">Телефон</label>
+            <input id="order_phone" name="phone" required type="tel" autocomplete="tel" inputmode="tel" />
+            <label for="fulfillment">Отримання</label>
+            <select id="fulfillment" name="fulfillment">
+              <option value="pickup">Самовивіз</option>
+              <option value="delivery">Доставка</option>
+              {% if is_hospitality %}<option value="dine_in" {% if table %}selected{% endif %}>За столиком</option>{% endif %}
+            </select>
+            <label for="order_notes">Коментар</label>
+            <textarea id="order_notes" name="notes" rows="2"></textarea>
+          </div>
+          <div class="pb-cart-bar" id="pb-cart-bar" hidden>
+            <div>
+              <strong id="pb-cart-count">0 позицій</strong>
+              <span id="pb-cart-total">0 грн</span>
+              <span class="pb-cart-hint muted">підсумок підтвердить заклад</span>
+            </div>
+            <button type="submit" class="pb-submit">Оформити замовлення</button>
+          </div>
+          <div class="form-actions btn-row pb-order-fallback">
+            <button type="submit">Оформити замовлення</button>
+          </div>
+        </form>
+        {% endif %}
+
+      {% elif not day %}
+        {# Service detail: photo → опис → характеристики+запис → схожі #}
+        <div class="pd-service-detail">
+          <a class="pd-back pd-back-inline" href="/b/{{ business.slug }}">← Усі варіанти</a>
+
+          <section class="pd-gallery pd-gallery-in-card" aria-label="Фото">
+            {% if selected.image_path %}
+            <div class="pd-gallery-viewport">
+              <div class="pd-gallery-track">
+                <figure class="pd-gallery-slide is-active">
+                  <img src="{{ public_image_url(selected.image_path) }}" alt="{{ selected.name }}" />
+                </figure>
+              </div>
+            </div>
+            {% else %}
+            <div class="pd-gallery-empty" aria-hidden="true"><span>{{ selected.name[0] }}</span></div>
+            {% endif %}
+          </section>
+
+          <div class="pd-info pd-info-flush">
+            <h1 class="pd-title">{{ selected.name }}</h1>
+            <p class="pd-price">
+              {% if selected.price and selected.price > 0 %}{{ selected.price|uah }} грн{% else %}За записом{% endif %}
+              <span class="pd-price-sub">· {{ selected.duration_minutes }} хв</span>
+            </p>
+            {% if selected.description %}
+            <div class="pd-desc">
+              <h2 class="pd-h2">Опис</h2>
+              <p>{{ selected.description }}</p>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="pd-buy pd-buy-flush" id="pd-order">
+            <h2 class="pd-h2">Характеристики</h2>
+            <dl class="pd-specs">
+              {% if selected.price and selected.price > 0 %}
+              <div class="pd-spec"><dt>Ціна</dt><dd>{{ selected.price|uah }} грн</dd></div>
+              {% endif %}
+              <div class="pd-spec"><dt>Тривалість</dt><dd>{{ selected.duration_minutes }} хв</dd></div>
+            </dl>
+
+            <form method="get" action="/b/{{ business.slug }}" class="pb-date-form pd-order-form" id="pd-book-date-form">
+              <input type="hidden" name="service_id" value="{{ selected.id }}" />
+              <label for="day">Оберіть день</label>
+              <input id="day" type="date" name="day" required class="pb-date-input" />
+              <p class="form-hint">Покажемо вільні години — запис без реєстрації</p>
+              <div class="form-actions pb-form-actions pd-order-actions">
+                <button type="submit" class="pb-submit pd-submit">{{ cta_book_label }}</button>
+              </div>
+            </form>
+          </div>
+
+          {% if similar_services %}
+          <section class="pd-similar pd-similar-flush" aria-label="Схожі послуги">
+            <div class="pb-section-head">
+              <h2>Схожі послуги</h2>
+              <p class="muted">Інші варіанти цього закладу</p>
+            </div>
+            <div class="pd-similar-grid">
+              {% for s in similar_services %}
+              <a class="pd-similar-card" href="/b/{{ business.slug }}?service_id={{ s.id }}">
+                {% if s.image_path %}
+                <img src="{{ public_image_url(s.image_path) }}" alt="" loading="lazy" />
+                {% else %}
+                <span class="pd-similar-placeholder" aria-hidden="true">{{ s.name[0] }}</span>
+                {% endif %}
+                <span class="pd-similar-body">
+                  <strong>{{ s.name }}</strong>
+                  <span class="pd-similar-price">
+                    {% if s.price and s.price > 0 %}{{ s.price|uah }} грн · {% endif %}{{ s.duration_minutes }} хв
+                  </span>
+                </span>
+              </a>
+              {% endfor %}
+            </div>
+          </section>
+          {% endif %}
+        </div>
+
+        <div class="pd-sticky">
+          <div class="pd-sticky-meta">
+            <strong class="pd-sticky-price">{% if selected.price and selected.price > 0 %}{{ selected.price|uah }} грн{% else %}Запис{% endif %}</strong>
+            <span class="pd-sticky-name">{{ selected.name }}</span>
+          </div>
+          <button type="submit" class="pb-submit pd-sticky-btn" form="pd-book-date-form">{{ cta_book_label }}</button>
+        </div>
+
+      {% else %}
+        <nav class="pb-crumb muted">
+          <a href="/b/{{ business.slug }}">Послуги</a>
+          <span aria-hidden="true">·</span>
+          <a href="/b/{{ business.slug }}?service_id={{ selected.id }}">Інша дата</a>
+        </nav>
+
+        <div class="pb-selected pb-selected-compact">
+          <div class="pb-selected-body">
+            <h2>{{ selected.name }}</h2>
+            <p class="pb-day-label" data-day="{{ day }}">{{ day }}</p>
+          </div>
+        </div>
+
+        {% if slots %}
+          <form method="post" action="/b/{{ business.slug }}" class="pb-book-form" id="pb-book-form">
+            <input type="hidden" name="service_id" value="{{ selected.id }}" />
+            <fieldset class="pb-fieldset">
+              <legend>Оберіть час</legend>
+              <div class="slot-grid pb-slot-grid">
+                {% for s in slots %}
+                <div class="slot-option">
+                  <input type="radio" name="slot" id="slot-{{ loop.index }}" value="{{ s.isoformat() }}" {% if loop.first %}checked{% endif %} required />
+                  <label for="slot-{{ loop.index }}">{{ s.strftime('%H:%M') }}</label>
+                </div>
+                {% endfor %}
+              </div>
+            </fieldset>
+
+            <div class="pb-contact">
+              <h3 class="pb-contact-title">Ваші контакти</h3>
+              <label for="name">Імʼя</label>
+              <input id="name" name="name" required autocomplete="name" placeholder="Як до вас звертатись" />
+              <label for="phone">Телефон</label>
+              <input id="phone" name="phone" type="tel" required placeholder="+380..." autocomplete="tel" inputmode="tel" />
+              <label for="email">Email (для нагадування)</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" />
+            </div>
+
+            {% if business.cancellation_policy or business.prepay_note %}
+            <div class="pb-policy">
+              {% if business.cancellation_policy %}
+              <div class="pb-policy-item">
+                <strong>Скасування та перенесення</strong>
+                <p>{{ business.cancellation_policy }}</p>
+              </div>
+              {% endif %}
+              {% if business.prepay_note %}
+              <div class="pb-policy-item">
+                <strong>Передоплата</strong>
+                <p>{{ business.prepay_note }}</p>
+              </div>
+              {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="form-actions pb-form-actions pb-sticky-actions">
+              <button type="submit" class="pb-submit">Підтвердити запис</button>
+            </div>
+          </form>
+        {% else %}
+          <div class="empty pb-empty">
+            <strong>На цей день зайнято</strong>
+            <p>Оберіть іншу дату — покажемо вільний час.</p>
+            <div class="pb-empty-action">
+              <a class="btn pb-submit" href="/b/{{ business.slug }}?service_id={{ selected.id }}">Обрати іншу дату</a>
+            </div>
+            {% if can_waitlist %}
+            <p class="muted" style="margin-top:14px">Або залиште контакт нижче — повідомимо, щойно зʼявиться вікно.</p>
+            {% endif %}
+          </div>
+
+          {% if can_waitlist %}
+          <form method="post" action="/b/{{ business.slug }}/waitlist" class="pb-waitlist-form">
+            <h3 class="pb-contact-title">Лист очікування</h3>
+            <p class="muted">Залиште контакт — повідомимо першими, якщо хтось скасує запис.</p>
+            <input type="hidden" name="service_id" value="{{ selected.id }}" />
+            <input type="hidden" name="desired_date" value="{{ day }}" />
+            <label for="wl-name">Імʼя</label>
+            <input id="wl-name" name="name" required autocomplete="name" placeholder="Як до вас звертатись" />
+            <label for="wl-phone">Телефон</label>
+            <input id="wl-phone" name="phone" type="tel" required placeholder="+380..." autocomplete="tel" inputmode="tel" />
+            <label for="wl-note">Коментар</label>
+            <input id="wl-note" name="note" maxlength="200" placeholder="Зручний час, побажання" />
+            <div class="form-actions pb-form-actions">
+              <button type="submit" class="pb-submit">Стати в чергу</button>
+            </div>
+          </form>
+          {% endif %}
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% if gallery %}
+  <div class="card pb-card pb-gallery-card">
+    <div class="pb-section-head">
+      <h2>Наші роботи</h2>
+      <p class="muted">Результат, а не лише прайс</p>
+    </div>
+    <div class="pb-gallery">
+      {% for img in gallery %}
+      <figure class="pb-gallery-item">
+        <img src="/static/{{ img.image_path }}" alt="{{ img.caption or 'Робота' }}" loading="lazy" />
+        {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if can_review %}
+  <div class="card pb-card pb-reviews-card" id="reviews">
+    <div class="pb-section-head">
+      <h2>Відгуки клієнтів</h2>
+      {% if rating and rating.count %}
+      <p class="muted"><span class="rating-stars" aria-hidden="true">{{ rating.stars }}</span> {{ rating.average }} з 5 · {{ rating.count }} відгуків</p>
+      {% else %}
+      <p class="muted">Відгуків ще немає — станьте першим</p>
+      {% endif %}
+    </div>
+
+    {% if reviews %}
+    <div class="pb-review-list">
+      {% for r in reviews %}
+      <article class="pb-review">
+        <header class="pb-review-head">
+          <strong>{{ r.author_name }}</strong>
+          <span class="rating-stars" aria-label="Оцінка {{ r.rating }} з 5">{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>
+        </header>
+        {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+        {% if r.owner_reply %}<p class="pb-review-reply"><strong>Відповідь закладу:</strong> {{ r.owner_reply }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <details class="pb-review-form-wrap">
+      <summary>Залишити відгук</summary>
+      <form method="post" action="/b/{{ business.slug }}/review" class="pb-review-form">
+        <label for="author_name">Як вас підписати</label>
+        <input id="author_name" name="author_name" required maxlength="255" placeholder="Олена К." />
+        <label for="rating">Оцінка</label>
+        <select id="rating" name="rating">
+          <option value="5" selected>5 — чудово</option>
+          <option value="4">4 — добре</option>
+          <option value="3">3 — нормально</option>
+          <option value="2">2 — погано</option>
+          <option value="1">1 — жахливо</option>
+        </select>
+        <label for="comment">Коментар</label>
+        <textarea id="comment" name="comment" rows="3" maxlength="1000" placeholder="Що сподобалось, що можна покращити"></textarea>
+        <div class="form-actions pb-form-actions">
+          <button type="submit" class="pb-submit">Надіслати відгук</button>
+        </div>
+        <p class="form-hint">Відгук зʼявиться після перевірки закладом.</p>
+      </form>
+    </details>
+  </div>
+  {% endif %}
+
+  {% if show_branding %}
+  <p class="pb-branding muted">
+    Запис через <a href="/">{{ app_name }}</a>
+  </p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var dayInput = document.getElementById("day");
+  if (dayInput) {
+    var t = new Date();
+    // Local calendar date: toISOString() is UTC and shows yesterday after midnight in Kyiv.
+    dayInput.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    if (!dayInput.value) dayInput.value = dayInput.min;
+  }
+
+  var dayLabel = document.querySelector(".pb-day-label[data-day]");
+  if (dayLabel) {
+    var iso = dayLabel.getAttribute("data-day");
+    var d = new Date(iso + "T12:00:00");
+    if (!isNaN(d.getTime())) {
+      dayLabel.textContent = d.toLocaleDateString("uk-UA", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+    }
+  }
+
+  var form = document.getElementById("pb-order-form");
+  if (!form) return;
+  var bar = document.getElementById("pb-cart-bar");
+  var countEl = document.getElementById("pb-cart-count");
+  var totalEl = document.getElementById("pb-cart-total");
+
+  function parsePrice(raw) {
+    var n = parseFloat(String(raw || "0").replace(",", "."));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function refreshCart() {
+    var qty = 0;
+    var total = 0;
+    form.querySelectorAll(".pb-product-card").forEach(function (card) {
+      card.querySelectorAll("input[type=number]").forEach(function (input) {
+        var n = Math.max(0, parseInt(input.value, 10) || 0);
+        input.value = String(n);
+        qty += n;
+        total += n * parsePrice(input.getAttribute("data-price") || card.getAttribute("data-price"));
+      });
+    });
+    if (countEl) {
+      countEl.textContent = qty
+        ? qty + (qty === 1 ? " позиція" : " позицій")
+        : "Кошик порожній";
+    }
+    if (totalEl) totalEl.textContent = Math.round(total) + " грн";
+    if (bar) bar.hidden = qty === 0;
+  }
+
+  form.addEventListener("click", function (ev) {
+    var pick = ev.target.closest("[data-variant-pick]");
+    if (pick) {
+      ev.preventDefault();
+      var card = pick.closest(".pb-variant-group");
+      if (!card) return;
+      var id = pick.getAttribute("data-variant-pick");
+      card.querySelectorAll("[data-variant-pick]").forEach(function (btn) {
+        btn.classList.toggle("is-on", btn === pick);
+      });
+      card.querySelectorAll("[data-variant-qty-wrap]").forEach(function (wrap) {
+        wrap.hidden = wrap.getAttribute("data-variant-qty-wrap") !== id;
+      });
+      var price = pick.getAttribute("data-price");
+      if (price) card.setAttribute("data-price", price);
+      var priceEl = card.querySelector(".pb-variant-price");
+      if (priceEl && price) priceEl.textContent = price + " грн";
+      refreshCart();
+      return;
+    }
+    var btn = ev.target.closest("[data-qty-delta]");
+    if (!btn) return;
+    ev.preventDefault();
+    var wrap = btn.closest("[data-qty]");
+    var input = wrap && wrap.querySelector("input[type=number]");
+    if (!input) return;
+    var next = (parseInt(input.value, 10) || 0) + parseInt(btn.getAttribute("data-qty-delta"), 10);
+    input.value = String(Math.max(0, next));
+    refreshCart();
+  });
+  form.addEventListener("input", refreshCart);
+  refreshCart();
+})();
+</script>
+{% endblock %}

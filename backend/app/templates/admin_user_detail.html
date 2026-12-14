@@ -1,0 +1,106 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ target.full_name or target.email }} — Адмін — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="admin-page-eyebrow"><a href="/admin/users">← Користувачі</a></p>
+  <h2>{{ target.full_name|utf8 or target.email }}</h2>
+  <p>{{ target.email }} · id {{ target.id }}</p>
+</div>
+
+<div class="admin-stats-grid admin-stats-grid-sm">
+  <div class="admin-stat {% if target.is_active %}accent-teal{% else %}accent-red{% endif %}">
+    <div class="stat-label">Акаунт</div>
+    <div class="stat-value">{% if target.is_active %}Активний{% else %}Вимкнений{% endif %}</div>
+    <div class="stat-sub">вхід {% if target.is_active %}дозволений{% else %}заблокований{% endif %}</div>
+  </div>
+  <div class="admin-stat {% if target.is_platform_admin %}accent-teal{% else %}accent-blue{% endif %}">
+    <div class="stat-label">Platform admin</div>
+    <div class="stat-value">{% if target.is_platform_admin %}Так{% else %}Ні{% endif %}</div>
+    <div class="stat-sub">
+      {% if target.flag_platform_admin %}DB flag{% endif %}
+      {% if target.flag_platform_admin and target.env_admin %} · {% endif %}
+      {% if target.env_admin %}ADMIN_EMAILS{% endif %}
+      {% if not target.flag_platform_admin and not target.env_admin %}лише звичайний доступ{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Керування акаунтом</h3>
+  <div class="btn-row admin-actions-inline">
+    <form method="post" action="/admin/users/{{ target.id }}/toggle"
+          onsubmit="return confirm('Змінити статус активності цього користувача?');">
+      <button class="btn {% if target.is_active %}danger{% else %}{% endif %} sm" type="submit">
+        {% if target.is_active %}Деактивувати{% else %}Активувати{% endif %}
+      </button>
+    </form>
+    {% if target.flag_platform_admin %}
+    <form method="post" action="/admin/users/{{ target.id }}/platform-admin">
+      <input type="hidden" name="grant" value="0" />
+      <button class="btn secondary sm" type="submit">Зняти DB-адміна</button>
+    </form>
+    {% else %}
+    <form method="post" action="/admin/users/{{ target.id }}/platform-admin">
+      <input type="hidden" name="grant" value="1" />
+      <button class="btn sm" type="submit">Надати DB-адміна</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="muted" style="margin-top:10px">
+    ADMIN_EMAILS у .env завжди дає доступ до /admin. Прапорець у БД дозволяє видавати доступ без зміни env.
+    Власний акаунт деактивувати або зняти адміна з нього не можна.
+  </p>
+</div>
+
+<div class="card">
+  <h3>Бізнеси / участь</h3>
+  {% if memberships %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Бізнес</th><th>Роль</th><th>Статус</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for m in memberships %}
+        <tr>
+          <td>
+            <strong><a href="/admin/businesses/{{ m.business_id }}">{{ m.business_name|utf8 }}</a></strong>
+            <div class="mini-sub"><code>{{ m.business_slug }}</code></div>
+          </td>
+          <td><span class="badge off">{{ m.role }}</span></td>
+          <td>
+            {% if m.business_active %}<span class="badge active">активний</span>
+            {% else %}<span class="badge expired">вимкнений</span>{% endif %}
+          </td>
+          <td>
+            <form method="post" action="/admin/users/{{ target.id }}/memberships/{{ m.id }}/revoke"
+                  onsubmit="return confirm('Прибрати участь у цьому бізнесі?');">
+              <button class="btn sm secondary" type="submit">Відкликати</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Цей користувач ще не в жодному бізнесі.</p>
+  {% endif %}
+
+  <h3 style="margin-top:1.25rem">Надати / оновити участь</h3>
+  <form method="post" action="/admin/users/{{ target.id }}/memberships" class="admin-search-row">
+    <select name="business_id" required aria-label="Бізнес">
+      <option value="">Оберіть бізнес…</option>
+      {% for b in all_businesses %}
+        <option value="{{ b.id }}">{{ b.name|utf8 }} ({{ b.slug }})</option>
+      {% endfor %}
+    </select>
+    <select name="role" aria-label="Роль">
+      {% for r in member_roles %}
+        <option value="{{ r }}" {% if r == 'staff' %}selected{% endif %}>{{ r }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn sm" type="submit">Зберегти участь</button>
+  </form>
+</div>
+{% endblock %}

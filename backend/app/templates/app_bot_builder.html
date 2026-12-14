@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Конструктор — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <p class="eyebrow">Канали</p>
+  <h2>Конструктор бота й Mini App</h2>
+  <p>Оберіть тему і макет — превʼю справа оновлюється одразу. Текст кроків зберігається кнопкою внизу.</p>
+</div>
+
+<div class="builder-toolbar" role="tablist" aria-label="Канал превʼю">
+  <a class="btn sm {% if preview_channel != 'miniapp' %}{% else %}secondary{% endif %}" href="/app/bot-builder?step={{ step }}&channel=text">Текстовий бот</a>
+  <a class="btn sm {% if preview_channel == 'miniapp' %}{% else %}secondary{% endif %}" href="/app/bot-builder?step={{ step }}&channel=miniapp">Mini App</a>
+  <a class="btn sm secondary" href="/m/{{ business.slug }}" target="_blank" rel="noopener">Відкрити Mini App</a>
+</div>
+
+<div class="step-tabs">
+  {% for s in steps %}
+    <a href="/app/bot-builder?step={{ s }}&channel={{ preview_channel }}" class="{% if s == step %}active{% endif %}">
+      {{ step_labels.get(s, s) }}
+    </a>
+  {% endfor %}
+</div>
+
+<form method="post" action="/app/bot-builder" class="builder-layout" id="builder-form" data-builder-form>
+  <input type="hidden" name="current_step" value="{{ step }}" />
+  <input type="hidden" name="preview_channel" value="{{ preview_channel }}" />
+
+  <div class="builder-editor">
+    <section class="card builder-card">
+      <h3>Оформлення вітрини</h3>
+      <p class="muted builder-card-lead">Тема фарбує вітрину. Макет змінює сітку карток.</p>
+
+      <fieldset class="builder-fieldset">
+        <legend>Тема оформлення Mini App / вітрини</legend>
+        <div class="theme-picks" role="radiogroup" aria-label="Тема оформлення">
+          {% for th in themes %}
+          <label class="theme-pick" title="{{ th.tagline }}">
+            <input type="radio" name="theme_id" value="{{ th.id }}" {% if theme_id == th.id %}checked{% endif %}
+              data-theme-accent="{{ th.vars['--theme-accent'] }}"
+              data-theme-accent-hover="{{ th.vars['--theme-accent-hover'] }}"
+              data-theme-accent-ink="{{ th.vars['--theme-accent-ink'] }}"
+              data-theme-bg="{{ th.vars['--theme-bg'] }}"
+              data-theme-card="{{ th.vars['--theme-card'] }}"
+              data-theme-ink="{{ th.vars['--theme-ink'] }}"
+              data-theme-muted="{{ th.vars['--theme-muted'] }}" />
+            <span class="theme-pick-swatch" style="background:{{ th.preview }}"></span>
+            <strong>{{ th.name }}</strong>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset class="builder-fieldset">
+        <legend>Макет Mini App</legend>
+        <div class="layout-picks" role="radiogroup" aria-label="Макет Mini App">
+          {% for ly in layouts %}
+          <label class="layout-pick">
+            <input type="radio" name="layout_id" value="{{ ly.id }}" {% if layout_id == ly.id %}checked{% endif %} />
+            <span class="layout-icon layout-icon-{{ ly.id }}" aria-hidden="true"></span>
+            <span class="theme-pick-copy">
+              <strong>{{ ly.name }}</strong>
+              <span>{{ ly.tagline }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="card builder-card">
+      <h3>Текст і кнопки</h3>
+      <label for="bot_display_name">Назва в шапці</label>
+      <input id="bot_display_name" name="bot_display_name" value="{{ config.bot_display_name }}" />
+
+      <label for="step_text">Текст кроку «{{ step_labels.get(step, step) }}»</label>
+      <textarea id="step_text" name="text_{{ step }}" rows="5">{{ config.steps[step].text if config.steps[step] is defined else '' }}</textarea>
+
+      {% if step == 'welcome' %}
+        {% if is_shop %}
+          <label for="btn_catalog">Кнопка каталогу</label>
+          <input id="btn_catalog" name="btn_catalog" value="{{ config.steps.welcome.buttons[0].label }}" />
+        {% else %}
+          <label for="btn_book">Кнопка запису / столика</label>
+          <input id="btn_book" name="btn_book" value="{{ config.steps.welcome.buttons[0].label }}" />
+          {% if is_hospitality %}
+          <label for="btn_order">Кнопка замовлення з меню</label>
+          <input id="btn_order" name="btn_order" value="{{ config.steps.welcome.buttons[1].label if config.steps.welcome.buttons|length > 1 else 'Замовити з меню' }}" />
+          {% endif %}
+        {% endif %}
+      {% endif %}
+
+      {% if step == 'confirm' %}
+      <label for="btn_confirm">Кнопка підтвердження</label>
+      <input id="btn_confirm" name="btn_confirm" value="{{ config.steps.confirm.buttons[0].label }}" />
+      <label for="btn_cancel_confirm">Кнопка скасування</label>
+      <input id="btn_cancel_confirm" name="btn_cancel_confirm" value="{{ config.steps.confirm.buttons[1].label }}" />
+      {% endif %}
+
+      <div class="builder-nav-fields">
+        <div>
+          <label for="nav_back">Підпис «Назад»</label>
+          <input id="nav_back" name="nav_back" value="{{ config.nav.back }}" />
+        </div>
+        <div>
+          <label for="nav_cancel">Підпис «Скасувати»</label>
+          <input id="nav_cancel" name="nav_cancel" value="{{ config.nav.cancel }}" />
+        </div>
+      </div>
+
+      <p class="form-hint">Плейсхолдери: {business_name}, {summary}, {cart_summary}</p>
+      <div class="form-actions btn-row">
+        <button type="submit">Зберегти</button>
+        <a class="btn secondary" href="/app/bot">Токен Telegram</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="builder-preview">
+    <div class="phone miniapp-phone" data-preview-pane="miniapp" style="{{ theme_style }}">
+      <div class="phone-top" style="background: var(--theme-accent, #0f766e); color: var(--theme-accent-ink, #fff)">
+        <div class="phone-avatar">{{ config.bot_display_name[:1] }}</div>
+        <div>
+          <div><strong>{{ config.bot_display_name }}</strong></div>
+          <div class="phone-status"><span class="phone-status-dot"></span>Mini App · вітрина</div>
+        </div>
+      </div>
+      <div class="phone-body miniapp-body ma-shell ma-layout-{{ layout_id }}" data-miniapp-preview style="{{ theme_style }}">
+        <div class="ma-accent-bar" aria-hidden="true"></div>
+        <div class="ma-header">{{ business.name }}</div>
+        <p class="ma-cat"{% if layout_id != 'menu' %} hidden{% endif %} data-menu-label>Популярне</p>
+        <div class="ma-grid">
+          {% if has_catalog and products %}
+            {% for p in products[:4] %}
+            <div class="ma-card ma-item">
+              <strong>{{ p.name }}</strong>
+              <span>{{ p.price|uah }} грн</span>
+              <span class="ma-preview-cta">У кошик</span>
+            </div>
+            {% endfor %}
+          {% elif services %}
+            {% for s in services[:4] %}
+            <div class="ma-card ma-item">
+              <strong>{{ s.name }}</strong>
+              <span>{{ s.price|uah }} грн</span>
+              <span class="ma-preview-cta">Записатися</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="ma-card ma-item"><strong>Капучино</strong><span>65 грн</span><span class="ma-preview-cta">У кошик</span></div>
+            <div class="ma-card ma-item"><strong>Круасан</strong><span>48 грн</span><span class="ma-preview-cta">У кошик</span></div>
+            <div class="ma-card ma-item"><strong>Чай матча</strong><span>80 грн</span><span class="ma-preview-cta">У кошик</span></div>
+            <div class="ma-card ma-item"><strong>Боул</strong><span>190 грн</span><span class="ma-preview-cta">У кошик</span></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="phone" data-preview-pane="text"{% if preview_channel == 'miniapp' %} hidden{% endif %}>
+      <div class="phone-top">
+        <div class="phone-avatar">{{ config.bot_display_name[:1] }}</div>
+        <div>
+          <div><strong>{{ config.bot_display_name }}</strong></div>
+          <div class="phone-status"><span class="phone-status-dot"></span>бот · онлайн</div>
+        </div>
+      </div>
+      <div class="phone-body">
+        <div class="bubble">{{ (config.steps[step].text if config.steps[step] is defined else '')|replace('{business_name}', business.name)|replace('{summary}', 'Манікюр · 12.08 15:00')|replace('{cart_summary}', 'Капучино ×1 · 65 грн') }}</div>
+        <div class="tg-buttons">
+          {% if step == 'welcome' %}
+            {% for b in config.steps.welcome.buttons %}
+              <button type="button" class="tg-btn" data-preview-step="{% if b.id == 'order' or b.id == 'catalog' %}catalog{% else %}services{% endif %}">{{ b.label }}</button>
+            {% endfor %}
+          {% elif step == 'services' %}
+            {% if services %}
+              {% for s in services %}
+                <button type="button" class="tg-btn" data-preview-step="date">{{ s.name }} · {{ s.price|uah }} грн</button>
+              {% endfor %}
+            {% else %}
+              <button type="button" class="tg-btn" data-preview-step="date">Приклад послуги</button>
+            {% endif %}
+            <button type="button" class="tg-btn" data-preview-step="welcome">{{ config.nav.back }}</button>
+          {% elif step == 'catalog' %}
+            {% if products %}
+              {% for p in products %}
+                <button type="button" class="tg-btn" data-preview-step="cart">{{ p.name }} · {{ p.price|uah }} грн</button>
+              {% endfor %}
+            {% else %}
+              <button type="button" class="tg-btn" data-preview-step="cart">Приклад товару</button>
+            {% endif %}
+            <button type="button" class="tg-btn" data-preview-step="welcome">{{ config.nav.back }}</button>
+          {% elif step == 'date' %}
+            <button type="button" class="tg-btn" data-preview-step="time">Сьогодні</button>
+            <button type="button" class="tg-btn" data-preview-step="time">Завтра</button>
+            <button type="button" class="tg-btn" data-preview-step="services">{{ config.nav.back }}</button>
+          {% elif step == 'time' %}
+            <button type="button" class="tg-btn" data-preview-step="contacts">10:00</button>
+            <button type="button" class="tg-btn" data-preview-step="date">{{ config.nav.back }}</button>
+          {% elif step == 'cart' %}
+            <button type="button" class="tg-btn" data-preview-step="contacts">Оформити</button>
+            <button type="button" class="tg-btn" data-preview-step="catalog">{{ config.nav.back }}</button>
+          {% elif step == 'contacts' %}
+            <div class="bubble user">Олена<br>+380501112233</div>
+            <button type="button" class="tg-btn" data-preview-step="{% if is_shop %}order_confirm{% else %}confirm{% endif %}">Далі</button>
+          {% elif step == 'confirm' %}
+            <button type="button" class="tg-btn" data-preview-step="success">{{ config.steps.confirm.buttons[0].label }}</button>
+            <button type="button" class="tg-btn" data-preview-step="welcome">{{ config.steps.confirm.buttons[1].label }}</button>
+          {% elif step == 'order_confirm' %}
+            <button type="button" class="tg-btn" data-preview-step="order_success">Підтвердити</button>
+            <button type="button" class="tg-btn" data-preview-step="welcome">{{ config.nav.cancel }}</button>
+          {% else %}
+            <button type="button" class="tg-btn" data-preview-step="welcome">На початок</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <p class="preview-hint" data-preview-hint>{{ step_labels.get(step, step) }} · {{ 'Mini App' if preview_channel == 'miniapp' else 'Telegram-бот' }}</p>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/preview.js?v=appearance-3"></script>
+{% endblock %}

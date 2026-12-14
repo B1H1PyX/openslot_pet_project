@@ -1,0 +1,34 @@
+{% extends "admin_base.html" %}
+{% block title %}Еквайринг — Адмін — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Еквайринг</h2>
+  <p>За замовчуванням оплата ручна. LiqPay і Mono можна увімкнути, коли є ключі — власник бачить кнопку на сторінці підписки.</p>
+</div>
+<form method="post" action="/admin/acquiring" class="card">
+  <label class="check">
+    <input type="checkbox" name="enabled" {% if acquiring.enabled %}checked{% endif %} />
+    Увімкнути онлайн-еквайринг
+  </label>
+  <label for="provider">Провайдер</label>
+  <select id="provider" name="provider">
+    {% for code, label in providers.items() %}
+      <option value="{{ code }}" {% if acquiring.provider == code %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <label>Інструкція для ручної оплати</label>
+  <textarea name="payment_instructions" rows="4">{{ acquiring.instructions }}</textarea>
+  <h3>LiqPay</h3>
+  <label>Public key</label>
+  <input name="liqpay_public_key" value="{{ acquiring.liqpay_public_key }}" autocomplete="off" />
+  <label>Private key</label>
+  <input name="liqpay_private_key" type="password" placeholder="залишити порожнім, щоб не змінювати" autocomplete="off" />
+  <h3>Monobank</h3>
+  <label>X-Token</label>
+  <input name="mono_token" type="password" placeholder="залишити порожнім, щоб не змінювати" autocomplete="off" />
+  <p class="form-hint">Ключі зберігаються в БД платформи. Не комітьте їх у git.</p>
+  <div class="form-actions btn-row">
+    <button type="submit">Зберегти еквайринг</button>
+  </div>
+</form>
+{% endblock %}

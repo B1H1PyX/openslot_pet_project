@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Чек №{{ order.id }} — {{ business.name }}{% endblock %}
+{% block body_class %}body-print{% endblock %}
+{% block site_nav %}{% endblock %}
+{% block content %}
+<div class="print-ticket">
+  <h1>{{ business.name }}</h1>
+  <p>Замовлення №{{ order.id }}</p>
+  {% if order.customer %}
+  <p>{{ order.customer.name }} · {{ order.customer.phone }}</p>
+  {% endif %}
+  {% if order.table_label %}<p>Стіл {{ order.table_label }}</p>{% endif %}
+  <ul>
+    {% for item in order.items %}
+    <li>{{ item.name }} ×{{ item.qty }} — {{ item.unit_price|uah }} грн</li>
+    {% endfor %}
+  </ul>
+  <p><strong>Разом: {{ order.total }} грн</strong></p>
+  {% if order.notes %}<p>{{ order.notes }}</p>{% endif %}
+</div>
+<script>window.addEventListener("load", function () { window.print(); });</script>
+{% endblock %}

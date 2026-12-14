@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — {{ business.name }}{% endblock %}
+{% block body_class %}body-public pb-layout-{{ layout_id|default('grid') }} pd-body{% endblock %}
+{% block body_style %}{{ theme_style }}{% endblock %}
+{% block wrap_class %} pb-wrap pd-wrap{% endblock %}
+{% block site_nav %}
+<header class="pb-header pd-topbar">
+  <div class="pb-header-inner pd-topbar-inner">
+    <a class="pd-back" href="/b/{{ business.slug }}">← Каталог</a>
+    <p class="pd-shop-name">{{ business.name }}</p>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+<div class="public-shell pd-shell pb-product-page">
+
+  {# 1) Photo gallery #}
+  <section class="pd-gallery" aria-label="Фото">
+    {% if product_gallery %}
+    <div class="pd-gallery-viewport" data-pd-gallery>
+      <div class="pd-gallery-track">
+        {% for img in product_gallery %}
+        <figure class="pd-gallery-slide{% if img.product_id == product.id %} is-active{% endif %}" data-slide>
+          <img src="{{ public_image_url(img.path) }}" alt="{{ product.name }}" {% if not loop.first %}loading="lazy"{% endif %} />
+        </figure>
+        {% endfor %}
+      </div>
+      {% if product_gallery|length > 1 %}
+      <button type="button" class="pd-gallery-nav pd-gallery-prev" data-pd-prev aria-label="Попереднє фото">‹</button>
+      <button type="button" class="pd-gallery-nav pd-gallery-next" data-pd-next aria-label="Наступне фото">›</button>
+      <div class="pd-gallery-dots" data-pd-dots>
+        {% for img in product_gallery %}
+        <button type="button" class="pd-dot{% if img.product_id == product.id %} is-on{% endif %}" data-pd-dot="{{ loop.index0 }}" aria-label="Фото {{ loop.index }}"></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% if product_gallery|length > 1 %}
+    <div class="pd-thumbs" role="list">
+      {% for img in product_gallery %}
+      <button type="button" class="pd-thumb{% if img.product_id == product.id %} is-on{% endif %}" data-pd-thumb="{{ loop.index0 }}" role="listitem" aria-label="Мініатюра {{ loop.index }}">
+        <img src="{{ public_image_url(img.path) }}" alt="" loading="lazy" />
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="pd-gallery-empty" aria-hidden="true">
+      <span>{{ product.name[0] }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  {# 2) Title + description #}
+  <section class="card pb-card pd-card pd-info">
+    <h1 class="pd-title">{{ product.name }}</h1>
+    <p class="pd-price">{{ product.price|uah }} грн</p>
+    {% if product.description %}
+    <div class="pd-desc">
+      <h2 class="pd-h2">Опис</h2>
+      <p>{{ product.description }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  {# 3) Specs + order #}
+  <section class="card pb-card pd-card pd-buy" id="pd-order">
+    <h2 class="pd-h2">Характеристики</h2>
+    <dl class="pd-specs">
+      {% if product.category %}
+      <div class="pd-spec"><dt>Категорія</dt><dd>{{ product.category }}</dd></div>
+      {% endif %}
+      {% if product.color %}
+      <div class="pd-spec"><dt>Колір</dt><dd>{{ product.color }}</dd></div>
+      {% endif %}
+      {% if product.modification %}
+      <div class="pd-spec"><dt>Варіант</dt><dd>{{ product.modification }}</dd></div>
+      {% endif %}
+      {% if product.sku %}
+      <div class="pd-spec"><dt>Артикул</dt><dd>{{ product.sku }}</dd></div>
+      {% endif %}
+      {% if product.track_stock %}
+      <div class="pd-spec"><dt>Залишок</dt><dd>{{ product.stock }} шт</dd></div>
+      {% endif %}
+      <div class="pd-spec"><dt>Ціна</dt><dd>{{ product.price|uah }} грн</dd></div>
+    </dl>
+
+    {% if siblings and siblings|length > 1 %}
+    <div class="pd-variants">
+      <p class="pd-variants-label">Різновиди</p>
+      <div class="pb-variant-picks">
+        {% for p in siblings %}
+        <a class="pb-chip pb-variant-chip{% if p.id == product.id %} is-on{% endif %}" href="/b/{{ business.slug }}/p/{{ p.id }}">
+          {{ p.color }}{% if p.color and p.modification %} · {% endif %}{{ p.modification }}{% if not p.color and not p.modification %}{{ p.name }}{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if can_book %}
+    <form method="post" action="/b/{{ business.slug }}/cart" class="pd-order-form" id="pd-order-form">
+      <input type="hidden" name="product_id" value="{{ product.id }}" />
+      <input type="hidden" name="next" value="/b/{{ business.slug }}" />
+      <div class="pd-qty-row">
+        <label for="qty">Кількість</label>
+        <div class="pb-qty pd-qty" data-qty>
+          <button type="button" class="pb-qty-btn" data-qty-delta="-1" aria-label="Менше">−</button>
+          <input id="qty" name="qty" type="number" min="1" value="1" inputmode="numeric" />
+          <button type="button" class="pb-qty-btn" data-qty-delta="1" aria-label="Більше">+</button>
+        </div>
+      </div>
+      {% if cart_qty %}<p class="muted pd-cart-note">У кошику вже {{ cart_qty }} шт</p>{% endif %}
+      <div class="pd-order-actions form-actions">
+        <button type="submit" class="pb-submit pd-submit">Замовити</button>
+        <a class="btn secondary" href="/b/{{ business.slug }}">До каталогу</a>
+      </div>
+    </form>
+    {% else %}
+    <div class="empty pb-empty pd-unavailable">
+      <strong>Замовлення тимчасово недоступні</strong>
+      <p>Спробуйте пізніше або звʼяжіться з закладом.</p>
+      {% if business.phone %}
+      <div class="pb-empty-action">
+        <a class="btn pb-submit" href="tel:{{ business.phone }}">Подзвонити {{ business.phone }}</a>
+      </div>
+      {% else %}
+      <div class="pb-empty-action">
+        <a class="btn secondary" href="/b/{{ business.slug }}">До каталогу</a>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  {# 4) Similar products #}
+  {% if similar %}
+  <section class="pd-similar" aria-label="Схожі товари">
+    <div class="pb-section-head">
+      <h2>Схожі товари</h2>
+      <p class="muted">Ще з каталогу {{ business.name }}</p>
+    </div>
+    <div class="pd-similar-grid">
+      {% for p in similar %}
+      <a class="pd-similar-card" href="/b/{{ business.slug }}/p/{{ p.id }}">
+        {% if p.image_path %}
+        <img src="{{ public_image_url(p.image_path) }}" alt="" loading="lazy" />
+        {% else %}
+        <span class="pd-similar-placeholder" aria-hidden="true">{{ p.name[0] }}</span>
+        {% endif %}
+        <span class="pd-similar-body">
+          <strong>{{ p.name }}</strong>
+          <span class="pd-similar-price">{{ p.price|uah }} грн</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if can_book %}
+  <div class="pd-sticky" aria-hidden="false">
+    <div class="pd-sticky-meta">
+      <strong class="pd-sticky-price">{{ product.price|uah }} грн</strong>
+      <span class="pd-sticky-name">{{ product.name }}</span>
+    </div>
+    <button type="submit" class="pb-submit pd-sticky-btn" form="pd-order-form">Замовити</button>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var root = document.querySelector("[data-pd-gallery]");
+  if (root) {
+    var track = root.querySelector(".pd-gallery-track");
+    var slides = Array.prototype.slice.call(root.querySelectorAll("[data-slide]"));
+    var dots = Array.prototype.slice.call(document.querySelectorAll("[data-pd-dot]"));
+    var thumbs = Array.prototype.slice.call(document.querySelectorAll("[data-pd-thumb]"));
+    var index = Math.max(0, slides.findIndex(function (s) { return s.classList.contains("is-active"); }));
+    if (index < 0) index = 0;
+
+    function go(i) {
+      if (!slides.length) return;
+      index = (i + slides.length) % slides.length;
+      track.style.transform = "translateX(-" + index * 100 + "%)";
+      slides.forEach(function (s, n) { s.classList.toggle("is-active", n === index); });
+      dots.forEach(function (d, n) { d.classList.toggle("is-on", n === index); });
+      thumbs.forEach(function (t, n) { t.classList.toggle("is-on", n === index); });
+    }
+
+    var prev = root.querySelector("[data-pd-prev]");
+    var next = root.querySelector("[data-pd-next]");
+    if (prev) prev.addEventListener("click", function () { go(index - 1); });
+    if (next) next.addEventListener("click", function () { go(index + 1); });
+    dots.forEach(function (d) {
+      d.addEventListener("click", function () { go(parseInt(d.getAttribute("data-pd-dot"), 10) || 0); });
+    });
+    thumbs.forEach(function (t) {
+      t.addEventListener("click", function () { go(parseInt(t.getAttribute("data-pd-thumb"), 10) || 0); });
+    });
+
+    var startX = 0;
+    var dx = 0;
+    root.addEventListener("touchstart", function (ev) {
+      if (!ev.touches || !ev.touches.length) return;
+      startX = ev.touches[0].clientX;
+      dx = 0;
+    }, { passive: true });
+    root.addEventListener("touchmove", function (ev) {
+      if (!ev.touches || !ev.touches.length) return;
+      dx = ev.touches[0].clientX - startX;
+    }, { passive: true });
+    root.addEventListener("touchend", function () {
+      if (Math.abs(dx) < 40) return;
+      go(dx < 0 ? index + 1 : index - 1);
+      dx = 0;
+    });
+
+    go(index);
+  }
+
+  var form = document.getElementById("pd-order-form");
+  if (form) {
+    form.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("[data-qty-delta]");
+      if (!btn) return;
+      ev.preventDefault();
+      var wrap = btn.closest("[data-qty]");
+      var input = wrap && wrap.querySelector("input[type=number]");
+      if (!input) return;
+      var next = (parseInt(input.value, 10) || 1) + parseInt(btn.getAttribute("data-qty-delta"), 10);
+      input.value = String(Math.max(1, next));
+    });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Головна — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head app-home-head">
+  <div>
+    <p class="app-home-eyebrow">{% if member_role_label is defined %}{{ member_role_label }}{% else %}Кабінет{% endif %}</p>
+    <h2>{{ business.name }}</h2>
+    <p>{% if member_role is defined and member_role == 'staff' %}Тут записи й замовлення цього закладу.{% else %}Один головний крок — і перший результат за кілька хвилин.{% endif %}</p>
+  </div>
+  <div class="app-home-head-actions">
+    <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{% if is_shop %}Вітрина{% elif is_hospitality %}Сторінка клієнта{% else %}Сторінка запису{% endif %}</a>
+  </div>
+</div>
+
+{# —— One primary next step (activation) —— #}
+{% if next_step %}
+<div class="card app-home-next-step" data-step="{{ next_step.key }}">
+  <div class="app-home-next-step-body">
+    <p class="app-home-eyebrow">Зробіть зараз · крок {{ done_steps + 1 }} з {{ total_steps }}</p>
+    <h3>{{ next_step.title }}</h3>
+    <p class="muted">{{ next_step.hint }}</p>
+    <div class="app-home-next-step-meta">
+      <span class="app-home-progress">{{ done_steps }}/{{ total_steps }} готово</span>
+      {% if setup_percent < 100 %}
+      <span class="muted">{{ setup_percent }}%</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="app-home-next-step-action">
+    <a class="btn" href="{{ next_step.href }}"{% if next_step.href.startswith('/b/') %} target="_blank" rel="noopener"{% endif %}>{{ next_step.cta }}</a>
+  </div>
+</div>
+{% else %}
+<div class="card app-home-next-step is-done">
+  <div class="app-home-next-step-body">
+    <p class="app-home-eyebrow">Готово</p>
+    <h3>Перший результат є</h3>
+    <p class="muted">Поділіться посиланням з клієнтами — записи й замовлення зʼявляться тут.</p>
+  </div>
+  <div class="app-home-next-step-action app-home-next-step-actions">
+    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">{% if is_shop %}Відкрити вітрину{% elif is_hospitality %}Відкрити сторінку{% else %}Відкрити запис{% endif %}</a>
+    <button type="button" class="btn secondary" data-copy="#public-url">Копіювати посилання</button>
+    <a class="btn secondary sm" href="/app/qr.svg?download=1" download>QR</a>
+  </div>
+</div>
+{% endif %}
+
+{# —— Compact status: today + subscription (billing demoted while activating) —— #}
+<div class="grid-2 app-home-status-grid">
+  <a class="card app-home-stat-card app-home-stat-link" href="{% if has_catalog %}/app/orders{% else %}/app/appointments{% endif %}">
+    <div class="app-home-stat-top">
+      <span class="app-home-stat-label">{% if has_catalog %}Сьогодні замовлень{% else %}Сьогодні записів{% endif %}</span>
+    </div>
+    <div class="app-home-stat-value">{% if has_catalog %}{{ today_orders }}{% else %}{{ today_appointments|length }}{% endif %}</div>
+    <div class="app-home-stat-meta">{% if has_catalog %}{% if today_orders %}Є замовлення на сьогодні.{% else %}Поки тихо — зробіть тестове замовлення.{% endif %}{% else %}{% if today_appointments %}Перевірте час і клієнтів.{% else %}Поки немає записів — зробіть тестовий.{% endif %}{% endif %}</div>
+  </a>
+
+  {% if setup_percent < 100 %}
+  <div class="card app-home-stat-card app-home-stat-soft">
+    <div class="app-home-stat-top">
+      <span class="app-home-stat-label">Пробний період</span>
+    </div>
+    {% if subscription %}
+      <div class="app-home-stat-value app-home-stat-value-sm">
+        <span class="badge {{ subscription.status.value }}">
+          {{ status_labels.get(subscription.status.value, subscription.status.value) }}
+        </span>
+      </div>
+      <div class="app-home-stat-meta">
+        {% if subscription.status.value == 'trialing' and subscription.trial_ends_at %}
+          До {{ subscription.trial_ends_at.strftime('%d.%m.%Y') }} — спочатку зробіть перший крок вище.
+        {% else %}
+          Спочатку завершіть запуск — підписку можна глянути пізніше.
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="app-home-stat-value app-home-stat-value-sm"><span class="badge off">—</span></div>
+      <div class="app-home-stat-meta">Спочатку запустіть запис або замовлення.</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <a class="card app-home-stat-card app-home-stat-link" href="/app/billing">
+    <div class="app-home-stat-top">
+      <span class="app-home-stat-label">Підписка</span>
+    </div>
+    {% if subscription %}
+      <div class="app-home-stat-value app-home-stat-value-sm">
+        <span class="badge {{ subscription.status.value }}">
+          {{ status_labels.get(subscription.status.value, subscription.status.value) }}
+        </span>
+      </div>
+      <div class="app-home-stat-meta">
+        {% if subscription.status.value == 'trialing' and subscription.trial_ends_at %}
+          Тріал до {{ subscription.trial_ends_at.strftime('%d.%m.%Y') }}.
+        {% elif subscription.current_period_end %}
+          Оплачено до {{ subscription.current_period_end.strftime('%d.%m.%Y') }}.
+        {% else %}
+          Перевірте план і оплату.
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="app-home-stat-value app-home-stat-value-sm"><span class="badge off">Немає</span></div>
+      <div class="app-home-stat-meta">Оберіть план у конструкторі.</div>
+    {% endif %}
+  </a>
+  {% endif %}
+</div>
+
+{# —— Public link —— #}
+<div class="card app-home-public-card">
+  <div class="app-home-public-copy">
+    <p class="app-home-eyebrow">Посилання для клієнтів</p>
+    <h3>{% if is_shop %}Вітрина{% elif is_hospitality %}Сторінка столика{% else %}Сторінка запису{% endif %}</h3>
+    <p class="muted">Додайте в Instagram, Google Maps або месенджери.</p>
+  </div>
+  <div class="app-home-public-tools">
+    <div class="copy-row app-home-copy-row">
+      <input id="public-url" type="text" readonly value="{{ public_url }}" aria-label="Публічне посилання" />
+      <button type="button" class="btn secondary" data-copy="#public-url">Копіювати</button>
+      <a class="btn secondary" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Відкрити</a>
+    </div>
+  </div>
+  <div class="app-home-qr">
+    <div class="app-home-qr-code">{{ qr_svg|safe }}</div>
+    <a class="btn secondary sm" href="/app/qr.svg?download=1" download>QR</a>
+  </div>
+</div>
+
+{% if open_crm_tasks %}
+<div class="card crm-open-tasks">
+  <div class="app-home-section-head">
+    <div>
+      <h3>Задачі</h3>
+      <p class="muted">Передзвонити та інші дії з карток клієнтів.</p>
+    </div>
+    <a class="btn sm secondary" href="/app/customers">Клієнти</a>
+  </div>
+  <ul>
+    {% for t in open_crm_tasks %}
+    <li>
+      <a href="/app/customers/{{ t.customer_id }}">{{ t.title }}</a>
+      {% if t.customer %} · {{ t.customer.name }}{% endif %}
+      {% if t.due_at %} · до {{ t.due_at }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{# —— Today / tomorrow —— #}
+<div class="grid-2 app-home-appointments-grid">
+  <div class="card app-home-day-card">
+    <div class="app-home-day-head">
+      <span class="app-home-day-label">Сьогодні</span>
+      <strong>{{ today.strftime('%d.%m') }}</strong>
+    </div>
+    {% if today_appointments %}
+    <div class="table-wrap">
+      <table class="table app-home-day-table">
+        <tr><th>Час</th><th>Послуга</th><th>Клієнт</th></tr>
+        {% for a in today_appointments %}
+        <tr>
+          <td>{{ (a.starts_at|local(business.timezone)).strftime('%H:%M') }}</td>
+          <td>{{ a.service_label }}</td>
+          <td>{{ a.customer.name }} · {{ a.customer.phone }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <div class="empty app-home-day-empty">
+      <strong>Немає записів</strong>
+      {% if next_step %}
+      <span class="muted">{{ next_step.hint }}</span>
+      <div class="btn-row" style="justify-content:center;margin-top:12px">
+        <a class="btn sm" href="{{ next_step.href }}"{% if next_step.href.startswith('/b/') %} target="_blank" rel="noopener"{% endif %}>{{ next_step.cta }}</a>
+      </div>
+      {% else %}
+      Поділіться посиланням з клієнтами.
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="card app-home-day-card">
+    <div class="app-home-day-head">
+      <span class="app-home-day-label">Завтра</span>
+      <strong>{{ tomorrow.strftime('%d.%m') }}</strong>
+    </div>
+    {% if tomorrow_appointments %}
+    <div class="table-wrap">
+      <table class="table app-home-day-table">
+        <tr><th>Час</th><th>Послуга</th><th>Клієнт</th></tr>
+        {% for a in tomorrow_appointments %}
+        <tr>
+          <td>{{ (a.starts_at|local(business.timezone)).strftime('%H:%M') }}</td>
+          <td>{{ a.service_label }}</td>
+          <td>{{ a.customer.name }} · {{ a.customer.phone }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% else %}
+    <div class="empty app-home-day-empty"><strong>Порожньо</strong>Записів на завтра немає.</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if checklist and checklist|length > 0 %}
+<details class="card app-home-setup-more app-home-setup-ghost">
+  <summary>
+    <span>Додаткові кроки</span>
+    <span class="muted">за бажанням</span>
+  </summary>
+  <ul class="checklist app-home-checklist setup-steps">
+    {% for step in checklist %}
+    <li>
+      <span class="check-mark {% if step.done %}done{% else %}todo{% endif %}">{% if step.done %}✓{% else %}{{ loop.index }}{% endif %}</span>
+      <div class="check-body">
+        <strong>{{ step.title }}</strong>
+        <span>{{ step.hint }}</span>
+        {% if not step.done %}
+        <div class="app-home-step-link"><a href="{{ step.href }}">{{ step.cta }} →</a></div>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="application-name" content="{{ app_name|default('OpenSlot') }}" />
+  <title>{% block title %}Адмін — {{ app_name|default('OpenSlot') }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Панель адміністратора OpenSlot{% endblock %}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/app.css?v=studio-soft-1" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body class="body-admin">
+  {% set path = request.url.path %}
+  {% set brand = app_name|default('OpenSlot') %}
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="/admin" aria-label="{{ brand }} admin home">
+        <span class="admin-brand-mark">{{ brand[:1]|upper }}</span>
+        <span>
+          <span class="admin-brand-name">{{ brand }}</span>
+          <span class="admin-brand-sub">Admin console</span>
+        </span>
+      </a>
+      <p class="admin-side-label">Навігація</p>
+      <nav class="admin-side-nav">
+        <a href="/admin" class="{% if path == '/admin' or path == '/admin/' %}active{% endif %}" {% if path == '/admin' or path == '/admin/' %}aria-current="page"{% endif %}>
+          <span class="admin-nav-icon" aria-hidden="true">01</span>
+          <span>Огляд</span>
+        </a>
+        <a href="/admin/payments" class="{% if path.startswith('/admin/payments') %}active{% endif %}" {% if path.startswith('/admin/payments') %}aria-current="page"{% endif %}>
+          <span class="admin-nav-icon" aria-hidden="true">02</span>
+          <span>Платежі</span>
+        </a>
+        <a href="/admin/businesses" class="{% if path.startswith('/admin/businesses') %}active{% endif %}" {% if path.startswith('/admin/businesses') %}aria-current="page"{% endif %}>
+          <span class="admin-nav-icon" aria-hidden="true">03</span>
+          <span>Бізнеси</span>
+        </a>
+        <a href="/admin/users" class="{% if path.startswith('/admin/users') %}active{% endif %}" {% if path.startswith('/admin/users') %}aria-current="page"{% endif %}>
+          <span class="admin-nav-icon" aria-hidden="true">04</span>
+          <span>Користувачі</span>
+        </a>
+      </nav>
+      <p class="admin-side-label">Платформа</p>
+      <nav class="admin-side-nav">
+        <a href="/admin/tariffs" class="{% if path.startswith('/admin/tariffs') %}active{% endif %}">
+          <span class="admin-nav-icon" aria-hidden="true">05</span>
+          <span>Тарифи</span>
+        </a>
+        <a href="/admin/acquiring" class="{% if path.startswith('/admin/acquiring') %}active{% endif %}">
+          <span class="admin-nav-icon" aria-hidden="true">06</span>
+          <span>Еквайринг</span>
+        </a>
+        <a href="/admin/support" class="{% if path.startswith('/admin/support') %}active{% endif %}">
+          <span class="admin-nav-icon" aria-hidden="true">07</span>
+          <span>Підтримка</span>
+        </a>
+        <a href="/admin/settings" class="{% if path.startswith('/admin/settings') %}active{% endif %}">
+          <span class="admin-nav-icon" aria-hidden="true">08</span>
+          <span>Налаштування</span>
+        </a>
+      </nav>
+      <div class="admin-side-foot">
+        <div class="admin-user-chip">
+          <div class="admin-user-avatar">{{ user.email[:1]|upper }}</div>
+          <div class="admin-user-meta">
+            <strong>{{ admin_display_name|default(user.full_name|utf8) or 'Адміністратор' }}</strong>
+            <span>{{ user.email }}</span>
+          </div>
+        </div>
+        <a href="/app">← До кабінету власника</a>
+        <form action="/auth/logout" method="post">
+          <button class="btn secondary sm" type="submit">Вийти</button>
+        </form>
+      </div>
+    </aside>
+    <div class="admin-main">
+      {% if flash %}
+        <div class="alert ok">{{ flash }}</div>
+      {% endif %}
+      {% if flash_error %}
+        <div class="alert error">{{ flash_error }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

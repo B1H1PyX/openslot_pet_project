@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Реферали — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h2>Реферальна програма</h2>
+  <p>Запрошуйте колег — обидва отримуєте бонусні гривні на баланс</p>
+</div>
+
+<div class="card" style="max-width:560px">
+  <p>Ваш код: <strong style="font-size:1.15rem;letter-spacing:0.04em">{{ code }}</strong></p>
+
+  <label for="ref-link">Реферальне посилання</label>
+  <div class="copy-row">
+    <input id="ref-link" type="text" readonly value="{{ link }}" />
+    <button type="button" class="btn secondary" data-copy="#ref-link">Копіювати</button>
+  </div>
+
+  <ul class="feature-list" style="margin-top:18px">
+    <li><span class="dot"></span><span>Після реєстрації новий користувач отримує <strong>{{ signup_bonus }} грн</strong> на баланс.</span></li>
+    <li><span class="dot"></span><span>За вашим кодом ви отримуєте <strong>{{ referrer_bonus }} грн</strong>, а він — ще <strong>{{ referee_bonus }} грн</strong>.</span></li>
+    <li><span class="dot"></span><span>Новий за посиланням також має довший trial: <strong>{{ referral_trial_days }} днів</strong> замість {{ trial_days }}.</span></li>
+  </ul>
+
+  <div class="btn-row">
+    <a class="btn secondary" href="/app/billing">До підписки</a>
+  </div>
+</div>
+{% endblock %}

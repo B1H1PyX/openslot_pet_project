@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Записи — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head app-home-head">
+  <div>
+    <p class="app-home-eyebrow">Найближчі візити</p>
+    <h2>Записи</h2>
+    <p>Скасування, зміна статусу й перенесення — усе в одному місці.</p>
+  </div>
+  <div class="app-home-head-actions">
+    <a class="btn secondary" href="/app/customers">Клієнти</a>
+    <a class="btn" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Сторінка запису</a>
+  </div>
+</div>
+
+{% if appointments %}
+{% set wd_names = ["Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота", "Неділя"] %}
+{% set first_a = appointments[0] %}
+{% set last_a = appointments[-1] %}
+
+<div class="grid-3 app-home-status-grid">
+  <div class="card app-home-stat-card">
+    <div class="app-home-stat-top">
+      <span class="app-home-stat-label">Найближчих записів</span>
+      <span class="app-home-stat-icon">Календар</span>
+    </div>
+    <div class="app-home-stat-value">{{ appointments|length }}</div>
+    <div class="app-home-stat-meta">Показано до 200 записів наперед</div>
+  </div>
+
+  <div class="card app-home-stat-card">
+    <div class="app-home-stat-top">
+      <span class="app-home-stat-label">Найближчий візит</span>
+      <span class="app-home-stat-icon">Далі</span>
+    </div>
+    <div class="app-home-stat-value app-home-stat-value-sm">
+      {{ wd_names[first_a.starts_at.astimezone(tz).weekday()] }}, {{ first_a.starts_at.astimezone(tz).strftime('%d.%m о %H:%M') }}
+    </div>
+    <div class="app-home-stat-meta">{{ first_a.customer.name }} · {{ first_a.service_label }}</div>
+  </div>
+
+  <div class="card app-home-stat-card">
+    <div class="app-home-stat-top">
+      <span class="app-home-stat-label">Горизонт планування</span>
+      <span class="app-home-stat-icon">До</span>
+    </div>
+    <div class="app-home-stat-value app-home-stat-value-sm">{{ last_a.starts_at.astimezone(tz).strftime('%d.%m.%Y') }}</div>
+    <div class="app-home-stat-meta">Дата останнього запису у списку</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  {% if appointments %}
+  <div class="table-wrap">
+    <table class="table">
+      <tr>
+        <th>Час</th>
+        <th>Послуга</th>
+        <th>Клієнт</th>
+        <th>Статус</th>
+        <th>Дії</th>
+      </tr>
+      {% set ns = namespace(last_date=None) %}
+      {% for a in appointments %}
+        {% set d = a.starts_at.astimezone(tz).date() %}
+        {% if d != ns.last_date %}
+        <tr>
+          <td colspan="5">
+            <strong>{{ wd_names[d.weekday()] }}</strong>
+            <span class="muted">· {{ d.strftime('%d.%m.%Y') }}</span>
+          </td>
+        </tr>
+        {% set ns.last_date = d %}
+        {% endif %}
+      <tr>
+        <td>
+          <strong>{{ a.starts_at.astimezone(tz).strftime('%H:%M') }}–{{ a.ends_at.astimezone(tz).strftime('%H:%M') }}</strong>
+        </td>
+        <td>{{ a.service_label }}</td>
+        <td>
+          {{ a.customer.name }}
+          <div class="muted">{{ a.customer.phone }}</div>
+          {% if not a.customer.telegram_id %}
+          <div class="muted" data-reminder-status="missing">без Telegram-нагадувань</div>
+          {% endif %}
+        </td>
+        <td>
+          <span class="badge {{ a.status.value }}">
+            {{ status_labels.get(a.status.value, a.status.value) }}
+          </span>
+        </td>
+        <td>
+          <div class="inline-actions">
+            {% if a.status.value != 'cancelled' %}
+            <form method="post" action="/app/appointments/{{ a.id }}/cancel">
+              <button class="btn danger sm" type="submit">Скасувати</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/app/appointments/{{ a.id }}/status">
+              <select name="status" aria-label="Статус запису">
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if a.status.value == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn secondary sm" type="submit">Змінити</button>
+            </form>
+            {% if a.status.value not in ('cancelled', 'completed', 'no_show') %}
+            <form method="post" action="/app/appointments/{{ a.id }}/reschedule">
+              <input
+                type="datetime-local"
+                name="starts_at"
+                required
+                value="{{ a.starts_at.astimezone(tz).strftime('%Y-%m-%dT%H:%M') }}"
+                aria-label="Новий час"
+              />
+              <button class="btn secondary sm" type="submit">Перенести</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <strong>Немає майбутніх записів</strong>
+    Зробіть тестовий запис самі — так перевірите, що сторінка працює.
+    <div class="btn-row" style="justify-content:center;margin-top:12px">
+      <a class="btn sm" href="/b/{{ business.slug }}" target="_blank" rel="noopener">Зробити тестовий запис</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

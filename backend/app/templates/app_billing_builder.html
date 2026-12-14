@@ -1,0 +1,482 @@
+{% extends "base.html" %}
+{% block title %}Конструктор підписки — {{ business.name }}{% endblock %}
+{% block head %}
+<style>
+.builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .builder-layout { grid-template-columns: 1fr; }
+  .builder-rail { position: static !important; }
+}
+.builder-rail {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 12px;
+}
+.builder-price-hero {
+  font-family: var(--font-display, Syne, sans-serif);
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 4px 0 0;
+  color: var(--ink);
+}
+.builder-price-hero span {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.builder-breakdown {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+.builder-breakdown li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-soft);
+}
+.builder-breakdown .amt { font-variant-numeric: tabular-nums; font-weight: 600; }
+.builder-core {
+  border: 1px dashed var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.builder-core h3 { margin: 0 0 8px; font-size: 1rem; }
+.builder-core ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.builder-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.builder-segments label {
+  flex: 1 1 120px;
+  text-align: center;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.builder-segments input { position: absolute; opacity: 0; pointer-events: none; }
+.builder-segments label:has(input:checked) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.builder-slider {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.builder-slider:last-child { border-bottom: 0; }
+.builder-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.builder-slider input[type=range] { width: 100%; accent-color: var(--accent); }
+.builder-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.builder-module {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--card);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.builder-module.is-on {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+.builder-module.is-locked {
+  opacity: 0.72;
+  background: var(--card-soft);
+}
+.builder-module-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+.builder-module strong { font-size: 0.98rem; }
+.builder-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.builder-preset {
+  border: 1px solid var(--line);
+  background: var(--card-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 140px;
+}
+.builder-preset:hover { border-color: var(--accent-line); }
+.builder-preset strong { display: block; }
+.builder-channel {
+  display: grid;
+  gap: 8px;
+}
+.builder-channel label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.builder-channel label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.builder-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.builder-pending {
+  border-left: 3px solid var(--accent);
+  padding: 10px 12px;
+  background: var(--card-soft);
+  border-radius: 0 12px 12px 0;
+  font-size: 0.92rem;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-head app-billing-head">
+  <p class="app-home-eyebrow">Підписка</p>
+  <h2>Збери свій план</h2>
+  <p>Оберіть потрібне для бізнесу. Від {{ min_price_uah }} грн/міс — ціну рахує сервер.</p>
+</div>
+
+{% if pending_builder_config %}
+<div class="builder-pending" style="margin-bottom:16px">
+  Є збережені зміни на наступний місяць. Поточний доступ лишається до кінця оплаченого періоду.
+</div>
+{% endif %}
+
+<script type="application/json" id="builder-initial-json">{{ builder_config_json | safe }}</script>
+<div class="builder-layout" id="builder-root"
+     data-calculate-url="/app/billing/builder/calculate"
+     data-save-url="/app/billing/builder/save">
+
+  <div class="builder-main">
+    <div class="card" style="margin-bottom:16px">
+      <div class="app-home-section-head">
+        <div>
+          <h3>Що потрібно бізнесу</h3>
+          <p class="muted">Запис клієнтів, магазин чи кафе — від цього залежать назви лімітів.</p>
+        </div>
+      </div>
+      <div class="builder-segments" role="radiogroup" aria-label="Режим">
+        {% for m in builder.modes %}
+        <label>
+          <input type="radio" name="mode" value="{{ m.code }}"
+            {% if builder_config.mode == m.code %}checked{% endif %} data-builder-field="mode" />
+          {{ m.label }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card builder-core" style="margin-bottom:16px">
+      <h3>Уже входить у план</h3>
+      <ul>
+        {% for item in builder.core_includes %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <p class="muted" style="margin:10px 0 0">Це вже в мінімальній ціні {{ min_price_uah }} грн/міс.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="app-home-section-head">
+        <div>
+          <h3>Готові набори</h3>
+          <p class="muted">Basic, Pro і Plus — швидкий старт. Далі можна змінити все нижче.</p>
+        </div>
+      </div>
+      <script type="application/json" id="builder-presets-json">{{ builder_presets_json | safe }}</script>
+      <div class="builder-presets">
+        {% for p in builder_presets %}
+        <button type="button" class="builder-preset" data-preset-code="{{ p.code }}">
+          <strong>{{ p.label }}</strong>
+          <span class="muted">{{ p.hint }} · від {{ p.price_uah }} грн</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="app-home-section-head">
+        <div>
+          <h3>Скільки клієнтів / товарів</h3>
+          <p class="muted">Більше за базове — додається до місячної ціни.</p>
+        </div>
+      </div>
+      {% for lim in builder.limits %}
+      <div class="builder-slider" data-limit="{{ lim.key }}">
+        <div class="builder-slider-head">
+          <strong>{{ lim.label }}</strong>
+          <span><span data-limit-value>{{ builder_config.limits[lim.key] }}</span>
+            <span class="muted">· +{{ lim.price|uah }} грн / крок</span></span>
+        </div>
+        <input type="range"
+               min="{{ lim.floor }}" max="{{ lim.max }}" step="{{ lim.step }}"
+               value="{{ builder_config.limits[lim.key] }}"
+               data-builder-limit="{{ lim.key }}"
+               aria-label="{{ lim.label }}" />
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="app-home-section-head">
+        <div>
+          <h3>Бот у Telegram</h3>
+          <p class="muted">Звичайний бот уже входить. Вітрина в Telegram — за доплату.</p>
+        </div>
+      </div>
+      <div class="builder-channel">
+        {% for ch in builder.channels %}
+        <label>
+          <span>
+            <input type="radio" name="channel" value="{{ ch.code }}"
+              {% if builder_config.modules.channel == ch.code %}checked{% endif %}
+              data-builder-field="channel" />
+            <strong>{{ ch.label }}</strong>
+            <span class="muted"> — {{ ch.hint }}</span>
+          </span>
+          <span class="amt">{% if ch.included %}входить{% else %}+{{ ch.price_uah }} грн{% endif %}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="app-home-section-head">
+        <div>
+          <h3>Додаткові можливості</h3>
+          <p class="muted">Увімкніть лише те, чим користуєтесь.</p>
+        </div>
+      </div>
+      <div class="builder-modules">
+        {% for mod in builder.modules %}
+        {% if mod.code != 'table_map' or builder_config.mode == 'hospitality' %}
+        <div class="builder-module {% if builder_config.modules.get(mod.code) %}is-on{% endif %} {% if mod.locked %}is-locked{% endif %}"
+             data-module-card="{{ mod.code }}"
+             {% if mod.mode_only %}data-mode-only="{{ mod.mode_only }}"{% endif %}>
+          <div class="builder-module-top">
+            <div>
+              <strong>{{ mod.label }}</strong>
+              {% if mod.coming_soon %}<span class="builder-soon">скоро</span>{% endif %}
+              {% if mod.hint %}<div class="form-hint">{{ mod.hint }}</div>{% endif %}
+            </div>
+            {% if not mod.locked %}
+            <span class="switch">
+              <input type="checkbox" value="1"
+                     data-builder-module="{{ mod.code }}"
+                     {% if builder_config.modules.get(mod.code) %}checked{% endif %} />
+              <span class="switch-ui" aria-hidden="true"></span>
+            </span>
+            {% else %}
+            <span class="switch" title="Незабаром">
+              <input type="checkbox" disabled />
+              <span class="switch-ui" aria-hidden="true"></span>
+            </span>
+            {% endif %}
+          </div>
+          <div class="muted">{% if mod.locked %}Не входить у ціну{% else %}+{{ mod.price_uah }} грн/міс{% endif %}</div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <p class="muted">
+      Trial {{ trial_days|default(14) }} днів — повний пробний період вашої збірки, без картки.
+      Гаманець і оплата — у <a href="/app/billing">підписці</a>.
+    </p>
+  </div>
+
+  <aside class="builder-rail">
+    <div class="card">
+      <p class="muted" style="margin:0">Скільки вийде на місяць</p>
+      <p class="builder-price-hero" id="builder-price">{{ builder_price }} <span>грн</span></p>
+      <ul class="builder-breakdown" id="builder-breakdown" style="margin-top:12px">
+        <li><span>База</span><span class="amt">{{ builder_breakdown.core_min }} грн</span></li>
+        <li><span>Ліміти</span><span class="amt">{{ builder_breakdown.limits }} грн</span></li>
+        <li><span>Опції</span><span class="amt">{{ builder_breakdown.modules }} грн</span></li>
+      </ul>
+      <div class="btn-row" style="margin-top:16px;flex-direction:column">
+        <button type="button" class="btn" id="builder-save">Зберегти план</button>
+        <a class="btn secondary" href="/app/billing">Гаманець і оплата</a>
+      </div>
+      <p class="form-hint" id="builder-status" style="margin-top:10px"></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Баланс</h3>
+      <p style="font-size:1.2rem;margin:0"><strong>{{ wallet_balance|default(0) }} грн</strong></p>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+  const root = document.getElementById("builder-root");
+  if (!root) return;
+  const calcUrl = root.dataset.calculateUrl;
+  const saveUrl = root.dataset.saveUrl;
+  const initialEl = document.getElementById("builder-initial-json");
+  let config = JSON.parse((initialEl && initialEl.textContent) || "{}");
+  const presetsEl = document.getElementById("builder-presets-json");
+  const presetsMap = JSON.parse((presetsEl && presetsEl.textContent) || "{}");
+  let timer = null;
+  const priceEl = document.getElementById("builder-price");
+  const breakdownEl = document.getElementById("builder-breakdown");
+  const statusEl = document.getElementById("builder-status");
+
+  function readDomIntoConfig() {
+    const mode = (root.querySelector('input[name="mode"]:checked') || {}).value || config.mode;
+    const channel = (root.querySelector('input[name="channel"]:checked') || {}).value || "text";
+    const limits = {};
+    root.querySelectorAll("[data-builder-limit]").forEach((el) => {
+      limits[el.dataset.builderLimit] = Number(el.value);
+      const label = el.closest("[data-limit]")?.querySelector("[data-limit-value]");
+      if (label) label.textContent = el.value;
+    });
+    const modules = { channel };
+    root.querySelectorAll("[data-builder-module]").forEach((el) => {
+      if (el.disabled) return;
+      modules[el.dataset.builderModule] = !!el.checked;
+      const card = el.closest("[data-module-card]");
+      if (card) card.classList.toggle("is-on", !!el.checked);
+    });
+    config = { mode, limits, modules };
+    // mode-only cards
+    root.querySelectorAll("[data-mode-only]").forEach((card) => {
+      card.style.display = card.dataset.modeOnly === mode ? "" : "none";
+    });
+    return config;
+  }
+
+  async function recalculate() {
+    const body = readDomIntoConfig();
+    statusEl.textContent = "Рахуємо…";
+    try {
+      const res = await fetch(calcUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        statusEl.textContent = data.error || "Помилка розрахунку";
+        return;
+      }
+      config = data.config;
+      priceEl.innerHTML = data.price_uah + " <span>грн</span>";
+      const b = data.breakdown || {};
+      breakdownEl.innerHTML =
+        "<li><span>База</span><span class=\"amt\">" + (b.core_min || 0) + " грн</span></li>" +
+        "<li><span>Ліміти</span><span class=\"amt\">" + (b.limits || 0) + " грн</span></li>" +
+        "<li><span>Опції</span><span class=\"amt\">" + (b.modules || 0) + " грн</span></li>";
+      statusEl.textContent = "";
+    } catch (err) {
+      statusEl.textContent = "Не вдалося порахувати ціну";
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(recalculate, 120);
+  }
+
+  root.addEventListener("input", schedule);
+  root.addEventListener("change", schedule);
+
+  root.querySelectorAll("[data-preset-code]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      try {
+        const preset = presetsMap[btn.getAttribute("data-preset-code")];
+        if (!preset) return;
+        config = preset;
+        const modeInput = root.querySelector('input[name="mode"][value="' + preset.mode + '"]');
+        if (modeInput) modeInput.checked = true;
+        const chInput = root.querySelector('input[name="channel"][value="' + preset.modules.channel + '"]');
+        if (chInput) chInput.checked = true;
+        Object.keys(preset.limits || {}).forEach((key) => {
+          const el = root.querySelector('[data-builder-limit="' + key + '"]');
+          if (el) el.value = preset.limits[key];
+        });
+        root.querySelectorAll("[data-builder-module]").forEach((el) => {
+          el.checked = !!(preset.modules || {})[el.dataset.builderModule];
+        });
+        recalculate();
+      } catch (_) {}
+    });
+  });
+
+  document.getElementById("builder-save")?.addEventListener("click", async () => {
+    const body = readDomIntoConfig();
+    statusEl.textContent = "Зберігаємо…";
+    try {
+      const res = await fetch(saveUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        statusEl.textContent = data.error || "Помилка збереження";
+        return;
+      }
+      statusEl.textContent = data.applied
+        ? ("Збережено · " + data.price_uah + " грн/міс")
+        : ("З наступного періоду · " + data.price_uah + " грн/міс");
+    } catch (err) {
+      statusEl.textContent = "Не вдалося зберегти";
+    }
+  });
+
+  readDomIntoConfig();
+})();
+</script>
+{% endblock %}

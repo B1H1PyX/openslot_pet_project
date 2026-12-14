@@ -1,0 +1,172 @@
+/* Telegram bot settings (/app/bot) */
+.app-bot-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+  max-width: 56rem;
+}
+.app-bot-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.app-bot-summary {
+  margin-bottom: 10px;
+  align-items: stretch;
+}
+.app-bot-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 132px;
+  padding: clamp(18px, 2.2vw, 24px);
+}
+.app-bot-summary-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+  font-weight: 700;
+}
+.app-bot-summary-card strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.app-bot-summary-card > span:last-child {
+  margin-top: auto;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.app-bot-link-card {
+  margin-bottom: 10px;
+  padding: clamp(18px, 2.2vw, 24px);
+}
+.app-bot-copy-row input {
+  flex: 1;
+  min-width: 180px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+.app-bot-grid { align-items: start; }
+.app-bot-guide-card,
+.app-bot-form-card {
+  padding: clamp(18px, 2.2vw, 24px);
+}
+.app-bot-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+.app-bot-steps li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.app-bot-steps li:last-child { border-bottom: 0; padding-bottom: 0; }
+.app-bot-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-family: var(--font-display);
+  background: var(--accent);
+  color: #fff;
+  margin-top: 1px;
+}
+.app-bot-steps li div strong {
+  display: block;
+  margin-bottom: 3px;
+}
+.app-bot-steps li div span {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.app-bot-tip {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 118, 110, 0.06);
+}
+.app-bot-tip-warn {
+  border-left-color: var(--accent-2);
+  background: var(--warn-bg);
+}
+.app-bot-tip strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.92rem;
+}
+.app-bot-tip p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.app-bot-form { margin-top: 4px; }
+.app-bot-fieldset {
+  border: 0;
+  margin: 0 0 22px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.app-bot-fieldset:last-of-type {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.app-bot-fieldset legend {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+  padding: 0;
+  color: var(--ink);
+}
+.app-bot-fieldset-lead { margin-top: 0; }
+.app-bot-checkbox {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.app-bot-checkbox input { margin-top: 3px; flex-shrink: 0; }
+.app-bot-owner-chip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.app-bot-actions {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+@media (max-width: 800px) {
+  .app-bot-head {
+    flex-direction: column;
+  }
+  .app-bot-head-actions {
+    justify-content: flex-start;
+  }
+}

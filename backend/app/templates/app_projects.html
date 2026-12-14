@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Проєкти — {{ business.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="app-home-eyebrow">Кабінет</p>
+    <h2>Проєкти</h2>
+    <p>Кожен проєкт — окремий заклад зі своєю вітриною, підпискою й командою. Перемикайтесь у бічній панелі.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3>Ваші проєкти</h3>
+    {% if project_rows %}
+    <ul class="project-list">
+      {% for item in project_rows %}
+      <li class="{% if item.is_current %}is-current{% endif %}">
+        <div>
+          <strong>{{ item.name }}</strong>
+          <div class="muted">{{ item.role_label }}{% if item.is_current %} · зараз відкрито{% endif %}</div>
+        </div>
+        {% if not item.is_current %}
+        <form method="post" action="/app/projects/switch">
+          <input type="hidden" name="business_id" value="{{ item.id }}" />
+          <button class="btn sm" type="submit">Відкрити</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Ще немає проєктів.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Новий проєкт</h3>
+    {% if can_create %}
+    <p class="muted">Назва, яку побачать клієнти. Новий проєкт — онлайн-запис для майстрів.</p>
+    <form method="post" action="/app/projects">
+      <label for="project-name">Назва</label>
+      <input id="project-name" name="name" required maxlength="255" placeholder="Наприклад, Студія на Подолі" />
+      <input type="hidden" name="mode" value="appointments" />
+      <p class="form-hint">Магазин і кафе / ресторан — <strong>скоро</strong>.</p>
+      <div class="form-actions"><button type="submit">Створити проєкт</button></div>
+    </form>
+    {% else %}
+    <p>{{ limit_message }}</p>
+    {% if can_manage_billing %}
+    <div class="btn-row"><a class="btn" href="/app/billing">Підвищити тариф</a></div>
+    {% endif %}
+    {% endif %}
+    <p class="form-hint">Зараз у вас {{ owned_count }} власних проєктів.</p>
+  </div>
+</div>
+{% endblock %}
