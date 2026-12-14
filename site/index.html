@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenSlot — online booking SaaS (pet project)</title>
+  <meta name="description" content="Multi-tenant booking SaaS: FastAPI, React, Telegram bots, sandbox card payments.">
+  <style>
+    :root {
+      --bg: #f5f1ea; --paper: #fffdf8; --ink: #1c1b19; --muted: #6b6760;
+      --accent: #2f6b5c; --accent-soft: #e5ece8; --line: #e4ded3;
+      --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+           background: var(--bg); color: var(--ink); }
+    a { color: var(--accent); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+    .brand { font-weight: 800; letter-spacing: -.02em; font-size: 1.2rem; }
+    .lang button { border: 1px solid var(--line); background: var(--paper); padding: 6px 12px;
+                   border-radius: 8px; cursor: pointer; font: inherit; font-size: .9rem; }
+    .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .hero { padding: 40px 0 24px; }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 16px; }
+    .hero p { font-size: 1.15rem; color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+    .tag { display: inline-block; background: var(--accent-soft); color: var(--accent);
+           padding: 4px 10px; border-radius: 99px; font-size: .8rem; font-weight: 600; margin-bottom: 16px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; padding: 12px 20px; border-radius: 10px;
+           text-decoration: none; font-weight: 600; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+            box-shadow: var(--shadow); padding: 20px 24px; }
+    .demo { margin: 24px 0 8px; display: grid; gap: 8px; }
+    .demo code { background: var(--accent-soft); padding: 2px 6px; border-radius: 6px; }
+    section { padding: 32px 0; }
+    h2 { font-size: 1.6rem; letter-spacing: -.02em; margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .grid h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .grid p { margin: 0; color: var(--muted); font-size: .95rem; }
+    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    figure { margin: 0; }
+    figure img { width: 100%; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); display: block; }
+    figcaption { font-size: .9rem; color: var(--muted); margin-top: 8px; }
+    .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stack span { background: var(--paper); border: 1px solid var(--line); padding: 4px 10px; border-radius: 8px; font-size: .9rem; }
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: .9rem; }
+    [data-lang="uk"] .en, [data-lang="en"] .uk { display: none; }
+  </style>
+</head>
+<body data-lang="en">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">OpenSlot</div>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" data-set="uk" aria-pressed="false">UA</button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <span class="tag"><span class="en">Pet project · portfolio</span><span class="uk">Пет-проєкт · портфоліо</span></span>
+      <h1 class="en">Online booking, shop and café menu for small businesses</h1>
+      <h1 class="uk">Онлайн-запис, магазин і меню закладу для малого бізнесу</h1>
+      <p class="en">A multi-tenant SaaS. Customers book or order by themselves through the business's Telegram bot, a Telegram Mini App or a public page. Owners run everything from a web cabinet and pay for the subscription by card through a sandbox payment gateway.</p>
+      <p class="uk">Мультитенантний SaaS. Клієнти записуються або замовляють самі: через Telegram-бота бізнесу, Telegram Mini App чи публічну сторінку. Власник керує всім у веб-кабінеті й оплачує підписку карткою через тестовий платіжний шлюз.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://codespaces.new/B1H1PyX/openslot_pet_project?quickstart=1">
+          <span class="en">▶ Run the live demo in Codespaces</span><span class="uk">▶ Запустити живе демо в Codespaces</span></a>
+        <a class="btn" href="https://github.com/B1H1PyX/openslot_pet_project">
+          <span class="en">Source code</span><span class="uk">Вихідний код</span></a>
+        <a class="btn" href="https://github.com/B1H1PyX/openslot_pet_project/blob/main/CHANGELOG.md">Changelog</a>
+      </div>
+      <div class="card demo">
+        <strong class="en">Demo account</strong><strong class="uk">Демо-акаунт</strong>
+        <div><span class="en">Login</span><span class="uk">Логін</span>: <code>demo@openslot.local</code> · <span class="en">password</span><span class="uk">пароль</span>: <code>demo-password</code></div>
+        <div class="en">Codespaces builds the app, seeds a demo studio and opens it in about 3 minutes. Test card: <code>4242 4242 4242 4242</code>, any future date, any CVV. No real money moves.</div>
+        <div class="uk">Codespaces збирає застосунок, заповнює демо-студію й відкриває її приблизно за 3 хвилини. Тестова картка: <code>4242 4242 4242 4242</code>, будь-який майбутній термін, будь-який CVV. Реальні гроші не списуються.</div>
+      </div>
+    </div>
+
+    <section>
+      <h2 class="en">What it does</h2><h2 class="uk">Що вміє</h2>
+      <div class="grid">
+        <div class="card"><h3 class="en">Booking</h3><h3 class="uk">Запис</h3>
+          <p class="en">Free slots from working hours, breaks and service length. Double booking blocked with a row lock. Waitlist and 24-hour reminders.</p>
+          <p class="uk">Вільні слоти з графіка, перерв і тривалості послуги. Подвійний запис блокується row lock. Лист очікування, нагадування за 24 год.</p></div>
+        <div class="card"><h3 class="en">Card payments</h3><h3 class="uk">Оплата карткою</h3>
+          <p class="en">Hosted checkout, HMAC-signed callbacks, idempotent confirmation, server-side prices. Only the last 4 digits are stored.</p>
+          <p class="uk">Hosted checkout, підписані HMAC callback'и, ідемпотентне підтвердження, ціни лише на сервері. Зберігаються тільки останні 4 цифри.</p></div>
+        <div class="card"><h3>Telegram</h3>
+          <p class="en">One bot per business, hosted by the platform: webhooks in production, long-polling locally. Mini App, dialog builder, channel gate.</p>
+          <p class="uk">Один бот на бізнес, платформа хостить його сама: вебхуки в prod, long-polling локально. Mini App, конструктор діалогу, перевірка підписки на канал.</p></div>
+        <div class="card"><h3 class="en">Shop and café</h3><h3 class="uk">Магазин і заклад</h3>
+          <p class="en">Catalog with variants and stock, cart, orders, tables. Price list import from XML, CSV, JSON, Excel or a URL.</p>
+          <p class="uk">Каталог з варіантами й залишками, кошик, замовлення, столики. Імпорт прайсу з XML, CSV, JSON, Excel або за посиланням.</p></div>
+        <div class="card"><h3 class="en">Cabinet and CRM</h3><h3 class="uk">Кабінет і CRM</h3>
+          <p class="en">React + TypeScript cabinet, team roles, customer stages and tasks, webhooks to an external CRM or Google Sheets.</p>
+          <p class="uk">Кабінет на React + TypeScript, ролі команди, стадії клієнтів і задачі, вебхуки в зовнішню CRM чи Google Sheets.</p></div>
+        <div class="card"><h3 class="en">Platform admin</h3><h3 class="uk">Адмінка платформи</h3>
+          <p class="en">Plans and prices, acquiring settings, payments, businesses, users, audit log, support inbox.</p>
+          <p class="uk">Тарифи й ціни, еквайринг, платежі, бізнеси, користувачі, журнал дій, inbox підтримки.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="en">Screens</h2><h2 class="uk">Екрани</h2>
+      <div class="shots">
+        <figure><img src="img/public-page.png" alt="Public booking page" loading="lazy"><figcaption class="en">Public booking page of a business</figcaption><figcaption class="uk">Публічна сторінка запису бізнесу</figcaption></figure>
+        <figure><img src="img/public-slots.png" alt="Free slots" loading="lazy"><figcaption class="en">Free slots for the chosen service and day</figcaption><figcaption class="uk">Вільні слоти для обраної послуги й дня</figcaption></figure>
+        <figure><img src="img/cabinet.png" alt="Owner cabinet" loading="lazy"><figcaption class="en">Owner cabinet (React SPA) with an onboarding checklist</figcaption><figcaption class="uk">Кабінет власника (React SPA) з онбординг-чеклістом</figcaption></figure>
+        <figure><img src="img/appointments.png" alt="Appointments" loading="lazy"><figcaption class="en">Upcoming appointments</figcaption><figcaption class="uk">Найближчі записи</figcaption></figure>
+        <figure><img src="img/billing.png" alt="Billing" loading="lazy"><figcaption class="en">Subscription: the button shows the exact amount checkout will charge</figcaption><figcaption class="uk">Підписка: кнопка показує точну суму, яку спише оплата</figcaption></figure>
+        <figure><img src="img/checkout.png" alt="Checkout" loading="lazy"><figcaption class="en">Hosted checkout of the sandbox gateway</figcaption><figcaption class="uk">Hosted checkout тестового шлюзу</figcaption></figure>
+        <figure><img src="img/payment-success.png" alt="Payment result" loading="lazy"><figcaption class="en">Signed callback verified, plan activated</figcaption><figcaption class="uk">Підписаний callback перевірено, тариф активовано</figcaption></figure>
+        <figure><img src="img/admin-payments.png" alt="Admin payments" loading="lazy"><figcaption class="en">Admin: card and bank-transfer payments</figcaption><figcaption class="uk">Адмінка: платежі карткою й переказом</figcaption></figure>
+        <figure><img src="img/admin-overview.png" alt="Admin overview" loading="lazy"><figcaption class="en">Admin overview of the platform</figcaption><figcaption class="uk">Огляд платформи в адмінці</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="en">Engineering</h2><h2 class="uk">Інженерія</h2>
+      <div class="stack">
+        <span>Python 3.12</span><span>FastAPI</span><span>SQLAlchemy 2 async</span><span>PostgreSQL / SQLite</span>
+        <span>aiogram 3</span><span>React 19</span><span>TypeScript</span><span>Vite</span><span>Jinja2</span>
+        <span>pytest · 300+ tests</span><span>ruff</span><span>bandit</span><span>pip-audit</span><span>gitleaks</span>
+        <span>Docker multi-stage</span><span>GitHub Actions</span><span>Dependabot</span>
+      </div>
+      <p class="en">Security work includes CSRF on JSON writes, session rotation, constant-time checks, rate limits, SSRF protection with DNS-rebinding checks, zip-bomb guards, magic-byte image checks and atomic stock updates. Details are in the README.</p>
+      <p class="uk">Безпека: CSRF на JSON-записах, ротація сесії, порівняння за сталий час, rate limit, захист від SSRF з перевіркою DNS rebinding, захист від zip-bomb, перевірка фото за magic bytes, атомарне списання складу. Подробиці в README.</p>
+    </section>
+
+    <footer>
+      <span class="en">OpenSlot is a pet project. The payment gateway is a sandbox and never charges real cards.</span>
+      <span class="uk">OpenSlot — пет-проєкт. Платіжний шлюз працює в тестовому режимі й ніколи не списує гроші з реальних карток.</span>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("openslot-lang"); } catch (e) {}
+      var lang = saved || ((navigator.language || "").slice(0, 2) === "uk" ? "uk" : "en");
+      function apply(l) {
+        document.body.setAttribute("data-lang", l);
+        document.documentElement.lang = l;
+        document.querySelectorAll("[data-set]").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-set") === l));
+        });
+        try { localStorage.setItem("openslot-lang", l); } catch (e) {}
+      }
+      document.querySelectorAll("[data-set]").forEach(function (b) {
+        b.addEventListener("click", function () { apply(b.getAttribute("data-set")); });
+      });
+      apply(lang);
+    })();
+  </script>
+</body>
+</html>
