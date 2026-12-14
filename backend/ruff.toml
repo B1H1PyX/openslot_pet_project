@@ -1,0 +1,23 @@
+target-version = "py311"
+line-length = 100
+extend-exclude = ["app/static"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "SIM"]
+ignore = [
+    "E501",   # formatter owns line length; long Ukrainian UI strings stay readable
+    "B008",   # FastAPI's Depends()/Form() defaults are the framework idiom
+    "S101",   # assert is used for type narrowing
+    "S608",   # SQL in COLUMN_PATCHES is built from a constant whitelist
+    "UP007",
+    "UP045",  # Optional[...] kept in SQLAlchemy Mapped[] for readability
+    "UP042",  # str+Enum stored by value in the DB; StrEnum swap is a separate change
+    "SIM117", # nested async-with reads clearer in tests
+    "ASYNC109", # timeout is forwarded to httpx, not used for asyncio waits
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S", "B", "F811"]  # pytest fixtures are imported by name
+
+[lint.isort]
+known-first-party = ["app"]
