@@ -266,7 +266,11 @@ async def test_public_booking_collects_email(salon_env):
         service = (await session.execute(select(Service))).scalar_one()
         slug = business.slug
         sid = service.id
-    page = await client.get(f"/b/{slug}?service_id={sid}&day={utcnow().date().isoformat()}")
+    # Next weekday, not today: late in the day today has no free slots and no booking form.
+    day = utcnow().date() + timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    page = await client.get(f"/b/{slug}?service_id={sid}&day={day.isoformat()}")
     assert page.status_code == 200
     assert 'name="email"' in page.text
 
