@@ -3,6 +3,27 @@
 All notable changes to OpenSlot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-14
+
+### Added
+- Instant live demo on GitHub Pages at `/openslot_pet_project/demo/`: the React cabinet built with
+  `npm run build:demo` (`vite --mode demo`), with the HTTP API served by an in-browser mock backed by
+  `localStorage`. Seeded studio "Студія Лілія", services with plan limits, upcoming appointments,
+  Telegram-bot settings and billing with the sandbox checkout (`4242…` pays, `4000 0000 0000 0002`
+  declines). The demo also has the client booking page `/b/studio-demo`, a prefilled demo login
+  and a "reset demo" control.
+- Pages workflow builds the demo and deploys it together with the showcase site; `404.html` keeps
+  deep links into the demo working.
+- "Live demo" buttons on the showcase site and in the README, next to the Codespaces button.
+
+### Changed
+- The React router takes its basename from Vite's `base`, so the cabinet can be served under a sub-path.
+- The placeholder page links through the router instead of a hard-coded `/app/services` URL.
+
+### Security
+- The demo mock is compiled only in `--mode demo`: the Vite config refuses `VITE_DEMO` in other modes
+  and CI fails if the production bundle contains any demo code (`npm run check:bundle`).
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
@@ -93,4 +114,5 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - First MVP: businesses, services, working hours, free-slot calculation, public booking page,
   owner cabinet, Telegram booking bot and reminder worker on FastAPI with SQLAlchemy 2 async.
 
+[1.1.0]: https://github.com/B1H1PyX/openslot_pet_project/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/B1H1PyX/openslot_pet_project/releases/tag/v1.0.0

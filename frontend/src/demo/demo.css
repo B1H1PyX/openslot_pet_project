@@ -1,0 +1,53 @@
+/* Styles for demo-only screens; bundled only into VITE_DEMO=1 builds. */
+
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem var(--gutter, 1rem);
+  background: var(--accent-deep, #08443a);
+  color: #fff;
+  font-size: 0.85rem;
+}
+.demo-banner a,
+.demo-banner button {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.demo-banner-links { display: inline-flex; gap: 1rem; }
+.demo-banner ~ .app-layout,
+.demo-banner ~ .auth-shell { min-height: calc(100vh - 2.2rem); }
+
+.demo-hint {
+  margin: 0 0 0.9rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--accent-soft, rgba(15, 107, 92, 0.11));
+}
+
+.pay-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  width: min(880px, 100%);
+}
+.pay-grid .auth-card { width: auto; }
+
+.public-card { width: min(520px, 100%); }
+.field-label { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft, #44403c); }
+.slot-grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+}
+.slot-grid .btn { min-height: 38px; padding: 0.4rem; }

@@ -9,12 +9,14 @@
 
 **[English](#english) · [Українська](#українська)**
 
+[![Live demo](https://img.shields.io/badge/%E2%96%B6%20Live%20demo-open%20in%20browser-0f6b5c?style=for-the-badge)](https://b1h1pyx.github.io/openslot_pet_project/demo/)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/B1H1PyX/openslot_pet_project?quickstart=1)
 
 | | |
 |---|---|
+| **Live demo** | https://b1h1pyx.github.io/openslot_pet_project/demo/ (opens instantly, API simulated in the browser) |
+| **Full stack** | the Codespaces button above: real backend, about 3 minutes to start |
 | **Showcase site** | https://b1h1pyx.github.io/openslot_pet_project/ |
-| **Live demo** | the Codespaces button above (about 3 minutes to start) |
 | **Demo login** | `demo@openslot.local` / `demo-password` |
 | **Test card** | `4242 4242 4242 4242`, any future expiry, any CVV |
 
@@ -35,7 +37,15 @@ subscription by card or by bank transfer.
 
 ### Try it
 
-**In the browser, no install.** Press *Open in GitHub Codespaces*. The container installs the
+**Instant live demo.** Open https://b1h1pyx.github.io/openslot_pet_project/demo/ — the login form is
+already filled with the demo account. This is the real React cabinet built with `npm run build:demo`:
+the HTTP API is replaced by an in-browser mock (`frontend/src/demo/`) that keeps its data in
+`localStorage`, follows the backend's plans, limits and sandbox test cards, and adds the client
+booking page `/b/studio-demo` and the hosted checkout page. Nothing leaves your browser;
+*Скинути демо* in the top bar starts over. The mock is never compiled into the production bundle
+(CI checks that).
+
+**Full stack in the browser, no install.** Press *Open in GitHub Codespaces*. The container installs the
 dependencies, builds the React cabinet, creates a demo studio and starts the server. When port
 8000 opens, sign in with the demo account.
 
@@ -194,7 +204,8 @@ backend/
     templates/      # Jinja2 (public pages, admin, part of the cabinet)
   tests/            # pytest: unit + integration through an ASGI client
 frontend/           # React 19 + TypeScript + Vite: the /app cabinet
-site/               # GitHub Pages showcase
+  src/demo/         # in-browser API mock for the GitHub Pages demo (demo builds only)
+site/               # GitHub Pages showcase; the demo is published under /demo/
 docs/               # ADR, deployment, SPA migration, CRM, add-ons, design tokens
 scripts/            # demo data, smoke test, database backup
 .devcontainer/      # Codespaces: one-click demo
@@ -225,7 +236,14 @@ History of changes: [CHANGELOG.md](CHANGELOG.md).
 
 ### Як подивитись
 
-**У браузері, без встановлення.** Натисніть *Open in GitHub Codespaces*. Контейнер встановить
+**Миттєве живе демо.** Відкрийте https://b1h1pyx.github.io/openslot_pet_project/demo/ — форма входу
+вже заповнена демо-акаунтом. Це справжній React-кабінет, зібраний через `npm run build:demo`:
+HTTP API замінено моком у браузері (`frontend/src/demo/`), який зберігає дані в `localStorage`,
+повторює тарифи, ліміти й тестові картки бекенду та додає клієнтську сторінку запису `/b/studio-demo`
+і сторінку оплати. Нічого не йде за межі вашого браузера; *Скинути демо* у верхній смузі починає
+з нуля. У продакшн-збірку мок не потрапляє (це перевіряє CI).
+
+**Повний стек у браузері, без встановлення.** Натисніть *Open in GitHub Codespaces*. Контейнер встановить
 залежності, збере React-кабінет, створить демо-студію й запустить сервер. Коли відкриється порт 8000,
 увійдіть демо-акаунтом: `demo@openslot.local` / `demo-password`.
 
